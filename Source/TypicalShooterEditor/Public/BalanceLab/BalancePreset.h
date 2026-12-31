@@ -22,16 +22,16 @@ struct FBalancePresetItem
 
 	/** Rolled anew for every loot level with the same Seed. */
 	UPROPERTY(EditAnywhere, Category = "Item")
-	TObjectPtr<UItemDefinition> Template;
+	TObjectPtr<UItemDefinition> Item;
 
-	UPROPERTY(EditAnywhere, Category = "Item", meta = (EditCondition = "Template != nullptr"))
+	UPROPERTY(EditAnywhere, Category = "Item", meta = (EditCondition = "Item != nullptr"))
 	TObjectPtr<ULootRarity> Rarity;
 
-	UPROPERTY(EditAnywhere, Category = "Item", meta = (EditCondition = "Template != nullptr"))
+	UPROPERTY(EditAnywhere, Category = "Item", meta = (EditCondition = "Item != nullptr"))
 	int32 Seed = 0;
 
-	/** Without a Template: the item itself, the same on every loot level. */
-	UPROPERTY(EditAnywhere, Category = "Item", meta = (EditCondition = "Template == nullptr"))
+	/** Without an Item asset: the item itself, the same on every loot level. */
+	UPROPERTY(EditAnywhere, Category = "Item", meta = (EditCondition = "Item == nullptr"))
 	FInventoryItemManifest Manifest;
 
 	UPROPERTY(EditAnywhere, Category = "Item")
@@ -83,7 +83,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Fight", meta = (ClampMin = 1, ClampMax = 100))
 	int32 EnemyLevel = 1;
 
-	/** The setup with its templates rolled at AtLootLevel. */
+	/** The setup with its item assets rolled at AtLootLevel. */
 	TArray<FBalanceSetupItem> MakeItems(int32 AtLootLevel) const;
 	/** Has items that change with the loot level (R3). */
 	bool DependsOnLootLevel() const;

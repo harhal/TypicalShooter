@@ -27,7 +27,7 @@
 - R5. Экран инвентаря: ячейки сетки — «печати» (пиксельная гекс-текстура), связи энергосети — дорожки печатной платы
   (ломаные под углами сетки, контактные площадки на концах), подсветки (наведение / выбор / курсор / цель переноса) —
   цветами палитры; панель информации о предмете — шрифтом и цветами стиля.
-- R6. Пиксельные иконки 32×32 (Nearest, без мипмапов, группа UI) для всех тестовых предметов уровня и шаблонов лута;
+- R6. Пиксельные иконки 32×32 (Nearest, без мипмапов, группа UI) для всех тестовых предметов уровня;
   заглушки `T_UE_Logo_M` у предметов не остаётся.
 - R7. Поведение UI не меняется: все существующие тесты (`Inventory.UIFlow`, `Interaction.*`, `Shooting.Flow`, …)
   зелёные без правок ожиданий.
@@ -146,7 +146,7 @@
   только изменившиеся).
 - Иконки предметов: 13 пиксельных 32×32 (`SourceArt/UI/Icons/Generate-ItemIcons.ps1`: примитивы в палитре + авто-обводка
   #0B0D12) → `/Game/Items/Icons/Common/Common/Common/T_Icon_*` (Nearest, без мипов). Иконка выставляется в самом предмете руками (`FInfo_ItemFragment::Icon`
-  у ассетов `DA_Item_*`, `BP_FirstPersonCharacter.StartingItems`, контейнеров уровня; `DefaultIcon` шаблонов лута);
+  у ассетов `DA_Item_*`, `BP_FirstPersonCharacter.StartingItems`, контейнеров уровня);
   подбор по имени (`ItemIcons::ForName`) удалён вместе с генераторами (2026-12-21). У предметов энергосети иконка в ячейке меньше (отступ 16 вместо 4), чтобы
   спицы граней оставались видны.
 - Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
@@ -192,7 +192,7 @@
   Small; у Tiny / Small тёмная обводка ≥ 1 px; контраст Text / Panel ≥ 10, TextDim / Panel ≥ 4.5; описание в панели
   предмета — Body.
 - `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — каждая иконка в `/Game/Items/Icons` чёткая
-  (Nearest, без мипов), ни у одного предмета `BP_FirstPersonCharacter.StartingItems`, ассетов `DA_Item_*`, шаблонов лута и
+  (Nearest, без мипов), ни у одного предмета `BP_FirstPersonCharacter.StartingItems`, ассетов `DA_Item_*` и
   контейнеров тестовой карты нет
   заглушки `T_UE_Logo_M`.
 - `TypicalShooter.CombatHud.Health` (`CombatHudHealthTest.cpp`) — презентер с фейковым видом: пусто без модели,

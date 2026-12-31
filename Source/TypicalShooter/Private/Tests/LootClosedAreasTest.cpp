@@ -33,7 +33,7 @@ namespace LootClosedAreasTest
 		Table->ItemCount = FLootIntRange(Count, Count);
 		for (const FGameplayTagContainer& Roles : Items)
 		{
-			Table->Templates.AddDefaulted_GetRef().Template = MakeItem(Roles);
+			Table->Items.AddDefaulted_GetRef().Item = MakeItem(Roles);
 		}
 		return Table;
 	}
@@ -177,12 +177,12 @@ bool FLootClosedAreasContentTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestFalse(TEXT("It gives something"), Fallback->Templates.IsEmpty());
+	TestFalse(TEXT("It gives something"), Fallback->Items.IsEmpty());
 	const FGameplayTagContainer SlotRoles = Layout->GetClosedRoles({});
-	for (const FLootTemplateEntry& Entry : Fallback->Templates)
+	for (const FLootItemEntry& Entry : Fallback->Items)
 	{
-		const FItemBuild_ItemFragment* Build = Entry.Template ? Entry.Template->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
-		TestTrue(GetNameSafe(Entry.Template) + TEXT(" is of use with every slot closed"), Build && !SlotRoles.HasAllExact(Build->Roles));
+		const FItemBuild_ItemFragment* Build = Entry.Item ? Entry.Item->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
+		TestTrue(GetNameSafe(Entry.Item) + TEXT(" is of use with every slot closed"), Build && !SlotRoles.HasAllExact(Build->Roles));
 	}
 	return true;
 }

@@ -7,8 +7,7 @@
 #include "BalanceLab/BalanceLabModel.h"
 #include "BalanceLab/SBalanceCurveChart.h"
 #include "Enemies/EnemyCharacter.h"
-#include "Loot/LootItemTemplate.h"
-#include "PowerGrid/ReceiverSlots.h"
+#include "Items/ItemDefinition.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace BalanceLabAxisTest
@@ -76,23 +75,13 @@ bool FBalanceLabAxisAxesTest::RunTest(const FString& Parameters)
 	Model.SetAxis(EBalanceAxis::LootLevel);
 	TestEqual(TEXT("The starting items have no loot level"), Last(Model), First(Model));
 
-	FBalancePresetItem Rifle;
-	Rifle.Template = LoadObject<ULootItemTemplate>(nullptr, TEXT("/Game/Items/LootTemplates/Common/Common/Common/DA_Loot_RifleReceiver.DA_Loot_RifleReceiver"));
-	if (!TestNotNull(TEXT("The rifle template"), Rifle.Template.Get()))
+	FBalancePresetItem Gauss;
+	Gauss.Item = LoadObject<UItemDefinition>(nullptr, TEXT("/Game/Items/Definitions/Common/Common/Common/DA_Item_Gauss.DA_Item_Gauss"));
+	if (!TestNotNull(TEXT("The gauss"), Gauss.Item.Get()))
 	{
 		return false;
 	}
-	// The starting rifle's cell and its links: a rifle open on every side is certainly fed there.
-	Rifle.Location = ReceiverSlots::GetLocation(EReceiverSlot::Weapon);
-	for (int32 Rotation = 0; Rotation < 6; ++Rotation)
-	{
-		Rifle.Rotation = Rotation;
-		Model.GetPreset().Items = { Rifle };
-		if (BalanceSetup::Resolve(Model.GetPreset().MakeItems(30)).Weapon.IsSet() && BalanceSetup::Resolve(Model.GetPreset().MakeItems(1)).Weapon.IsSet())
-		{
-			break;
-		}
-	}
+	Model.GetPreset().Items = { Gauss }; // in the middle, the weapon slot open from the start
 	Model.GetPreset().EnemyLevel = 30;
 	Model.Recalculate();
 	TestTrue(TEXT("Better loot hurts less"), Last(Model) < First(Model));

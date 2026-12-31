@@ -25,7 +25,7 @@ namespace LevelRoomsShopBuiltTest
 		ULootTable* Table = NewObject<ULootTable>(Biome);
 		Table->ItemCount = FLootIntRange(1, 1);
 		Table->JunkCount = FLootIntRange(2, 2);
-		Table->Templates.AddDefaulted_GetRef().Template = LootTestFixture::MakeTemplate(EPowerItemType::Connector, {}, true);
+		Table->Items.AddDefaulted_GetRef().Item = LootTestFixture::MakeItem();
 		Biome->ShopLootTable = Table;
 		return Biome;
 	}

@@ -22,8 +22,8 @@ namespace LootTableJunkTest
 	{
 		ULootTable* Table = NewObject<ULootTable>();
 		Table->ItemCount = FLootIntRange(2, 2);
-		FLootTemplateEntry& Entry = Table->Templates.AddDefaulted_GetRef();
-		Entry.Template = LootTestFixture::MakeTemplate(EPowerItemType::Connector, {}, true);
+		FLootItemEntry& Entry = Table->Items.AddDefaulted_GetRef();
+		Entry.Item = LootTestFixture::MakeItem();
 		return Table;
 	}
 }

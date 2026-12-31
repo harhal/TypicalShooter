@@ -16,7 +16,7 @@ struct TYPICALSHOOTER_API FLootOrigin_ItemFragment : public FItemFragment
 	GENERATED_BODY()
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Loot")
-	TObjectPtr<const UItemDefinition> Template = nullptr;
+	TObjectPtr<const UItemDefinition> Item = nullptr;
 
 	/** Clamped loot level the item was rolled for. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Loot")

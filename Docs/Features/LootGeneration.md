@@ -1,59 +1,45 @@
-# Генерация лута: шаблоны предметов
+# Генерация лута
 
-**Статус:** ✅ готово (влито в `main`): шаблоны, редкости, модификаторы, лут-таблицы, контейнеры,
-UI редкости и подложки; тестовый лут в контейнере на `Lvl_FirstPerson`. Мультиплеер не проверен.
+**Статус:** ✅ бросок из ассетов предметов, редкости, модификаторы, таблицы, виды контейнеров, мусор; 🚧 остались итерации 13 и 14.
+Мультиплеер не проверен.
 
-> Лут теперь бросается из ассетов предметов ([ItemUpgrades](ItemUpgrades.md) R29). Шаблоны `ULootItemTemplate` ниже относятся к
-> старой энергосети и удаляются вместе с ней; уровни, редкости, таблицы и seed общие.
+> Первая версия (R1–R11) бросала предметы старой энергосети из отдельных шаблонов `ULootItemTemplate`. С итерации 28
+> [баз и апгрейдов](ItemUpgrades.md) их нет: лут бросается из самих ассетов предметов.
 
 ## Что это
-Дизайнер описывает не конкретный предмет, а **шаблон** («какой бывает такой предмет»): тип в энергосети, возможные
-формы выходов, диапазоны чисел, пул модификаторов, иконки и текст. Генератор по шаблону, **редкости** и **уровню**
-бросает кубики и выдаёт обычный `FInventoryItemManifest`. Контейнер на уровне ссылается на **лут-таблицу** и при
-старте наполняется случайными предметами. Чем выше уровень — тем больше числа; чем выше редкость — тем больше и
-сильнее модификаторы (шаги порогов энергосети).
+Дизайнер описывает предмет одним ассетом (`UItemDefinition`) и говорит, чем найденные экземпляры отличаются: разброс чисел,
+варианты выходов, пул модификаторов. Генератор по ассету, **редкости** и **уровню** бросает кубики и выдаёт обычный
+`FInventoryItemManifest`. Контейнер ссылается на **лут-таблицу** и при старте наполняется случайными предметами. Чем выше
+уровень — тем больше числа; чем выше редкость — тем больше и сильнее модификаторы.
 
 ## Требования
-Ассеты (все — `UPrimaryDataAsset`, лежат в `Content/Items/<LootTemplates|LootModifiers|Rarities|LootTables>/Common/Common/Common`):
+Ассеты (все — `UPrimaryDataAsset`, лежат в `Content/Items/<Definitions|LootModifiers|Rarities|LootTables>/Common/Common/Common`):
 
-- R1. **Шаблон предмета** (`ULootItemTemplate`) задаёт: жёсткий тип в энергосети (`EPowerItemType`) и его неслучайные
-  поля (`AmmoType`, `Ability` приёмника); взвешенный список форм выходов (масок `OpenFaces`) и флаг случайного
-  начального поворота; диапазоны чисел энергосети (источник: `Power`, `Capacity`, `CostPerUse`, `RechargeDelay`;
-  приёмник: `RequiredPower`, `BaseStats`); взвешенный пул модификаторов; имя, шаблон описания и иконку для каждой
-  редкости; список прочих фиксированных фрагментов, копируемых как есть.
+- R1. **Предмет** описан одним ассетом; чем отличаются его экземпляры, задаёт фрагмент `FLootVariety_ItemFragment`: доли типичных
+  чисел, взвешенные варианты выходов, взвешенный пул модификаторов ([ItemUpgrades](ItemUpgrades.md) R29).
 - R2. **Диапазон** числа = `Min`/`Max` + флаг «масштабируется от уровня». Масштабируемое значение умножается на
   общий множитель уровня — кривую в настройках проекта (`ULootSettings`, Project Settings → Game → Loot);
   уровень ограничен 1…100; целые округляются, результат не меньше 0. Кривая по умолчанию линейная:
   ×1 на уровне 1, ×5.95 на уровне 100 (+5 % за уровень).
-- R3. **Модификатор** (`ULootModifier`) = один шаг порога: тир (int), тег, диапазон `Threshold`, диапазоны бонусов
-  характеристик (`StatBonuses`: характеристика + диапазон; до фичи [приёмников](ReceiverAbilities.md) — `AttackBonuses`), опциональный `CharacterEffect` GE (применяется с уровнем предмета), строка описания с
-  плейсхолдерами. Даёт ровно один `FPowerThresholdEffect`. Предметам баз и апгрейдов модификатор вместо шага добавляет
+- R3. **Модификатор** (`ULootModifier`): тир (int), тег, строка описания с числами предмета. Добавляет самому предмету
   свойства, особенности, правила и вклады ([ItemUpgrades](ItemUpgrades.md) R30).
 - R4. **Редкость** (`ULootRarity`): имя, цвет, массив слотов модификаторов `{Tier, Tag}`. Для каждого слота
-  генератор выбирает из пула шаблона модификатор с тегом, совпадающим с тегом слота (иерархически, `MatchesTag`),
+  генератор выбирает из пула предмета модификатор с тегом, совпадающим с тегом слота (иерархически, `MatchesTag`),
   и **тиром строго равным** тиру слота; выбор по весам пула, один модификатор не выпадает дважды на предмете.
-  Нет кандидата — слот пропускается (Warning в лог; у шаблона с пустым пулом — молча: модификаторов у него не бывает). Шаги в итоговом `FPowerEffects_ItemFragment` отсортированы
-  по `Threshold`.
-- R5. **Лут-таблица** (`ULootTable`): диапазон количества предметов, взвешенный список шаблонов (повторы разрешены),
+  Нет кандидата — слот пропускается (Warning в лог; у предмета с пустым пулом — молча: модификаторов у него не бывает).
+- R5. **Лут-таблица** (`ULootTable`): диапазон количества предметов, взвешенный список предметов (повторы разрешены),
   список редкостей с весом-кривой от уровня. Бросок таблицы для уровня L даёт N манифестов.
 - R6. Генерация детерминирована: всё случайное идёт через `FRandomStream`; одинаковые (ассеты, уровень, seed) →
   одинаковые манифесты.
-- R7. **Текст**: имя берётся из шаблона; описание = `FText::Format` шаблона описания с выпавшими значениями
-  (`{Power}`, `{Capacity}`, `{CostPerUse}`, `{RechargeDelay}`, `{RequiredPower}`, `{Level}`, `{Rarity}`), ниже —
-  строки модификаторов (`{Threshold}`, `{Bonus}` …). Иконка — из шаблона по редкости. Всё попадает в обычный
-  `FInfo_ItemFragment`.
-- R8. Сгенерированный предмет несёт **фрагмент происхождения** (`FLootOrigin_ItemFragment`): шаблон, редкость,
+- R7. **Текст**: имя, описание и иконка — из ассета, числа в описании — этого экземпляра, ниже — строки модификаторов.
+- R8. Сгенерированный предмет несёт **фрагмент происхождения** (`FLootOrigin_ItemFragment`): ассет, редкость,
   уровень, выпавшие модификаторы, seed. Ручные предметы его не имеют.
 - R9. **Контейнер**: у `AItemsContainer` есть `LootTable`, `LootLevel` и `LootSeed` (0 = случайный). На сервере в
   `BeginPlay` после ручного `ItemsManifest` (он остаётся) кладутся предметы из броска таблицы, по той же гекс-спирали;
   не поместившиеся — Warning в лог. Без таблицы поведение прежнее.
 - R10. **UI — редкость** (из фрагмента происхождения): в сетке — гексагон вокруг иконки цветом редкости; в инфо-панели —
   имя цветом редкости и строка с названием редкости и уровнем. У ручных предметов — как сейчас.
-- R11. **UI — подложка**: ячейка предмета рисует **процедурную подложку с выходами** по маске `OpenFaces` с учётом
-  `Rotation` (одинаковая для всех предметов с одинаковой схемой граней, отдельных текстур нет); иконка — поверх,
-  по центру, не вращается. Относится ко всем предметам с `FPowerGrid_ItemFragment`, не только к сгенерированным.
-  Подложка **заменяет** текущую отрисовку граней предмета в `InventoryGridPowerPaint.cpp` (связи, подписи мощности /
-  обоймы и метки слотов остаются).
+- R11. **UI — подложка с выходами** заменена рамкой, стрелками и значками ролей ([ItemUpgrades](ItemUpgrades.md) R35–R38).
 
 **Выдача по контейнерам** (запрос пользователя 2026-12-30, согласовано; сделано по плану ниже):
 - R12. **Вид контейнера** — свой блюпринт контейнера: облик, название и своя лут-таблица (какие предметы и сколько).
@@ -139,44 +125,29 @@ UI редкости и подложки; тестовый лут в контей
   `GetLevelMultiplier(Level)` (пустая кривая = 1).
 - [`WeightedRandom.h`](../../Source/TypicalShooter/Public/Random/WeightedRandom.h): `PickIndex` — выбор по весам
   (веса ≤ 0 не выигрывают), общий для форм, пулов и таблиц.
-- [`LootItemTemplate.h`](../../Source/TypicalShooter/Public/Loot/LootItemTemplate.h): `ULootItemTemplate` —
-  `ItemType`, `FaceShapes` (`FLootFaceShape`: маска + вес; пусто = все грани), `bRandomRotation`, `FixedFragments`,
-  `Source` / `Receiver` (видны по `ItemType`), `ModifierPool` (`FLootModifierEntry`: модификатор + вес),
-  `DisplayName`, `DescriptionFormat`, `IconsByRarity` + `DefaultIcon`.
-- [`LootItemText.h`](../../Source/TypicalShooter/Public/Loot/LootItemText.h): `LootItemText::MakeInfo` собирает
-  `FInfo_ItemFragment`: имя шаблона; описание = `DescriptionFormat` с `{Power}`, `{Capacity}`, `{CostPerUse}`,
-  `{RechargeDelay}`, `{RequiredPower}`, `{Level}`, `{Rarity}` + по строке `DescriptionLine` на модификатор
-  (`{Threshold}`, `{Bonus0}`, `{Bonus1}` …) в порядке порогов, через `\n`; дробные — до 2 знаков; иконка — по
-  редкости, иначе `DefaultIcon`.
+- [`LootVarietyFragment.h`](../../Source/TypicalShooter/Public/Loot/LootVarietyFragment.h): `FLootVariety_ItemFragment` — `Numbers`
+  (свойство + доля его чисел, может расти от уровня), `PortLayouts` (выходы + вес; пусто = свои выходы предмета), `Modifiers`
+  (`FLootModifierEntry`: модификатор + вес). Тратится на бросок: у найденного предмета его нет.
 - [`LootModifier.h`](../../Source/TypicalShooter/Public/Loot/LootModifier.h): `ULootModifier` — `Tier`, `Tag`
-  (`Loot.Modifier.*`, нативные теги в `LootTags.h`), диапазон `Threshold`, `AttackBonuses`, `CharacterEffect`,
-  `DescriptionLine`; `Roll` → один `FPowerThresholdEffect`.
+  (`Loot.Modifier.*`, нативные теги в `LootTags.h`), `DescriptionLine`, `Addition` (что получает предмет). Применяет `LootItemModifiers`.
 - [`LootRarity.h`](../../Source/TypicalShooter/Public/Loot/LootRarity.h): `ULootRarity` — `DisplayName`, `Color`,
   `Slots` (`FLootModifierSlot`: `Tier`, `Tag`; пустой тег = любой).
 - [`LootModifierPicker.h`](../../Source/TypicalShooter/Public/Loot/LootModifierPicker.h): по слоту — кандидаты пула с
   тиром == тиру слота и тегом, совпадающим с тегом слота (`MatchesTag`, иерархически), ещё не взятые; выбор по весам.
   Нет кандидата — Warning `Loot: rarity ... has no modifier for slot`, слот пропускается; пустой пул — без
   предупреждения.
-- [`LootPowerParams.h`](../../Source/TypicalShooter/Public/Loot/LootPowerParams.h): `FLootSourceParams` (диапазоны
-  `Power`, `Capacity`, `CostPerUse`, `RechargeDelay`, фиксированный `AmmoType`), `FLootReceiverParams` (фиксированный
-  `Ability`, диапазон `RequiredPower`, `BaseStats` из `FLootAttackStatRange`). Каждый `Roll` даёт готовые
-  `FPowerSourceParams` / `FPowerReceiverParams`; коннектор оставляет их по умолчанию.
-- [`LootGenerator.h`](../../Source/TypicalShooter/Public/Loot/LootGenerator.h): `LootGenerator::Generate(Template,
-  {Level, Seed, Rarity})` → `FInventoryItemManifest` = фиксированные фрагменты + `FInfo_ItemFragment` +
-  `FPowerGrid_ItemFragment` +
-  `FPowerEffects_ItemFragment` (только если выпали модификаторы; шаги отсортированы по `Threshold`, у каждого
-  `CharacterEffectLevel` = уровень предмета — с ним `UPowerEffectsComponent` применяет GE) + фрагмент
-  происхождения. Весь рандом — из `FRandomStream(Seed)`. **Случайный поворот** применяется к самой маске
-  (`HexFaces::RotateMask`), а не к `UInventoryItem::Rotation`: поворот — состояние экземпляра, в манифесте его нет.
+- [`LootGenerator.h`](../../Source/TypicalShooter/Public/Loot/LootGenerator.h): `LootGenerator::Generate(Item, {Level, Seed, Rarity})` →
+  манифест ассета с брошенными числами и выходами, добавками модификаторов и фрагментом происхождения. Весь рандом — из
+  `FRandomStream(Seed)`.
 - [`LootOriginFragment.h`](../../Source/TypicalShooter/Public/Loot/LootOriginFragment.h): `FLootOrigin_ItemFragment`
-  — шаблон, уровень (после clamp), seed, редкость, модификаторы в порядке слотов.
+  — ассет, уровень (после clamp), seed, редкость, модификаторы в порядке слотов.
 - [`LootTable.h`](../../Source/TypicalShooter/Public/Loot/LootTable.h): `ULootTable` — `ItemCount` (диапазон, может
-  масштабироваться от уровня), `Templates` (`FLootTemplateEntry`: шаблон + вес), `Rarities` (`FLootRarityEntry`:
+  масштабироваться от уровня), `Items` (`FLootItemEntry`: предмет + вес), `Rarities` (`FLootRarityEntry`:
   редкость + кривая веса от уровня; пустая кривая = вес 1; пустой список = предметы без редкости).
-  `Roll(Level, Seed, ForcedRarity = -1)`: на каждый предмет — шаблон и редкость по весам, свой seed из потока таблицы →
+  `Roll(Level, Seed, ForcedRarity = -1)`: на каждую находку — предмет и редкость по весам, свой seed из потока таблицы →
   `Generate`; `ForcedRarity` ≥ 0 — все предметы получают `Rarities[ForcedRarity]` (зажато к последней; награды арен
   [уровня из комнат](LevelRooms.md)).
-  Нет ни одного шаблона с весом — пустой результат.
+  Нет ни одного предмета с весом — пустой результат.
 - [`AItemsContainer`](../../Source/TypicalShooter/Public/ItemsContainer.h): `LootTable`, `LootLevel`, `LootSeed`
   (0 = случайный), `LootRarity` (-1 = по весам, иначе принудительная редкость). `BeginPlay` (сервер): `PlaceManifestItems` (ручные, как раньше), затем `PlaceLootItems` (бросок
   таблицы в первые свободные клетки). Лог: `placed N loot items from <таблица> (level L, seed S)`; переполнение —
@@ -184,45 +155,30 @@ UI редкости и подложки; тестовый лут в контей
 - UI редкости: `IInventoryItem_Model::GetItemRarity` (`UInventoryItem` читает фрагмент происхождения) →
   `IInventoryItem_View::SetRarity` (`UI/InventoryItem/ItemRarityDisplay.h`): `SInventoryGridItem` — гексагон с иконкой цветом
   редкости (`GetFrameColor`), `SInventoryItemInfo` — имя цветом редкости + строка с её названием.
-- Подложка с выходами: `SInventoryGrid::ApplyCells` (`InventoryGridUnderlay.cpp`; на `SetPowerGrid`, добавление и
-  перенос предмета) передаёт в `SInventoryGridItem::SetUnderlay` грани клетки из `FPowerGridDisplay` (уже с поворотом)
-  и `bPowered`. `SInventoryGridItem::OnPaint` рисует «спицы» из центра к каждой открытой грани
-  (`PowerGridOverlay::GetFaceSpoke`, жёлтые / серые), под ними — рамка предмета с гексагоном редкости, поверх — иконка.
-  Штрихи граней в `InventoryGridPowerPaint.cpp` убраны; связи, подписи и метки слотов рисуются как раньше.
 
 ## Настройка контента
 - Project Settings → Game → Loot: кривая множителя уровня.
-- Data Assets классов `LootItemTemplate`, `LootModifier`, `LootRarity`, `LootTable`.
+- Data Assets классов `ItemDefinition`, `LootModifier`, `LootRarity`, `LootTable`.
 - Экземпляр `BP_ItemsContainer` на уровне: категория Loot — `LootTable`, `LootLevel`, `LootSeed`.
 - Тестовый контент в `Content/Items/...` (иконки — пиксельные `/Game/Items/Icons/Common/Common/Common`, цвета редкостей — шкала палитры, см. [HudStyle.md](HudStyle.md)):
   - модификаторы новых предметов — `DA_ItemMod_*`, список в [ItemUpgrades](ItemUpgrades.md);
   - редкости `DA_Rarity_Common` (серая, слот тир 1), `DA_Rarity_Rare` (синяя, 2 слота тир 1), `DA_Rarity_Epic`
     (фиолетовая, тир 2 + тир 1); теги слотов пустые: что подходит предмету, решает его собственный список;
-  - модификаторы — бонусы характеристик персонажа (`DA_Mod_WeaponDamage_T1/T2`, `FireRate_T1`, `GrenadeRadius_T1`,
-    `ShieldStrength_T1`, `Armor_T1`, `Crit_T2`, `Grenadier_T2`, `Bulwark_T2`), подробно — в
-    [Приёмниках](ReceiverAbilities.md#настройка-контента);
-  - шаблоны `DA_Loot_ParticleCore` (источник на `Ammo.Particle`, все грани или тройник), `DA_Loot_Conduit`
-    (коннектор: прямой / изогнутый / угол / тройник, без модификаторов), `DA_Loot_Amplifier` (коннектор с пулом
-    модификаторов), `DA_Loot_RifleReceiver` / `DA_Loot_GrenadeReceiver` / `DA_Loot_ShieldReceiver` (приёмники оружия,
-    гранаты, щита со своими пулами и шансом проклятья 25 %);
-  - таблица `DA_LootTable_TestCrate`: 3–5 предметов, Conduit 3 : Amplifier 2 : Core 1 : Rifle 1 : Grenade 1 : Shield 1; веса редкостей от
-    уровня: Common 6→1, Rare 2→4, Epic 0.5→3.
+  - таблица `DA_LootTable_TestCrate`: предметы и веса — в ней самой; веса редкостей от уровня: Common 6→1, Rare 2→4, Epic 0.5→3.
 - На `Lvl_FirstPerson` первый контейнер (3 ручных тестовых предмета) получил `DA_LootTable_TestCrate`, уровень 10,
   `LootSeed = 0`: при каждом запуске PIE в нём новые 3–5 случайных предметов.
 
 ## Тесты
 - `TypicalShooter.Loot.Range.*` (`Private/Tests/LootRangeTest.cpp`, без мира): границы, масштабирование и округление,
   неотрицательность, детерминизм по seed, множитель уровня и clamp.
-- `TypicalShooter.Loot.Random.PickWeighted`, `TypicalShooter.Loot.Generator.*` (`LootGeneratorTest.cpp`, общие
-  хелперы — `LootTestFixture.h`): форма по весам и поворот, фиксированные фрагменты, детерминизм, происхождение.
-- `TypicalShooter.Loot.Generator.PowerParams.*` (`LootPowerParamsTest.cpp`): числа источника / приёмника с уровнем,
-  коннектор не трогает их.
-- `TypicalShooter.Loot.Modifiers.*`, `TypicalShooter.Loot.Generator.Modifiers` (`LootModifiersTest.cpp`): тег / тир
-  слота, без повторов, пропуск слота (пустой пул — без предупреждения), бросок шага, сортировка, происхождение.
+- `TypicalShooter.Loot.Random.PickWeighted`, `TypicalShooter.Loot.Generator.Origin` (`LootGeneratorTest.cpp`, общие
+  хелперы — `LootTestFixture.h`): выбор по весам, происхождение; числа, выходы и детерминизм — `TypicalShooter.Loot.Variety.*`
+  (`LootVarietyTest.cpp`).
+- `TypicalShooter.Loot.Modifiers.*` (`LootModifiersTest.cpp`): тег / тир слота, без повторов, пропуск слота (пустой пул — без
+  предупреждения).
 - `TypicalShooter.Loot.Modifiers.*` новых предметов (`LootItemModifiersTest.cpp`): что добавлено, разброс и уровень, строки описания,
   проверка ассета; `TypicalShooter.Loot.Content.*` (`LootModifierContentTest.cpp`): каждой редкости хватает модификаторов, и они действуют.
-- `TypicalShooter.Loot.Generator.Info.*` (`LootInfoTest.cpp`): плейсхолдеры, строки модификаторов, иконка по редкости.
-- `TypicalShooter.Loot.Table.*` (`LootTableTest.cpp`): количество, детерминизм и seed на предмет, веса шаблонов,
+- `TypicalShooter.Loot.Table.*` (`LootTableTest.cpp`): количество, детерминизм и seed на предмет, веса предметов,
   веса редкостей от уровня.
 - `TypicalShooter.Loot.Container.*` (`LootContainerTest.cpp`, голый мир с `BeginPlay`): ручные + табличные предметы,
   детерминизм по seed, без таблицы, переполнение сетки, seed 0.
@@ -234,9 +190,7 @@ UI редкости и подложки; тестовый лут в контей
 
 ## Ограничения и грабли
 - В тестах держите сгенерированный манифест в локальной переменной: указатель на фрагмент временного манифеста
-  висит (у хелперов `PowerGridOf` / `OriginOf` перегрузка для rvalue удалена).
-- Не кладите `FInfo_ItemFragment` в `FixedFragments` шаблона: инфо генерируется, а `GetFragmentOfType` вернёт первый
-  (фиксированный).
+  висит (у хелпера `OriginOf` перегрузка для rvalue удалена).
 
 ## Закрытые области (R15)
 - `ULootTable::Roll(..., ClosedRoles)`: предмет, у которого все роли — закрытые слоты, получает вес 0. Если так отсеялось всё,
@@ -289,4 +243,4 @@ UI редкости и подложки; тестовый лут в контей
 - [x] Уровень лута из прогресса забега (`ALevelRoomsBuilder::GetLootLevel`) — [Run](Run.md).
 
 ---
-_Сверено с кодом: 2026-12-31 (модификаторы), 2026-12-30 (таблицы, генератор), 2026-12-07; открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-31; открытые задачи — 2026-12-16_

@@ -8,6 +8,8 @@
 #include "BalanceLab/BalanceRandomizer.h"
 #include "HhGridFunctions.h"
 #include "Loot/LootTable.h"
+#include "Tests/ItemAbilityFixture.h"
+#include "Tests/ShieldItemFixture.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace BalanceLabRandomizerTest
@@ -17,7 +19,7 @@ namespace BalanceLabRandomizerTest
 		bool bSame = A.Num() == B.Num();
 		for (int32 Index = 0; bSame && Index < A.Num(); ++Index)
 		{
-			bSame = A[Index].Template == B[Index].Template && A[Index].Rarity == B[Index].Rarity && A[Index].Seed == B[Index].Seed
+			bSame = A[Index].Item == B[Index].Item && A[Index].Rarity == B[Index].Rarity && A[Index].Seed == B[Index].Seed
 				&& A[Index].Location == B[Index].Location && A[Index].Rotation == B[Index].Rotation;
 		}
 		return bSame;
@@ -46,7 +48,7 @@ bool FBalanceLabRandomizerSetupTest::RunTest(const FString& Parameters)
 		UBalancePreset* Rolled = DuplicateObject<UBalancePreset>(Origin, GetTransientPackage());
 		BalanceRandomizer::RollInto(*Rolled, *Table, 8, Seed);
 		TestEqual(TEXT("A usable preset"), Rolled->FindProblems().Num(), 0);
-		TestTrue(TEXT("Rolled items stay templates"), Rolled->DependsOnLootLevel());
+		TestTrue(TEXT("Rolled items stay assets to roll"), Rolled->DependsOnLootLevel());
 		TestTrue(TEXT("Never worse than the starting layout"), Score(*Rolled) >= Start - 0.01f);
 		NumBetter += Score(*Rolled) > Start * 1.05f ? 1 : 0;
 		UBalancePreset* Again = DuplicateObject<UBalancePreset>(Origin, GetTransientPackage());
@@ -56,9 +58,33 @@ bool FBalanceLabRandomizerSetupTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The loot is put to use"), NumBetter >= 3);
 
 	UBalancePreset* Crowded = DuplicateObject<UBalancePreset>(Origin, GetTransientPackage());
+	Crowded->GridRadius = 2;
 	BalanceRandomizer::RollInto(*Crowded, *Table, 30, 1);
 	TestEqual(TEXT("What has no room is left out"), Crowded->Items.Num(), UHhGridFunctions::GetHexSpiralLength(Crowded->GridRadius));
 	TestEqual(TEXT("... the rest lies in different cells"), Crowded->FindProblems().Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabRandomizerOwnSlotTest, "TypicalShooter.BalanceLab.Randomizer.ItemsFindTheirSlots", ShootingTest::Flags)
+bool FBalanceLabRandomizerOwnSlotTest::RunTest(const FString& Parameters)
+{
+	const auto Aside = [](const FItemBuild_ItemFragment& Build, const FHhAxialCoord& Cell)
+	{
+		FBalanceSetupItem Item;
+		Item.Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FItemBuild_ItemFragment>(Build));
+		Item.Location = Cell;
+		return Item;
+	};
+	ItemBuildFixture::FItem Gun(TEXT("Weapon"), {});
+	Gun.Own(TEXT("Damage"), 1000.f);
+	Gun.Build.Ability = UTestItemAttackAbility::StaticClass();
+	const TArray<FBalanceSetupItem> Items = { Aside(Gun.Build, FHhAxialCoord(5, 0)), Aside(ItemBuildFixture::MakeShield().Build, FHhAxialCoord(-5, 0)) };
+	for (int32 Seed = 1; Seed <= 5; ++Seed)
+	{
+		const FBalanceSetupStats Stats = BalanceSetup::Resolve(BalanceRandomizer::Arrange(Items, 5, Seed));
+		TestEqual(TEXT("The weapon lies in its slot"), Stats.Weapon ? Stats.Weapon->Stats.Damage.GetTotal() : 0.f, 1000.f);
+		TestTrue(TEXT("The shield too"), Stats.ItemShield.IsSet());
+	}
 	return true;
 }
 

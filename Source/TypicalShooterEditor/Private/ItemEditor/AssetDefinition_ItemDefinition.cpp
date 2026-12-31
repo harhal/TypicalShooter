@@ -3,7 +3,6 @@
 #include "ItemEditor/ItemEditorSettings.h"
 #include "ItemEditor/ItemEditorToolkit.h"
 #include "Items/ItemDefinition.h"
-#include "Loot/LootItemTemplate.h"
 #include "Toolkits/SimpleAssetEditor.h"
 
 FText UAssetDefinition_ItemDefinition::GetAssetDisplayName() const
@@ -31,11 +30,6 @@ EAssetCommandResult UAssetDefinition_ItemDefinition::OpenAssets(const FAssetOpen
 {
 	for (UItemDefinition* Item : OpenArgs.LoadObjects<UItemDefinition>())
 	{
-		if (Item->IsA<ULootItemTemplate>()) // of the old power grid: it has no ports of roles
-		{
-			FSimpleAssetEditor::CreateEditor(OpenArgs.GetToolkitMode(), OpenArgs.ToolkitHost, Item);
-			continue;
-		}
 		const TSharedRef<FItemEditorToolkit> Editor = MakeShared<FItemEditorToolkit>();
 		Editor->InitEditor(OpenArgs.GetToolkitMode(), OpenArgs.ToolkitHost, Item);
 	}

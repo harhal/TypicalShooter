@@ -1,6 +1,6 @@
 #include "Loot/LootModifierPicker.h"
 
-#include "Loot/LootItemTemplate.h"
+#include "Loot/LootModifierPool.h"
 #include "Loot/LootModifier.h"
 #include "Random/WeightedRandom.h"
 #include "Loot/LootRarity.h"
@@ -31,7 +31,7 @@ TArray<const ULootModifier*> LootModifierPicker::Pick(TConstArrayView<FLootModif
 	TArray<const ULootModifier*> Picked;
 	if (!Rarity || Pool.IsEmpty())
 	{
-		return Picked; // A template without a pool never gets modifiers: not a content error.
+		return Picked; // An item without a pool never gets modifiers: not a content error.
 	}
 	for (const FLootModifierSlot& Slot : Rarity->Slots)
 	{

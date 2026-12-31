@@ -32,7 +32,7 @@ public:
 
 namespace BalanceRandomizer
 {
-	/** Count items of Table as templates to roll; junk is left out. Reads assets: game thread only. */
+	/** Count items of Table as assets to roll; junk is left out. Reads assets: game thread only. */
 	TYPICALSHOOTEREDITOR_API TArray<FBalancePresetItem> RollItems(const ULootTable& Table, int32 Level, int32 Count, int32 Seed);
 
 	/** How much a setup is worth to the player: the weapon's damage per second with reloads and crits, more with a working
@@ -50,6 +50,6 @@ namespace BalanceRandomizer
 	/** Puts the items of the character first, where they lie, then Rolled into free cells: the input of Arrange. */
 	TYPICALSHOOTEREDITOR_API TArray<FBalanceSetupItem> Gather(const UBalancePreset& Character, const TArray<FBalancePresetItem>& Rolled, int32 Level);
 
-	/** Replaces Preset's items by a random setup at its loot level: rolled ones stay templates, the starting ones are copied. */
+	/** Replaces Preset's items by a random setup at its loot level: rolled ones stay assets to roll, the starting ones are copied. */
 	TYPICALSHOOTEREDITOR_API void RollInto(UBalancePreset& Preset, const ULootTable& Table, int32 NumItems, int32 Seed);
 }

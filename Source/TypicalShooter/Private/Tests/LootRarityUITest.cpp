@@ -33,8 +33,7 @@ namespace LootRarityUITest
 			Epic.Reset(LootTestFixture::MakeRarity({}));
 			Epic->DisplayName = FText::FromString(TEXT("Epic"));
 			Epic->Color = EpicColor;
-			const ULootItemTemplate* Template = LootTestFixture::MakeTemplate(EPowerItemType::Connector, {}, false);
-			LootItem = Inventory->AddItem(LootGenerator::Generate(*Template, {7, 1, Epic.Get()}), LootCell);
+			LootItem = Inventory->AddItem(LootGenerator::Generate(*LootTestFixture::MakeItem(), {7, 1, Epic.Get()}), LootCell);
 			PlainItem = Inventory->AddItem(InventoryCoreTest::NamedManifest(TEXT("Medkit")), PlainCell);
 		}
 	};

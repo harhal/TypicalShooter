@@ -1,6 +1,6 @@
 // Tests for the pixel item icons (Docs/Features/HudStyle.md R6): every icon texture in /Game/Items/Icons is crisp (nearest
-// filter, no mips), and no item of the starting set, the game's item definitions, the level containers or the loot
-// templates keeps the T_UE_Logo_M placeholder (icons are set by hand on new items).
+// filter, no mips), and no item of the starting set, the game's item definitions or the level containers
+// keeps the T_UE_Logo_M placeholder (icons are set by hand on new items).
 
 #include "Misc/AutomationTest.h"
 
@@ -14,7 +14,6 @@
 #include "ItemFragment.h"
 #include "StructUtils/InstancedStruct.h"
 #include "ItemsContainer.h"
-#include "Loot/LootItemTemplate.h"
 #include "Items/ItemDefinition.h"
 #include "Tests/StartingItemsTestContent.h"
 #include "Tests/TestMaps.h"
@@ -91,18 +90,6 @@ bool FHudStyleItemIconsTest::RunTest(const FString& Parameters)
 		if (const UItemDefinition* Definition = Cast<UItemDefinition>(Asset.GetAsset()))
 		{
 			CheckManifest(*this, Definition->Manifest, Definition->GetName());
-		}
-	}
-
-	const TArray<FAssetData> Templates = GetAssets(TEXT("/Game/Items/LootTemplates"), ULootItemTemplate::StaticClass());
-	TestFalse(TEXT("Loot templates found"), Templates.IsEmpty());
-	for (const FAssetData& Template : Templates)
-	{
-		const ULootItemTemplate* Loot = Cast<ULootItemTemplate>(Template.GetAsset());
-		const FString Name = Template.AssetName.ToString();
-		if (TestNotNull(FString::Printf(TEXT("%s loads"), *Name), Loot))
-		{
-			TestFalse(FString::Printf(TEXT("%s: default icon"), *Name), IsPlaceholder(Loot->DefaultIcon));
 		}
 	}
 

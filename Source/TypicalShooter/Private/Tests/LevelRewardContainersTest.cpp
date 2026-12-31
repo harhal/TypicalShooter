@@ -120,8 +120,8 @@ bool FLevelRewardContainersShopTest::RunTest(const FString& Parameters)
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
 	ULootTable* Table = NewObject<ULootTable>(Biome);
 	Table->ItemCount = FLootIntRange(1, 1);
-	Table->Templates.AddDefaulted_GetRef().Template = MakeItem(TEXT("Shield"));
-	Table->Templates.AddDefaulted_GetRef().Template = MakeItem(TEXT("Power"));
+	Table->Items.AddDefaulted_GetRef().Item = MakeItem(TEXT("Shield"));
+	Table->Items.AddDefaulted_GetRef().Item = MakeItem(TEXT("Power"));
 	Biome->ShopLootTable = Table;
 	ALevelRoomsBuilder* Builder = RunBuildTest::SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	int32 Offered = 0;

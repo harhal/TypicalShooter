@@ -1,4 +1,4 @@
-// Loot table: how many items, of which templates and rarities, a source of loot gives (LootGeneration R5).
+// Loot table: how many items, of which kinds and rarities, a source of loot gives (LootGeneration R5).
 
 #pragma once
 
@@ -14,13 +14,12 @@ class UItemDefinition;
 class ULootRarity;
 
 USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLootTemplateEntry
+struct TYPICALSHOOTER_API FLootItemEntry
 {
 	GENERATED_BODY()
 
-	/** An item asset, or a template of the old power grid. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
-	TObjectPtr<const UItemDefinition> Template = nullptr;
+	TObjectPtr<const UItemDefinition> Item = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (ClampMin = 0))
 	float Weight = 1.f;
@@ -66,7 +65,7 @@ public:
 
 	/** Picked by weight for every item; repeats allowed. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
-	TArray<FLootTemplateEntry> Templates;
+	TArray<FLootItemEntry> Items;
 
 	/** Picked by level-dependent weight for every item; empty = items without rarity. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
@@ -74,5 +73,5 @@ public:
 
 private:
 	TArray<FInventoryItemManifest> RollItems(int32 Level, int32 Seed, int32 ForcedRarity, const FGameplayTagContainer& ClosedRoles) const;
-	void AddJunk(int32 Seed, TArray<FInventoryItemManifest>& Items) const;
+	void AddJunk(int32 Seed, TArray<FInventoryItemManifest>& Rolled) const;
 };

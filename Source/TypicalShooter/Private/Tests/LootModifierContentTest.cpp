@@ -24,18 +24,18 @@ namespace LootModifierContentTest
 		for (const FAssetData& Asset : Assets)
 		{
 			const ULootTable* Table = CastChecked<ULootTable>(Asset.GetAsset());
-			for (const FLootTemplateEntry& Item : Table->Templates)
+			for (const FLootItemEntry& Item : Table->Items)
 			{
 				for (const FLootRarityEntry& Rarity : Table->Rarities)
 				{
-					bool bKnown = !Item.Template || !Rarity.Rarity;
+					bool bKnown = !Item.Item || !Rarity.Rarity;
 					if (!bKnown)
 					{
-						Seen.Add({ Item.Template.Get(), Rarity.Rarity.Get() }, &bKnown);
+						Seen.Add({ Item.Item.Get(), Rarity.Rarity.Get() }, &bKnown);
 					}
 					if (!bKnown)
 					{
-						Check(*Item.Template, *Rarity.Rarity);
+						Check(*Item.Item, *Rarity.Rarity);
 					}
 				}
 			}

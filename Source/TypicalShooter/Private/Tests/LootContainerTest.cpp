@@ -15,12 +15,12 @@ namespace LootContainerTest
 {
 	using namespace LootTestFixture;
 
-	ULootTable* ConnectorTable(const int32 Count)
+	ULootTable* PlainTable(const int32 Count)
 	{
 		ULootTable* Table = NewObject<ULootTable>();
 		Table->ItemCount = FLootIntRange(Count, Count);
-		FLootTemplateEntry& Entry = Table->Templates.AddDefaulted_GetRef();
-		Entry.Template = MakeTemplate(EPowerItemType::Connector, {}, true);
+		FLootItemEntry& Entry = Table->Items.AddDefaulted_GetRef();
+		Entry.Item = MakeItem();
 		return Table;
 	}
 
@@ -58,7 +58,7 @@ bool FLootContainerFillTest::RunTest(const FString& Parameters)
 {
 	using namespace LootContainerTest;
 	const ShootingTest::FWorldFixture F(true);
-	const ULootTable* Table = ConnectorTable(3);
+	const ULootTable* Table = PlainTable(3);
 
 	const AItemsContainer* Container = SpawnContainer(*F.World, Table, 7, 42, 2);
 	TestEqual(TEXT("Hand-made items plus the table's items"), Container->InventoryComponent->GetNumItems(), 5);
@@ -88,10 +88,10 @@ bool FLootContainerOverflowTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	AddExpectedMessage(TEXT("did not fit"), EAutomationExpectedMessageFlags::Contains, 1);
 
-	const AItemsContainer* Container = SpawnContainer(*F.World, ConnectorTable(25), 1, 5);
+	const AItemsContainer* Container = SpawnContainer(*F.World, PlainTable(25), 1, 5);
 	TestEqual(TEXT("Only as many items as there are cells"), Container->InventoryComponent->GetNumItems(), 19);
 
-	const AItemsContainer* RandomSeed = SpawnContainer(*F.World, ConnectorTable(2), 1, 0);
+	const AItemsContainer* RandomSeed = SpawnContainer(*F.World, PlainTable(2), 1, 0);
 	TestEqual(TEXT("Seed 0 still fills the container"), RandomSeed->InventoryComponent->GetNumItems(), 2);
 	return true;
 }

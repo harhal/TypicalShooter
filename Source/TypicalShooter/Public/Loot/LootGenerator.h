@@ -1,4 +1,4 @@
-// Rolls a concrete item manifest from an item asset (ItemUpgrades R29) or a template of the old power grid (LootGeneration R1, R6, R8).
+// Rolls a concrete item manifest from an item asset (ItemUpgrades R29) (LootGeneration R1, R6, R8).
 
 #pragma once
 
@@ -19,5 +19,5 @@ struct FLootGenerationParams
 
 namespace LootGenerator
 {
-	TYPICALSHOOTER_API FInventoryItemManifest Generate(const UItemDefinition& Template, const FLootGenerationParams& Params);
+	TYPICALSHOOTER_API FInventoryItemManifest Generate(const UItemDefinition& Item, const FLootGenerationParams& Params);
 }

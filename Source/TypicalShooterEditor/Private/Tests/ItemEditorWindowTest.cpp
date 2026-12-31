@@ -11,7 +11,6 @@
 #include "ItemEditor/SItemBenchPanel.h"
 #include "ItemEditor/SItemPortsPanel.h"
 #include "Items/ItemDefinition.h"
-#include "Loot/LootItemTemplate.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "Tests/EditorWindowShot.h"
 #include "Tests/ItemExampleContent.h"
@@ -80,10 +79,6 @@ bool FItemEditorWindowTest::RunTest(const FString& Parameters)
 	Item->PostEditChange();
 	TestTrue(TEXT("A mistake is shown at once"), Editor->GetShownProblemCount() > 0);
 	Discard(Item);
-
-	ULootItemTemplate* Old = MakeAsset<ULootItemTemplate>(TEXT("DA_Loot_Test"), nullptr);
-	TestNull(TEXT("A template of the old power grid keeps the plain window"), Open(Old));
-	Discard(Old);
 	return true;
 }
 

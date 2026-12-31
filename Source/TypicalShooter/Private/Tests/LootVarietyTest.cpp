@@ -127,7 +127,7 @@ bool FLootVarietyTableTest::RunTest(const FString& Parameters)
 	const ULootRarity* Rarity = NewObject<ULootRarity>();
 	ULootTable* Table = NewObject<ULootTable>();
 	Table->ItemCount = FLootIntRange(1, 1);
-	Table->Templates.AddDefaulted_GetRef().Template = Definition;
+	Table->Items.AddDefaulted_GetRef().Item = Definition;
 	Table->Rarities.AddDefaulted_GetRef().Rarity = Rarity;
 	const TArray<FInventoryItemManifest> Items = Table->Roll(7, 3);
 	if (!TestEqual(TEXT("One item"), Items.Num(), 1))
@@ -138,7 +138,7 @@ bool FLootVarietyTableTest::RunTest(const FString& Parameters)
 	const FLootOrigin_ItemFragment* Origin = Items[0].GetFragmentOfType<FLootOrigin_ItemFragment>();
 	if (TestNotNull(TEXT("The item knows where it is from"), Origin))
 	{
-		TestTrue(TEXT("Its asset, rarity and level"), Origin->Template == Definition && Origin->Rarity == Rarity && Origin->Level == 7);
+		TestTrue(TEXT("Its asset, rarity and level"), Origin->Item == Definition && Origin->Rarity == Rarity && Origin->Level == 7);
 	}
 	return true;
 }

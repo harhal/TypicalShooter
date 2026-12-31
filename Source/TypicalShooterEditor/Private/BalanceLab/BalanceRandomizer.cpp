@@ -1,17 +1,18 @@
 #include "BalanceLab/BalanceRandomizer.h"
 
+#include "BalanceLab/BalanceItemBuild.h"
 #include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "BalanceLab/BalanceWeaponClock.h"
 #include "Hex/HexFaces.h"
 #include "HhGridFunctions.h"
+#include "ItemBuild/InventorySlotLayout.h"
+#include "ItemBuild/ItemBuildFragment.h"
 #include "Loot/LootGenerator.h"
 #include "Items/ItemDefinition.h"
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRarity.h"
 #include "Loot/LootTable.h"
-#include "PowerGrid/PowerGridFragment.h"
-#include "PowerGrid/ReceiverSlots.h"
 #include "TypicalShooterCharacter.h"
 
 namespace BalanceRandomizerPrivate
@@ -69,7 +70,7 @@ namespace BalanceRandomizerPrivate
 			Swap(Sources[Moved], Sources[Replaced]);
 		}
 
-		/** Stay and only turn, go to the receiver's own slot, or anywhere. */
+		/** Stay and only turn, go to a slot of the item's role, or anywhere. */
 		FHhAxialCoord PickCell(const FBalanceSetupItem& Item, FRandomStream& Random) const
 		{
 			const UBalanceLabSettings& Settings = UBalanceLabSettings::Get();
@@ -78,12 +79,30 @@ namespace BalanceRandomizerPrivate
 			{
 				return Item.Location;
 			}
-			const FPowerGrid_ItemFragment* Power = Item.Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
-			if (Choice < Settings.TurnChance + Settings.OwnSlotChance && Power && Power->ItemType == EPowerItemType::Receiver)
+			if (Choice < Settings.TurnChance + Settings.OwnSlotChance)
 			{
-				return ReceiverSlots::GetLocation(Power->Receiver.Type);
+				if (const TArray<FHhAxialCoord> Slots = FindOwnSlots(Item); !Slots.IsEmpty())
+				{
+					return Slots[Random.RandHelper(Slots.Num())];
+				}
 			}
 			return UHhGridFunctions::MakeHexAxialCoordFromSpiral(Random.RandHelper(NumCells));
+		}
+
+		/** Slots on the grid where the item may be the base. */
+		TArray<FHhAxialCoord> FindOwnSlots(const FBalanceSetupItem& Item) const
+		{
+			TArray<FHhAxialCoord> Slots;
+			const UInventorySlotLayout* Layout = BalanceItemBuild::GetLayout();
+			const FItemBuild_ItemFragment* Build = Item.Manifest.GetFragmentOfType<FItemBuild_ItemFragment>();
+			for (const FInventorySlot& Slot : Layout && Build ? MakeArrayView(Layout->Slots) : TConstArrayView<FInventorySlot>())
+			{
+				if (Build->HasRole(Slot.Role) && UHhGridFunctions::GetHexSpiralLength(UHhGridFunctions::GetHexDistance(Slot.Location, FHhAxialCoord())) <= NumCells)
+				{
+					Slots.Add(Slot.Location);
+				}
+			}
+			return Slots;
 		}
 
 		int32 FindPlaced(const FHhAxialCoord& Cell) const
@@ -120,10 +139,10 @@ TArray<FBalancePresetItem> BalanceRandomizer::RollItems(const ULootTable& Table,
 		for (const FInventoryItemManifest& Manifest : Table.Roll(Level, static_cast<int32>(Random.GetUnsignedInt())))
 		{
 			const FLootOrigin_ItemFragment* Origin = Manifest.GetFragmentOfType<FLootOrigin_ItemFragment>();
-			if (Origin && Origin->Template && Items.Num() < Count)
+			if (Origin && Origin->Item && Items.Num() < Count)
 			{
 				FBalancePresetItem& Item = Items.AddDefaulted_GetRef();
-				Item.Template = const_cast<UItemDefinition*>(Origin->Template.Get());
+				Item.Item = const_cast<UItemDefinition*>(Origin->Item.Get());
 				Item.Rarity = const_cast<ULootRarity*>(Origin->Rarity.Get());
 				Item.Seed = Origin->Seed;
 			}
@@ -211,7 +230,7 @@ TArray<FBalanceSetupItem> BalanceRandomizer::Gather(const UBalancePreset& Charac
 		{
 			Location = UHhGridFunctions::MakeHexAxialCoordFromSpiral(++Cell);
 		}
-		Items.Add({ LootGenerator::Generate(*Item.Template, { Level, Item.Seed, Item.Rarity }), Location });
+		Items.Add({ LootGenerator::Generate(*Item.Item, { Level, Item.Seed, Item.Rarity }), Location });
 	}
 	return Items;
 }
@@ -228,7 +247,7 @@ void BalanceRandomizer::RollInto(UBalancePreset& Preset, const ULootTable& Table
 	for (int32 Index = 0; Index < Arranged.Num(); ++Index)
 	{
 		FBalancePresetItem& Item = Preset.Items.Emplace_GetRef(Sources[Index] >= NumStarting ? Rolled[Sources[Index] - NumStarting] : FBalancePresetItem());
-		if (!Item.Template)
+		if (!Item.Item)
 		{
 			Item.Manifest = Arranged[Index].Manifest;
 		}

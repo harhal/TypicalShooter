@@ -72,8 +72,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Items` | `Blueprints` | `BP_ItemsContainer` и виды контейнеров `BP_Container_*` |
 | | `Materials` | `MI_Container_*` (цвета видов контейнеров) |
 | | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам, пистолет, гранатомёт, гаусс и его апгрейды; Project Settings → Game → Game Items) |
-| | `LootTemplates` | `DA_Loot_*` (шаблоны предметов) |
-| | `LootModifiers` | `DA_ItemMod_*` (что редкость добавляет предмету), `DA_Mod_*` (старая энергосеть, до итерации 28) |
+| | `LootModifiers` | `DA_ItemMod_*` (что редкость добавляет предмету) |
 | | `Rarities` | `DA_Rarity_*` |
 | | `LootTables` | `DA_LootTable_*` |
 | | `SlotLayouts` | `DA_InventorySlots` (слоты инвентаря персонажа и их области; Project Settings → Game → Item Build) |

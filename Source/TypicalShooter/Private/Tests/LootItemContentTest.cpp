@@ -68,12 +68,12 @@ bool FLootItemContentSlotsTest::RunTest(const FString& Parameters)
 	FGameplayTagContainer Wanted;
 	for (const ULootTable* Table : LoadAll<ULootTable>())
 	{
-		for (const FLootTemplateEntry& Entry : Table->Templates)
+		for (const FLootItemEntry& Entry : Table->Items)
 		{
-			const FItemBuild_ItemFragment* Build = Entry.Template ? Entry.Template->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
-			if (TestNotNull(FString::Printf(TEXT("%s gives items that fit the slots: %s"), *Table->GetName(), *GetNameSafe(Entry.Template)), Build))
+			const FItemBuild_ItemFragment* Build = Entry.Item ? Entry.Item->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
+			if (TestNotNull(FString::Printf(TEXT("%s gives items that fit the slots: %s"), *Table->GetName(), *GetNameSafe(Entry.Item)), Build))
 			{
-				TestNotNull(Entry.Template->GetName() + TEXT(": no two copies are the same"), Entry.Template->Manifest.GetFragmentOfType<FLootVariety_ItemFragment>());
+				TestNotNull(Entry.Item->GetName() + TEXT(": no two copies are the same"), Entry.Item->Manifest.GetFragmentOfType<FLootVariety_ItemFragment>());
 				Found.AppendTags(Build->Roles);
 				for (const FItemPort& Port : Build->Ports)
 				{
