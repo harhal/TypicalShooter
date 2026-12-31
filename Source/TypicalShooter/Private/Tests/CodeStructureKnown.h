@@ -16,7 +16,7 @@ namespace CodeStructureKnown
 			{TEXT("TypicalShooter/Private/LevelGen/Rooms/LevelRoomsBuilder.cpp"), 477},
 			{TEXT("TypicalShooter/Private/Tests/ArenaPuzzlesFlowTest.cpp"), 430},
 			{TEXT("TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp"), 432},
-			{TEXT("TypicalShooter/Private/UI/Slate/InventoryGrid.cpp"), 452},
+			{TEXT("TypicalShooter/Private/UI/Slate/InventoryGrid.cpp"), 421},
 			{TEXT("TypicalShooter/Public/LevelGen/Rooms/LevelRoomsBuilder.h"), 481},
 			{TEXT("TypicalShooter/TypicalShooterPlayerController.cpp"), 675},
 		};

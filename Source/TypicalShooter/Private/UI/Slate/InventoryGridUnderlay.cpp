@@ -6,6 +6,7 @@
 #include "InventoryItem.h"
 #include "UI/ItemGrid/ItemArrowsLayer.h"
 #include "UI/ItemGrid/ItemPlacesLayer.h"
+#include "UI/ItemsContainer/ItemsContainer_Presenter.h"
 #include "UI/Slate/InventoryGridItem.h"
 
 void SInventoryGrid::SetItemGrid(const FItemGridDisplay& Display)
@@ -86,5 +87,48 @@ FLinearColor SInventoryGrid::GetCellFill(const FHhAxialCoord& Location) const
 		return HudColors::ForGrid().Fits;
 	default:
 		return IsInGrid(Location) ? HudColors::ForGrid().Open : FLinearColor::Transparent;
+	}
+}
+
+void SInventoryGrid::SetHoveredCell(const TOptional<FHhAxialCoord>& Location)
+{
+	HoveredCell = Location.IsSet() && IsInGrid(Location.GetValue()) ? Location : TOptional<FHhAxialCoord>();
+	TellPointedCell();
+
+	const FGuid NewHoveredSlot = HoveredCell.IsSet() ? GetSlotAt(HoveredCell.GetValue()) : FGuid();
+	if (NewHoveredSlot == HoveredSlot)
+	{
+		return;
+	}
+	HoveredSlot = NewHoveredSlot;
+	if (UItemsContainer_Presenter* PinnedPresenter = Presenter.Get())
+	{
+		PinnedPresenter->HandleItemHovered(HoveredSlot);
+	}
+}
+
+void SInventoryGrid::SetDropTargetCell(const TOptional<FHhAxialCoord>& Location)
+{
+	DropTargetCell = Location.IsSet() && IsInGrid(Location.GetValue()) ? Location : TOptional<FHhAxialCoord>();
+	TellPointedCell();
+}
+
+void SInventoryGrid::SetSelectedSlot(const FGuid& SlotGuid)
+{
+	SelectedSlot = ItemWidgets.Contains(SlotGuid) ? SlotGuid : FGuid();
+}
+
+void SInventoryGrid::SetCursorCell(const TOptional<FHhAxialCoord>& Location)
+{
+	CursorCell = Location.IsSet() && IsInGrid(Location.GetValue()) ? Location : TOptional<FHhAxialCoord>();
+}
+
+void SInventoryGrid::TellPointedCell()
+{
+	const TOptional<FHhAxialCoord> Cell = DropTargetCell.IsSet() ? DropTargetCell : HoveredCell;
+	if (UItemsContainer_Presenter* PinnedPresenter = Presenter.Get(); PinnedPresenter && Cell != PointedCell)
+	{
+		PointedCell = Cell;
+		PinnedPresenter->HandleCellPointed(Cell);
 	}
 }

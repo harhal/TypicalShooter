@@ -218,6 +218,15 @@ void UInventoryGridWidget::HandleItemDragged(UInventoryItem* Item)
 	}
 }
 
+void UInventoryGridWidget::HandleCellPointed(const TOptional<FHhAxialCoord>& Cell)
+{
+	const UInventoryComponent* GridInventory = Presenter ? UInventoryComponent::FindInventory(Presenter->GetModel().GetObject()) : nullptr;
+	if (UItemCarrySubsystem* Carry = GetCarry(); Carry && GridInventory)
+	{
+		Carry->SetPointedCell(GridInventory, Cell);
+	}
+}
+
 void UInventoryGridWidget::BindPresenterEvents()
 {
 	if (!Presenter)
@@ -226,6 +235,7 @@ void UInventoryGridWidget::BindPresenterEvents()
 	}
 	Presenter->OnItemHovered.AddUObject(this, &UInventoryGridWidget::HandleItemHovered);
 	Presenter->OnItemDragged.AddUObject(this, &UInventoryGridWidget::HandleItemDragged);
+	Presenter->OnCellPointed.AddUObject(this, &UInventoryGridWidget::HandleCellPointed);
 	Presenter->OnCellClicked.AddUObject(this, &UInventoryGridWidget::HandleCellClicked);
 	Presenter->OnCellDoubleClicked.AddUObject(this, &UInventoryGridWidget::HandleCellDoubleClicked);
 	Presenter->OnItemViewRemoved.AddUObject(this, &UInventoryGridWidget::HandleItemViewRemoved);
@@ -239,6 +249,7 @@ void UInventoryGridWidget::UnbindPresenterEvents()
 	}
 	Presenter->OnItemHovered.RemoveAll(this);
 	Presenter->OnItemDragged.RemoveAll(this);
+	Presenter->OnCellPointed.RemoveAll(this);
 	Presenter->OnCellClicked.RemoveAll(this);
 	Presenter->OnCellDoubleClicked.RemoveAll(this);
 	Presenter->OnItemViewRemoved.RemoveAll(this);

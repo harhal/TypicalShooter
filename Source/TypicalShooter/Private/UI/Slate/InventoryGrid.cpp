@@ -282,22 +282,6 @@ bool SInventoryGrid::DropPayload(const FInventoryItemDragPayload& Payload, const
 	return TargetPresenter->HandleItemDropped(Payload.SourcePresenter.Get(), Payload.SourceSlot, Location);
 }
 
-void SInventoryGrid::SetHoveredCell(const TOptional<FHhAxialCoord>& Location)
-{
-	HoveredCell = Location.IsSet() && IsInGrid(Location.GetValue()) ? Location : TOptional<FHhAxialCoord>();
-
-	const FGuid NewHoveredSlot = HoveredCell.IsSet() ? GetSlotAt(HoveredCell.GetValue()) : FGuid();
-	if (NewHoveredSlot == HoveredSlot)
-	{
-		return;
-	}
-	HoveredSlot = NewHoveredSlot;
-	if (UItemsContainer_Presenter* PinnedPresenter = Presenter.Get())
-	{
-		PinnedPresenter->HandleItemHovered(HoveredSlot);
-	}
-}
-
 void SInventoryGrid::ClickCell(const FHhAxialCoord& Location)
 {
 	if (UItemsContainer_Presenter* PinnedPresenter = Presenter.Get())
@@ -312,21 +296,6 @@ void SInventoryGrid::DoubleClickCell(const FHhAxialCoord& Location)
 	{
 		PinnedPresenter->HandleCellDoubleClicked(Location);
 	}
-}
-
-void SInventoryGrid::SetDropTargetCell(const TOptional<FHhAxialCoord>& Location)
-{
-	DropTargetCell = Location.IsSet() && IsInGrid(Location.GetValue()) ? Location : TOptional<FHhAxialCoord>();
-}
-
-void SInventoryGrid::SetSelectedSlot(const FGuid& SlotGuid)
-{
-	SelectedSlot = ItemWidgets.Contains(SlotGuid) ? SlotGuid : FGuid();
-}
-
-void SInventoryGrid::SetCursorCell(const TOptional<FHhAxialCoord>& Location)
-{
-	CursorCell = Location.IsSet() && IsInGrid(Location.GetValue()) ? Location : TOptional<FHhAxialCoord>();
 }
 
 FReply SInventoryGrid::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)

@@ -21,6 +21,19 @@ void SItemInfoLines::Construct(const FArguments& InArgs)
 void SItemInfoLines::SetDisplay(const FItemInfoDisplay& Display)
 {
 	Lines->ClearChildren();
+	for (const FItemCompareBase& Base : Display.Compared)
+	{
+		AddText(Base.Name, HudStyle::Color(EHudColor::Interactive));
+		for (const FItemCompareRow& Row : Base.Rows)
+		{
+			AddNumber(Row.Name, Row.Change);
+		}
+		AddGap();
+	}
+	if (!Display.Compared.IsEmpty())
+	{
+		return;
+	}
 	for (const FItemInfoNumber& Number : Display.Numbers)
 	{
 		AddNumber(Number.Name, Number.Value);
@@ -48,6 +61,7 @@ void SItemInfoLines::AddNumber(const FText& Name, const FText& Value)
 		[
 			SNew(STextBlock)
 			.Text(Name)
+			.AutoWrapText(true)
 			.Font(HudStyle::Font(EHudFont::Small))
 			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
 		]

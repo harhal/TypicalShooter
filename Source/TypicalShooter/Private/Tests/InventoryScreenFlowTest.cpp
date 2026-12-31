@@ -40,6 +40,8 @@
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Slate/InventoryScreen.h"
 #include "UI/Widget/InventoryGridWidget.h"
+#include "UI/Widget/InventoryItemInfoWidget.h"
+#include "UI/Slate/InventoryItemInfo.h"
 #include "UI/Widget/InventoryScreenWidget.h"
 #include "UnrealClient.h"
 #include "UObject/StrongObjectPtr.h"
@@ -270,9 +272,15 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 	{
 		UInventoryItem* Radiator = State->GetInventory()->AddItem(LoadObject<UItemDefinition>(nullptr, TEXT("/Game/Items/Definitions/Common/Common/Common/DA_Item_Radiator.DA_Item_Radiator"))->Manifest, FHhAxialCoord(0, 4));
 		State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SelectItem(Radiator);
-		const SInventoryGrid& Grid = *State->GetScreen()->GetPlayerGrid()->GetSlateGrid();
+		SInventoryGrid& Grid = *State->GetScreen()->GetPlayerGrid()->GetSlateGrid();
 		const TArray<FHhAxialCoord> Fits = ItemGridDisplay::FindFits(Grid.GetItemGrid(), *Radiator);
 		TestTrue(TEXT("The picked up radiator lights the cells where it works"), !Fits.IsEmpty() && Grid.GetCellHighlight(Fits[0]) == EInventoryCellHighlight::Fits);
+		Grid.SetHoveredCell(Fits.IsEmpty() ? TOptional<FHhAxialCoord>() : Fits[0]);
+		TestTrue(TEXT("... and over one of them the panel tells what changes"), State->GetScreen()->GetItemInfo()->GetSlateInfo()->GetBuildInfo().Compared.Num() == 1);
+		// The cursor, unlike the mouse, stays where it is for the picture: on the item under the gun.
+		UInventoryUISubsystem* UI = State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>();
+		UI->SetCursorActive(true);
+		UI->MoveCursor(FVector2D(0.0, -1.0));
 	});
 	Look(TEXT("Carried"), false, true);
 	Step([this, State]()

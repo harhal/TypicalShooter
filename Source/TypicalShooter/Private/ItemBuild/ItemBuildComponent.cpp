@@ -112,28 +112,26 @@ void UItemBuildComponent::SetInventory(UInventoryComponent* InInventory)
 	Recalculate();
 }
 
-UInventoryItem* UItemBuildComponent::GetBuiltInItem(const int32 Slot)
+void UItemBuildComponent::MakeBuiltInItems()
 {
-	const UItemDefinition* Definition = Inventory->GetSlotLayout()->Slots[Slot].BuiltInItem;
-	if (!Definition)
+	const UInventorySlotLayout* Layout = Inventory.IsValid() ? Inventory->GetSlotLayout() : nullptr;
+	if (!Layout || !GetOwner()->HasAuthority())
 	{
-		return nullptr;
+		return;
 	}
-	if (!GetOwner()->HasAuthority())
+	BuiltInItems.SetNum(FMath::Max(BuiltInItems.Num(), Layout->Slots.Num()));
+	for (int32 Slot = 0; Slot < Layout->Slots.Num(); ++Slot)
 	{
-		return BuiltInItems.IsValidIndex(Slot) ? BuiltInItems[Slot] : nullptr;
-	}
-	BuiltInItems.SetNum(FMath::Max(BuiltInItems.Num(), Slot + 1));
-	TObjectPtr<UInventoryItem>& Item = BuiltInItems[Slot];
-	if (!Item)
-	{
-		Item = Definition->Manifest.ManifestItem(this);
-		if (IsReadyForReplication())
+		const UItemDefinition* Definition = Layout->Slots[Slot].BuiltInItem;
+		if (Definition && !BuiltInItems[Slot] && Inventory->IsAreaOpen(Slot))
 		{
-			AddReplicatedSubObject(Item);
+			BuiltInItems[Slot] = Definition->Manifest.ManifestItem(this);
+			if (IsReadyForReplication())
+			{
+				AddReplicatedSubObject(BuiltInItems[Slot]);
+			}
 		}
 	}
-	return Item;
 }
 
 int32 UItemBuildComponent::FindSlot(const FGameplayTag& Role) const
@@ -163,38 +161,47 @@ bool UItemBuildComponent::UpgradeSlot(const int32 Slot)
 
 void UItemBuildComponent::Recalculate()
 {
+	MakeBuiltInItems();
+	SlotBuilds = Inventory.IsValid() ? Preview(Inventory->GetPlacedItems()) : TArray<FItemSlotBuild>();
+	BuildsChangedDelegate.Broadcast(this);
+}
+
+TArray<FItemSlotBuild> UItemBuildComponent::Preview(const TConstArrayView<TPair<UInventoryItem*, FHhAxialCoord>> Items) const
+{
 	using namespace ItemBuildComponentLocal;
-	SlotBuilds.Reset();
+	TArray<FItemSlotBuild> Builds;
 	const UInventoryComponent* InventoryPtr = Inventory.Get();
-	if (const UInventorySlotLayout* Layout = InventoryPtr ? InventoryPtr->GetSlotLayout() : nullptr)
+	const UInventorySlotLayout* Layout = InventoryPtr ? InventoryPtr->GetSlotLayout() : nullptr;
+	if (!Layout)
 	{
-		FPlacedItems Placed;
-		for (const TPair<UInventoryItem*, FHhAxialCoord>& Item : InventoryPtr->GetPlacedItems())
+		return Builds;
+	}
+	FPlacedItems Placed;
+	for (const TPair<UInventoryItem*, FHhAxialCoord>& Item : Items)
+	{
+		if (InventoryPtr->IsLocationInBounds(Item.Value)) // an area may have closed over its items
 		{
-			if (InventoryPtr->IsLocationInBounds(Item.Value)) // an area may have closed over its items
-			{
-				Placed.Add(Item.Key, Item.Value);
-			}
-		}
-		SlotBuilds.SetNum(Layout->Slots.Num());
-		for (int32 Slot = 0; Slot < SlotBuilds.Num(); ++Slot)
-		{
-			FItemSlotBuild& Build = SlotBuilds[Slot];
-			const FItemSupply Supply = Layout->Slots[Slot].Supply.Get(GetSlotLevel(Slot));
-			const int32 Base = Placed.FindBase(Layout->Slots[Slot]);
-			if (Base != INDEX_NONE)
-			{
-				Build.Uses = Solve(Placed, Base, Supply);
-			}
-			else if (UInventoryItem* BuiltIn = InventoryPtr->IsAreaOpen(Slot) ? GetBuiltInItem(Slot) : nullptr)
-			{
-				// Only its own build knows it, and there an item lying in the cell comes first.
-				FPlacedItems WithBuiltIn = Placed;
-				const int32 BuiltInBase = WithBuiltIn.Add(BuiltIn, Layout->Slots[Slot].Location);
-				Build.Uses = Solve(WithBuiltIn, BuiltInBase, Supply);
-				Build.bBuiltIn = true;
-			}
+			Placed.Add(Item.Key, Item.Value);
 		}
 	}
-	BuildsChangedDelegate.Broadcast(this);
+	Builds.SetNum(Layout->Slots.Num());
+	for (int32 Slot = 0; Slot < Builds.Num(); ++Slot)
+	{
+		FItemSlotBuild& Build = Builds[Slot];
+		const FItemSupply Supply = Layout->Slots[Slot].Supply.Get(GetSlotLevel(Slot));
+		const int32 Base = Placed.FindBase(Layout->Slots[Slot]);
+		if (Base != INDEX_NONE)
+		{
+			Build.Uses = Solve(Placed, Base, Supply);
+		}
+		else if (UInventoryItem* BuiltIn = InventoryPtr->IsAreaOpen(Slot) ? GetBuiltInItem(Slot) : nullptr)
+		{
+			// Only its own build knows it, and there an item lying in the cell comes first.
+			FPlacedItems WithBuiltIn = Placed;
+			const int32 BuiltInBase = WithBuiltIn.Add(BuiltIn, Layout->Slots[Slot].Location);
+			Build.Uses = Solve(WithBuiltIn, BuiltInBase, Supply);
+			Build.bBuiltIn = true;
+		}
+	}
+	return Builds;
 }

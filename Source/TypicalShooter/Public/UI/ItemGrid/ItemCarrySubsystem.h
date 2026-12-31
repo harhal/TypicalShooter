@@ -4,9 +4,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InventoryMove.h"
 #include "Subsystems/LocalPlayerSubsystem.h"
 #include "ItemCarrySubsystem.generated.h"
 
+class UInventoryComponent;
 class UInventoryItem;
 
 UCLASS()
@@ -22,9 +24,16 @@ public:
 	/** Null = nothing is carried. */
 	UInventoryItem* GetItem() const;
 
-	/** Fires whenever GetItem may have changed. */
+	/** The mouse is over the cell of Inventory's grid (unset = over none of its cells). */
+	void SetPointedCell(const UInventoryComponent* Inventory, const TOptional<FHhAxialCoord>& Cell);
+	/** What putting the carried item down now would do: at the active cursor, else under the mouse. */
+	TOptional<FInventoryMove> GetMove() const;
+
+	/** Fires whenever GetItem or GetMove may have changed. */
 	FSimpleMulticastDelegate OnChanged;
 
 private:
 	TWeakObjectPtr<UInventoryItem> Dragged;
+	TWeakObjectPtr<const UInventoryComponent> PointedInventory;
+	FHhAxialCoord PointedCell;
 };

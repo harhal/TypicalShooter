@@ -4,6 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UI/ItemInfo/ItemCompare.h"
 
 class UInventoryItem;
 class UItemBuildComponent;
@@ -37,6 +38,8 @@ struct FItemInfoDisplay
 	TArray<FItemInfoRole> Roles;
 	TArray<FItemInfoNumber> Numbers;
 	TArray<FItemInfoGain> Gains;
+	/** What the bases get while the item is carried over a cell; shown instead of its own numbers (R39a). Not filled by Build. */
+	TArray<FItemCompareBase> Compared;
 };
 
 namespace ItemInfoDisplay

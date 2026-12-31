@@ -10,6 +10,7 @@ class FItemGridFeed;
 class SInventoryItemInfo;
 class UInventoryItem;
 class UInventoryItem_Presenter;
+class UItemCarrySubsystem;
 
 /**
  * UMG wrapper around SInventoryItemInfo. By default follows UInventoryUISubsystem: shows the hovered item,
@@ -54,6 +55,7 @@ protected:
 private:
 	void HandleSelectionChanged();
 	void ShowBuildInfo();
+	UItemCarrySubsystem* GetCarry() const;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInventoryItem_Presenter> Presenter;

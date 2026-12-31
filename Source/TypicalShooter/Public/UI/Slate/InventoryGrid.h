@@ -171,6 +171,8 @@ private:
 	/** The layers draw in the cells of the present size. */
 	void UpdateLayers();
 	void UpdateFits();
+	/** Reports a new cell under the mouse or the dragged item. */
+	void TellPointedCell();
 
 	TSharedPtr<SHhGridPanel> CellsPanel;
 	TSharedPtr<SItemPlacesLayer> PlacesLayer;
@@ -216,5 +218,6 @@ private:
 	TWeakObjectPtr<const UInventoryItem> CarriedItem;
 	/** Cells where it works. */
 	TArray<FHhAxialCoord> Fits;
+	TOptional<FHhAxialCoord> PointedCell;
 	FItemsContainerCaption Caption;
 };

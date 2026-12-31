@@ -60,6 +60,9 @@ public:
 	/** Null for no such slot. */
 	const FItemSlotBuild* GetSlotBuild(int32 Slot) const { return SlotBuilds.IsValidIndex(Slot) ? &SlotBuilds[Slot] : nullptr; }
 
+	/** The builds as they would be with Items lying in the inventory instead of its own ones; parallel to GetSlotBuilds. */
+	TArray<FItemSlotBuild> Preview(TConstArrayView<TPair<UInventoryItem*, FHhAxialCoord>> Items) const;
+
 	/** The first slot of Role, INDEX_NONE without one. */
 	int32 FindSlot(const FGameplayTag& Role) const;
 
@@ -80,8 +83,10 @@ protected:
 private:
 	void Recalculate();
 	void HandleLayoutChanged(UInventoryComponent* ChangedInventory, const FInventoryLayoutChange& Change) { Recalculate(); }
-	/** The slot's built-in item, made by the server on the first call; null if the slot has none or a client has not got it yet. */
-	UInventoryItem* GetBuiltInItem(int32 Slot);
+	/** The server makes the built-in items of the open slots, one lies ready even while another item works in the slot. */
+	void MakeBuiltInItems();
+	/** Null if the slot has none or a client has not got it yet. */
+	UInventoryItem* GetBuiltInItem(const int32 Slot) const { return BuiltInItems.IsValidIndex(Slot) ? BuiltInItems[Slot] : nullptr; }
 
 	TWeakObjectPtr<UInventoryComponent> Inventory;
 	FDelegateHandle LayoutChangedHandle;

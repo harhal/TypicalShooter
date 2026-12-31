@@ -35,6 +35,7 @@ public:
 	int32 PreviewGridRadius = 1;
 
 	const UInventoryGridWidget* GetPlayerGrid() const { return PlayerGrid; }
+	const UInventoryItemInfoWidget* GetItemInfo() const { return ItemInfo; }
 	const UInventoryGridWidget* GetContainerGrid() const { return ContainerGrid; }
 	bool IsContainerShown() const { return GetOpenedContainer() != nullptr; }
 	/** Picture of the character; exists only while the screen is open. */

@@ -84,6 +84,7 @@ private:
 	void SyncCarriedItem();
 	UItemCarrySubsystem* GetCarry() const;
 	void HandleItemDragged(UInventoryItem* Item);
+	void HandleCellPointed(const TOptional<FHhAxialCoord>& Cell);
 	void SyncSelection();
 	void SyncDestroyHold();
 

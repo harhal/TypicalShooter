@@ -19,6 +19,7 @@ class UPowerGridComponent;
 DECLARE_MULTICAST_DELEGATE_OneParam(FContainerItemEvent, UInventoryItem*);
 /** A cell of the container the presenter shows, empty or not. */
 DECLARE_MULTICAST_DELEGATE_OneParam(FContainerCellEvent, const FHhAxialCoord&);
+DECLARE_MULTICAST_DELEGATE_OneParam(FContainerPointedCellEvent, const TOptional<FHhAxialCoord>&);
 
 /**
  * Keeps a container view in sync with a container model (initial fill + add/remove/move events)
@@ -52,12 +53,15 @@ public:
 	void HandleItemHovered(const FGuid& SlotGuid);
 	/** The mouse drags the item in SlotGuid (invalid guid = the drag is over). */
 	void HandleItemDragged(const FGuid& SlotGuid);
+	/** The mouse, with or without a dragged item, is over Location (unset = over no cell). */
+	void HandleCellPointed(const TOptional<FHhAxialCoord>& Location);
 	void HandleCellClicked(const FHhAxialCoord& Location);
 	/** The second click of a double click (the first one was reported by HandleCellClicked). */
 	void HandleCellDoubleClicked(const FHhAxialCoord& Location);
 
 	FContainerItemEvent OnItemHovered;
 	FContainerItemEvent OnItemDragged;
+	FContainerPointedCellEvent OnCellPointed;
 	FContainerCellEvent OnCellClicked;
 	FContainerCellEvent OnCellDoubleClicked;
 	/** An item view was removed because the item left the container. */

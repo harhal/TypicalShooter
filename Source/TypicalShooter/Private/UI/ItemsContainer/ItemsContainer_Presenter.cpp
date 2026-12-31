@@ -99,6 +99,11 @@ void UItemsContainer_Presenter::HandleItemDragged(const FGuid& SlotGuid)
 	OnItemDragged.Broadcast(GetItemInSlot(SlotGuid));
 }
 
+void UItemsContainer_Presenter::HandleCellPointed(const TOptional<FHhAxialCoord>& Location)
+{
+	OnCellPointed.Broadcast(Location);
+}
+
 void UItemsContainer_Presenter::HandleCellClicked(const FHhAxialCoord& Location)
 {
 	OnCellClicked.Broadcast(Location);
