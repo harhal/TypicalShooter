@@ -9,10 +9,21 @@ namespace ItemBuildSolver
 {
 	namespace Private
 	{
+		/** The parts of one number, summed by kind on the way; zeros are left out. */
 		struct FSum
 		{
+			TArray<FItemValuePart> Parts;
 			float Added = 0.f;
 			float Share = 0.f;
+
+			void Add(const FItemValuePart& Part)
+			{
+				if (Part.Value != 0.f)
+				{
+					(Part.Kind == EItemContributionKind::Share ? Share : Added) += Part.Value;
+					Parts.Add(Part);
+				}
+			}
 		};
 
 		struct FReplacement
@@ -24,7 +35,7 @@ namespace ItemBuildSolver
 		/** Everything a base got from its upgrades. */
 		struct FGains
 		{
-			TMap<FGameplayTag, FSum> Changes;
+			TMap<FGameplayTag, TArray<FItemValuePart>> Changes;
 			FInheritedTagContainer Traits;
 			/** By the kind of the behaviour. */
 			TMap<const UScriptStruct*, FReplacement> Replacements;
@@ -47,16 +58,16 @@ namespace ItemBuildSolver
 			}
 		}
 
-		/** Port = where the contribution comes in, null for the base's own rule (R12); Times = how many times its numbers count. */
-		void Give(FGains& Gains, const FItemContribution& Contribution, const FItemPort* Port, const float Times)
+		/** Port = where the contribution of the node Giver comes in, null for the base's own rule (R12); Times = how many times its
+		 *  numbers count. */
+		void Give(FGains& Gains, const FItemContribution& Contribution, const FItemPort* Port, const int32 Giver, const float Times)
 		{
 			for (const FItemPropertyChange& Change : Contribution.Changes)
 			{
 				const FItemPortRule* Rule = Port
 					? Port->Rules.FindByPredicate([&Change](const FItemPortRule& Each) { return Each.Property == Change.Property; }) : nullptr;
-				FSum& Sum = Gains.Changes.FindOrAdd(Rule && Rule->Target.IsValid() ? Rule->Target : Change.Property);
-				const float Value = Change.Value * Times * (Rule ? Rule->Multiplier : 1.f);
-				(Change.Kind == EItemContributionKind::Share ? Sum.Share : Sum.Added) += Value;
+				Gains.Changes.FindOrAdd(Rule && Rule->Target.IsValid() ? Rule->Target : Change.Property).Add({
+					Port ? EItemValueSource::Upgrade : EItemValueSource::Rule, Giver, Change.Kind, Change.Value * Times * (Rule ? Rule->Multiplier : 1.f) });
 			}
 			Gains.Traits.Added.AppendTags(Contribution.Traits.Added);
 			Gains.Traits.Removed.AppendTags(Contribution.Traits.Removed);
@@ -92,7 +103,7 @@ namespace ItemBuildSolver
 					const float Times = Holds(Rule.Contribution, Values[Node]) ? CountTimes(Rule, Values[Node]) : 0.f;
 					if (Times > 0.f)
 					{
-						Give(Gains[Node], Rule.Contribution, nullptr, Times);
+						Give(Gains[Node], Rule.Contribution, nullptr, INDEX_NONE, Times);
 						Replace(Gains[Node], Rule.Contribution, Nodes.Num()); // after every upgrade
 					}
 				}
@@ -111,19 +122,29 @@ namespace ItemBuildSolver
 			return Result.CombinedTags;
 		}
 
-		/** Own numbers, the slot's supply, what the base gives through Port (R47; null for the root), the gains, the
+		/** Own numbers, the slot's supply, what the base gives through the node's port (R47; null for the root), the gains, the
 		 *  limits. Only the properties the item has: a gain in another one is ignored (R12). */
-		FItemBuildValues Combine(const FItemBuild_ItemFragment& Own, const FItemBuildValues* Base, const FItemPort* Port,
+		FItemBuildValues Combine(const FItemBuild_ItemFragment& Own, const FItemBuildValues* Base, const FItemUpgradeNode& Node,
 			const FGains& Gains, const UItemBuildSettings& Settings, const FItemSupply& Supply)
 		{
 			FItemBuildValues Result;
 			for (const FItemOwnProperty& Property : Own.Properties)
 			{
-				const FSum Sum = Gains.Changes.FindRef(Property.Property);
-				const float Given = Base && Port && Port->Gives.HasTagExact(Property.Property) ? Base->Get(Property.Property) : 0.f;
-				const float Supplied = Property.Property == Supply.Property ? Supply.Value : 0.f;
-				const float Value = (Property.Value + Supplied + Given + Sum.Added) * (1.f + Sum.Share);
-				Result.Properties.Add(Property.Property, Settings.ClampValue(Property.Property, Value));
+				const EItemContributionKind Added = EItemContributionKind::Add;
+				FSum Sum;
+				Sum.Add({ EItemValueSource::Own, INDEX_NONE, Added, Property.Value });
+				Sum.Add({ EItemValueSource::Slot, INDEX_NONE, Added, Property.Property == Supply.Property ? Supply.Value : 0.f });
+				const bool bGiven = Base && Node.Port && Node.Port->Gives.HasTagExact(Property.Property);
+				Sum.Add({ EItemValueSource::Base, Node.Parent, Added, bGiven ? Base->Get(Property.Property) : 0.f });
+				for (const FItemValuePart& Part : Gains.Changes.FindRef(Property.Property))
+				{
+					Sum.Add(Part);
+				}
+				const float Value = Sum.Added * (1.f + Sum.Share);
+				const float Limited = Settings.ClampValue(Property.Property, Value);
+				Sum.Add({ EItemValueSource::Limit, INDEX_NONE, Added, Limited - Value });
+				Result.Properties.Add(Property.Property, Limited);
+				Result.Parts.Add(Property.Property, MoveTemp(Sum.Parts));
 			}
 			Result.Traits = CombineTraits(Own.Traits, Gains.Traits);
 			for (const TPair<const UScriptStruct*, FReplacement>& Each : Gains.Replacements)
@@ -148,7 +169,7 @@ namespace ItemBuildSolver
 			for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 			{
 				const FItemBuildValues* Base = Nodes[Node].Parent != INDEX_NONE ? &Values[Nodes[Node].Parent] : nullptr;
-				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Nodes[Node].Port, Gains[Node], Settings, IsSupplied(Nodes[Node]) ? Supply : FItemSupply());
+				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Nodes[Node], Gains[Node], Settings, IsSupplied(Nodes[Node]) ? Supply : FItemSupply());
 			}
 			return Values;
 		}
@@ -170,7 +191,7 @@ namespace ItemBuildSolver
 				{
 					if (Contribution.Roles.HasTagExact(Port->Role) && IsGiven(Node, Contribution))
 					{
-						Give(Gains[Nodes[Node].Parent], Contribution, Port, 1.f);
+						Give(Gains[Nodes[Node].Parent], Contribution, Port, Node, 1.f);
 						Replace(Gains[Nodes[Node].Parent], Contribution, Node);
 					}
 				}

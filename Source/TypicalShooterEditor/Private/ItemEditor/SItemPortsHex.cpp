@@ -15,12 +15,16 @@ void SItemPortsHex::Construct(const FArguments& InArgs)
 {
 	Ports = InArgs._Ports;
 	Icon = InArgs._Icon;
+	Strength = InArgs._Strength;
 	OnFaceClicked = InArgs._OnFaceClicked;
+	OnClicked = InArgs._OnClicked;
+	HexSize = InArgs._HexSize;
+	IconSize = InArgs._IconSize;
+	LineColor = InArgs._LineColor;
 }
 
 FVector2D SItemPortsHex::ComputeDesiredSize(float) const
 {
-	const float HexSize = UItemEditorSettings::Get().HexSize;
 	return FVector2D(UE_SQRT_3 * HexSize, 2.f * HexSize);
 }
 
@@ -46,21 +50,31 @@ int32 SItemPortsHex::PaintFace(const EHexFace Face, const FItemPort* Port, const
 	const FVector2D Centre = Size * 0.5;
 	const TPair<FVector2D, FVector2D> Ends = EditorHex::GetFaceCorners(Size, Look.HoveredLineWidth, Face);
 	const TArray<FVector2D> Sector = { Centre, Ends.Key, Ends.Value };
-	SlatePolygon::Fill(Sector, ItemPortLook::GetColor(Port), Geometry, OutDrawElements, LayerId);
+	SlatePolygon::Fill(Sector, FMath::Lerp(ItemPortLook::GetColor(nullptr), ItemPortLook::GetColor(Port), Strength.Get()), Geometry, OutDrawElements, LayerId);
 
 	TArray<FVector2D> Outline = Sector;
 	Outline.Add(Centre);
 	const int32 LineLayer = LayerId + 1;
+	const bool bHovered = Hovered == Face || (OnClicked.IsBound() && IsHovered());
 	FSlateDrawElement::MakeLines(OutDrawElements, LineLayer, Geometry.ToPaintGeometry(), Outline, ESlateDrawEffect::None,
-		Hovered == Face ? FLinearColor::White : Look.LineColor, true, Hovered == Face ? Look.HoveredLineWidth : Look.LineWidth);
+		bHovered ? FLinearColor::White : LineColor, true, bHovered ? Look.HoveredLineWidth : Look.LineWidth);
+	if (Port && OnFaceClicked.IsBound())
+	{
+		PaintName(*Port, FMath::Lerp(Centre, (Ends.Key + Ends.Value) * 0.5, Look.NameShare), Geometry, OutDrawElements, LineLayer + 1);
+	}
+	return LineLayer + 1;
+}
 
-	const FText Name = ItemPortLook::GetName(Port);
+void SItemPortsHex::PaintName(const FItemPort& Port, const FVector2D& Middle, const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements,
+	const int32 LayerId) const
+{
+
+	const FText Name = ItemPortLook::GetName(&Port);
 	const FSlateFontInfo Font = FAppStyle::GetFontStyle(UEditorLookSettings::Get().SmallFont);
 	const FVector2D NameSize = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Name, Font);
-	const FVector2D At = FMath::Lerp(Centre, (Ends.Key + Ends.Value) * 0.5, Look.NameShare) - NameSize * 0.5;
-	FSlateDrawElement::MakeText(OutDrawElements, LineLayer + 1, Geometry.ToPaintGeometry(NameSize, FSlateLayoutTransform(At)), Name, Font,
-		ESlateDrawEffect::None, Look.NameColor);
-	return LineLayer + 1;
+	const FVector2D At = Middle - NameSize * 0.5;
+	FSlateDrawElement::MakeText(OutDrawElements, LayerId, Geometry.ToPaintGeometry(NameSize, FSlateLayoutTransform(At)), Name, Font,
+		ESlateDrawEffect::None, UItemEditorSettings::Get().NameColor);
 }
 
 int32 SItemPortsHex::PaintMiddle(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, const int32 LayerId) const
@@ -77,15 +91,21 @@ int32 SItemPortsHex::PaintMiddle(const FGeometry& Geometry, FSlateWindowElementL
 	const int32 IconLayer = LayerId + 1;
 	if (UTexture2D* Texture = Icon.Get())
 	{
-		const FVector2D IconSize(Look.IconSize, Look.IconSize);
+		const FVector2D Side(IconSize, IconSize);
 		IconBrush.SetResourceObject(Texture);
-		FSlateDrawElement::MakeBox(OutDrawElements, IconLayer, Geometry.ToPaintGeometry(IconSize, FSlateLayoutTransform((Size - IconSize) * 0.5)), &IconBrush);
+		FSlateDrawElement::MakeBox(OutDrawElements, IconLayer, Geometry.ToPaintGeometry(Side, FSlateLayoutTransform((Size - Side) * 0.5)), &IconBrush,
+			ESlateDrawEffect::None, FLinearColor::White.CopyWithNewOpacity(Strength.Get()));
 	}
 	return IconLayer;
 }
 
 FReply SItemPortsHex::OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event)
 {
+	if (OnClicked.IsBound())
+	{
+		OnClicked.Execute(Event.GetEffectingButton());
+		return FReply::Handled();
+	}
 	const TOptional<EHexFace> Face = EditorHex::FindFace(Geometry.GetLocalSize(), Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()),
 		UItemEditorSettings::Get().MiddleShare);
 	if (!Face)
@@ -98,7 +118,7 @@ FReply SItemPortsHex::OnMouseButtonDown(const FGeometry& Geometry, const FPointe
 
 FReply SItemPortsHex::OnMouseMove(const FGeometry& Geometry, const FPointerEvent& Event)
 {
-	Hovered = EditorHex::FindFace(Geometry.GetLocalSize(), Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()), UItemEditorSettings::Get().MiddleShare);
+	Hovered = OnClicked.IsBound() ? TOptional<EHexFace>() : EditorHex::FindFace(Geometry.GetLocalSize(), Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()), UItemEditorSettings::Get().MiddleShare);
 	Invalidate(EInvalidateWidgetReason::Paint);
 	return FReply::Unhandled();
 }

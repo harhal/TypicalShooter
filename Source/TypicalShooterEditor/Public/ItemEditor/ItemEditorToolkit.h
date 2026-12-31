@@ -1,4 +1,4 @@
-// The window of an item asset (ItemUpgrades R31, R33): a hexagon with the item's ports, all its data, what is wrong with it.
+// The window of an item asset (ItemUpgrades R31-R33): a hexagon with the item's ports, all its data, what is wrong with it and the bench.
 
 #pragma once
 
@@ -8,6 +8,7 @@
 #include "Toolkits/AssetEditorToolkit.h"
 
 class IDetailsView;
+class SItemBenchPanel;
 class SItemPortsPanel;
 class SItemProblemList;
 class UItemDefinition;
@@ -21,6 +22,7 @@ public:
 
 	UItemDefinition* GetItem() const { return Item.Get(); }
 	TSharedPtr<SItemPortsPanel> GetPortsPanel() const { return Ports; }
+	TSharedPtr<SItemBenchPanel> GetBenchPanel() const { return Bench; }
 	/** Rows in the list of problems. */
 	int32 GetShownProblemCount() const;
 
@@ -43,6 +45,7 @@ private:
 
 	TWeakObjectPtr<UItemDefinition> Item;
 	TSharedPtr<SItemPortsPanel> Ports;
+	TSharedPtr<SItemBenchPanel> Bench;
 	TSharedPtr<SItemProblemList> Problems;
 	TSharedPtr<IDetailsView> Details;
 };

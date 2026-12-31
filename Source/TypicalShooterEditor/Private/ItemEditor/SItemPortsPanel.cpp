@@ -19,6 +19,7 @@
 void SItemPortsPanel::Construct(const FArguments& InArgs, UItemDefinition* InItem)
 {
 	Item = InItem;
+	const UItemEditorSettings& Look = UItemEditorSettings::Get();
 	ChildSlot
 	[
 		SNew(SVerticalBox)
@@ -36,6 +37,9 @@ void SItemPortsPanel::Construct(const FArguments& InArgs, UItemDefinition* InIte
 		.VAlign(VAlign_Center)
 		[
 			SNew(SItemPortsHex)
+			.HexSize(Look.HexSize)
+			.IconSize(Look.IconSize)
+			.LineColor(Look.LineColor)
 			.Ports(this, &SItemPortsPanel::GetPorts)
 			.Icon(this, &SItemPortsPanel::GetIcon)
 			.OnFaceClicked(this, &SItemPortsPanel::OpenPortMenu)

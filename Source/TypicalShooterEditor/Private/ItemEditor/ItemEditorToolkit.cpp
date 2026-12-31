@@ -1,6 +1,8 @@
 #include "ItemEditor/ItemEditorToolkit.h"
 
 #include "IDetailsView.h"
+#include "ItemEditor/ItemBench.h"
+#include "ItemEditor/SItemBenchPanel.h"
 #include "ItemEditor/SItemPortsPanel.h"
 #include "Items/ItemDefinition.h"
 #include "Modules/ModuleManager.h"
@@ -32,6 +34,7 @@ void FItemEditorToolkit::InitEditor(const EToolkitMode::Type Mode, const TShared
 {
 	Item = InItem;
 	Ports = SNew(SItemPortsPanel, InItem);
+	Bench = SNew(SItemBenchPanel, InItem);
 	Problems = SNew(SItemProblemList);
 
 	FDetailsViewArgs Args;
@@ -58,7 +61,8 @@ TSharedRef<FTabManager::FLayout> FItemEditorToolkit::MakeLayout()
 			->Split(FTabManager::NewSplitter()->SetOrientation(Orient_Vertical)->SetSizeCoefficient(Look.PortsShare)
 				->Split(MakeStack(EItemEditorTab::Ports, 1.f - Look.ProblemsShare))
 				->Split(MakeStack(EItemEditorTab::Problems, Look.ProblemsShare)))
-			->Split(MakeStack(EItemEditorTab::Details, 1.f - Look.PortsShare)));
+			->Split(MakeStack(EItemEditorTab::Details, 1.f - Look.PortsShare - Look.BenchShare))
+			->Split(MakeStack(EItemEditorTab::Bench, Look.BenchShare)));
 }
 
 void FItemEditorToolkit::RegisterTabSpawners(const TSharedRef<FTabManager>& InTabManager)
@@ -66,7 +70,8 @@ void FItemEditorToolkit::RegisterTabSpawners(const TSharedRef<FTabManager>& InTa
 	WorkspaceMenuCategory = InTabManager->AddLocalWorkspaceMenuCategory(GetBaseToolkitName());
 	FAssetEditorToolkit::RegisterTabSpawners(InTabManager);
 	const TPair<EItemEditorTab, TSharedRef<SWidget>> Tabs[] = {
-		{ EItemEditorTab::Ports, Ports.ToSharedRef() }, { EItemEditorTab::Problems, Problems.ToSharedRef() }, { EItemEditorTab::Details, Details.ToSharedRef() } };
+		{ EItemEditorTab::Ports, Ports.ToSharedRef() }, { EItemEditorTab::Problems, Problems.ToSharedRef() }, { EItemEditorTab::Details, Details.ToSharedRef() },
+		{ EItemEditorTab::Bench, Bench.ToSharedRef() } };
 	for (const TPair<EItemEditorTab, TSharedRef<SWidget>>& Tab : Tabs)
 	{
 		InTabManager->RegisterTabSpawner(ItemEditorToolkitPrivate::GetId(Tab.Key),
@@ -97,5 +102,6 @@ void FItemEditorToolkit::Refresh()
 	if (Item.IsValid() && Problems)
 	{
 		Problems->SetProblems(Item->FindProblems());
+		Bench->GetBench().Refresh();
 	}
 }

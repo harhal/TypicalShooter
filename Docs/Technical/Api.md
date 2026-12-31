@@ -57,6 +57,7 @@
 - `Loot/LootGenerator.h` — `Generate(ассет предмета, {уровень, seed, редкость})`: находка из `UItemDefinition`; одинаковые
   аргументы дают одинаковый предмет. Копия `Manifest` без генератора — типичный предмет. Новый модификатор
   редкости — ассет `ULootModifier` (раздел Item) и строка в `Modifiers` фрагмента `FLootVariety_ItemFragment` предмета.
+- `FItemBuildValues::Parts` — из чего сложилось каждое число сборки: источник, узел дерева, прибавка или доля (`FItemValuePart`).
 - `UItemDefinition::FindProblems()` — ошибки данных предмета текстом (только в редакторе). Новый фрагмент проверяет себя сам:
   переопределить `FItemFragment::FindProblems(предмет, список)`.
 - `ItemBuild/ItemBuildText.h` — `Describe(текст, предмет)`: подставляет числа предмета вместо `{ИмяСвойства}`.

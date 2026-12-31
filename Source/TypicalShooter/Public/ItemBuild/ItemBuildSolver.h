@@ -6,15 +6,43 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "ItemBuild/ItemBehavior.h"
+#include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemUpgradeTree.h"
 #include "StructUtils/InstancedStruct.h"
 
 class UItemBuildSettings;
 
+enum class EItemValueSource : uint8
+{
+	/** The item's own number. */
+	Own,
+	/** The slot's supply. */
+	Slot,
+	/** The base the item upgrades, through a port that gives. */
+	Base,
+	Upgrade,
+	/** The item's own rule. */
+	Rule,
+	/** The part cut off or added by the property's limits. */
+	Limit
+};
+
+/** One part of an item's final number (ItemUpgrades R32, R39). */
+struct FItemValuePart
+{
+	EItemValueSource Source = EItemValueSource::Own;
+	/** Node of the giving upgrade or base. */
+	int32 Node = INDEX_NONE;
+	EItemContributionKind Kind = EItemContributionKind::Add;
+	float Value = 0.f;
+};
+
 /** An item's final numbers and traits. */
 struct TYPICALSHOOTER_API FItemBuildValues
 {
 	TMap<FGameplayTag, float> Properties;
+	/** Where the numbers come from: the sum of the added parts, raised by the shares, then the limit. Zero parts are left out. */
+	TMap<FGameplayTag, TArray<FItemValuePart>> Parts;
 	FGameplayTagContainer Traits;
 	/** At most one of a kind. */
 	TArray<TInstancedStruct<FItemBehavior>> Replacements;

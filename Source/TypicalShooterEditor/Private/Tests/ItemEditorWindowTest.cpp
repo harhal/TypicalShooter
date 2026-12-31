@@ -5,8 +5,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Editor.h"
+#include "ItemEditor/ItemBench.h"
 #include "ItemEditor/ItemEditorToolkit.h"
 #include "ItemEditor/ItemPortsEdit.h"
+#include "ItemEditor/SItemBenchPanel.h"
 #include "ItemEditor/SItemPortsPanel.h"
 #include "Items/ItemDefinition.h"
 #include "Loot/LootItemTemplate.h"
@@ -67,6 +69,13 @@ bool FItemEditorWindowTest::RunTest(const FString& Parameters)
 	const TArray<FItemPort>* Ports = ItemPortsEdit::Find(*Item, 0);
 	TestTrue(TEXT("... in the asset"), Ports && Ports->ContainsByPredicate([](const FItemPort& Port) { return Port.Face == EHexFace::Right && Port.Role == Role(TEXT("Power")); }));
 
+	const UItemBench& Bench = Editor->GetBenchPanel()->GetBench();
+	TestTrue(TEXT("The bench counts the item"), Bench.GetNodes().Num() == 1 && Bench.GetItem(0).Definition == Item);
+	int32 Counts = 0;
+	Editor->GetBenchPanel()->GetBench().OnCounted.AddLambda([&Counts] { ++Counts; });
+	ItemPortsEdit::SetPort(*Item, INDEX_NONE, EHexFace::Right, FGameplayTag());
+	TestTrue(TEXT("... anew after a change"), Counts > 0);
+
 	Item->Manifest.Fragments[0].Reset();
 	Item->PostEditChange();
 	TestTrue(TEXT("A mistake is shown at once"), Editor->GetShownProblemCount() > 0);
@@ -89,6 +98,11 @@ bool FItemEditorScreenshotTest::RunTest(const FString& Parameters)
 		Discard(Item);
 		return true;
 	}
+	const auto Put = [Editor](const int32 Q, const int32 R, const TCHAR* Name) { Editor->GetBenchPanel()->GetBench().Put(FHhAxialCoord(Q, R), *ItemExampleContent::Load(Name)); };
+	Put(1, 0, TEXT("Rockets"));
+	Put(0, -1, TEXT("PowerCell"));
+	Put(-1, 1, TEXT("Radiator"));
+	Put(-2, 0, TEXT("Radiator"));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([Editor] { Editor->BringToolkitToFront(); }, 0.f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, Editor] { EditorWindowShot::Save(*Editor, TEXT("ItemEditor"), *this); }, 1.5f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([Item] { Discard(Item); }, 0.f));
