@@ -6,6 +6,7 @@
 #include "ItemBuild/ItemBuildSettings.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
 
 USlotHeatComponent::USlotHeatComponent()
 {
@@ -66,7 +67,49 @@ void USlotHeatComponent::HandleBuildsChanged(UItemBuildComponent* ChangedBuilds)
 	}
 	if (bChanged)
 	{
-		ChangedDelegate.Broadcast();
+		NotifyChanged();
+	}
+}
+
+void USlotHeatComponent::NotifyChanged()
+{
+	ChangedDelegate.Broadcast();
+	if (GetOwner()->HasAuthority())
+	{
+		UpdateJams();
+	}
+}
+
+void USlotHeatComponent::UpdateJams()
+{
+	TOptional<float> Soonest;
+	TArray<int32> Changed;
+	for (int32 Slot = 0; Slot < Heats.Num(); ++Slot)
+	{
+		const bool bJammed = IsJammed(Slot);
+		if (bJammed != JammedSlots.Contains(Slot))
+		{
+			Changed.Add(Slot);
+		}
+		if (const TOptional<float> Cold = bJammed ? GetTimeToCold(Slot) : TOptional<float>())
+		{
+			Soonest = FMath::Min(Soonest.Get(*Cold), *Cold);
+		}
+	}
+	FTimerManager& Timers = GetWorld()->GetTimerManager();
+	Timers.ClearTimer(ColdTimer);
+	if (Soonest)
+	{
+		Timers.SetTimer(ColdTimer, this, &ThisClass::UpdateJams, FMath::Max(*Soonest, UE_KINDA_SMALL_NUMBER));
+	}
+	// All of it is known before anybody hears: a listener may heat a slot.
+	for (const int32 Slot : Changed)
+	{
+		IsJammed(Slot) ? (void)JammedSlots.Add(Slot) : (void)JammedSlots.Remove(Slot);
+	}
+	for (const int32 Slot : Changed)
+	{
+		JamDelegate.Broadcast(Slot, JammedSlots.Contains(Slot));
 	}
 }
 
@@ -98,7 +141,7 @@ void USlotHeatComponent::SetActiveCooling(const int32 Slot, const float Rate)
 	const double Now = GetServerTime();
 	UpdateCooling(Previous, Now);
 	UpdateCooling(Slot, Now);
-	ChangedDelegate.Broadcast();
+	NotifyChanged();
 }
 
 bool USlotHeatComponent::CanOverheat(const int32 Slot) const
@@ -151,7 +194,7 @@ float USlotHeatComponent::DropHeat(const int32 Slot)
 {
 	const float Before = GetHeat(Slot);
 	Heats[Slot].Overheat(GetServerTime(), GetLimit(Slot) * GetDefault<UItemBuildSettings>()->Overheat.Loss);
-	ChangedDelegate.Broadcast();
+	NotifyChanged();
 	return Before - GetHeat(Slot);
 }
 
@@ -175,7 +218,7 @@ bool USlotHeatComponent::AddHeat(const int32 Slot, const float Amount)
 		return false;
 	}
 	Heats[Slot].Add(GetServerTime(), Amount, Limit);
-	ChangedDelegate.Broadcast();
+	NotifyChanged();
 	return true;
 }
 

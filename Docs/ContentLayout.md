@@ -83,13 +83,13 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Textures` | `T_UI_Frame`, `T_UI_CellSeal` |
 | | `Materials` | `M_PP_InteractionOutline` |
 | `Characters` | `Blueprints` | `BP_FirstPersonCharacter` |
-| | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_Rebirth`, `GA_SoulRebirth` |
+| | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_StompJump`, `GA_Rebirth`, `GA_SoulRebirth` |
 | | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin` |
 | | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*`; ходьба с винтовкой `BS_Rifle_Locomotion`, без оружия `BS_Unarmed_Locomotion` с `MF_Unarmed_*` |
 | | `AnimSets` | `DA_AnimSet_*` |
 | | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
 | | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (параметр `Tint`) и атлас `T_HairStrands_*` |
-| `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_ShotgunAttack`, `GA_PistolAttack`, `GA_GrenadeLauncherAttack`, `GA_GaussAttack`, `GA_SplitterAttack`, `GA_ThrowGrenade`, `GA_WeaponCooling`, `GA_Shield`, `GA_ShieldCooling` |
+| `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_ShotgunAttack`, `GA_PistolAttack`, `GA_GrenadeLauncherAttack`, `GA_GaussAttack`, `GA_SplitterAttack`, `GA_ThrowGrenade`, `GA_WeaponCooling`, `GA_Shield`, `GA_NovaShield`, `GA_ShieldCooling` |
 | | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`) |
 | `Input` | `Actions` | `IA_*` (игры и шаблонные) |
 | | `Contexts` | `IMC_*` |

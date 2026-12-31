@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Engine/TimerHandle.h"
 #include "ItemBuild/SlotHeat.h"
 #include "SlotHeatComponent.generated.h"
 
@@ -12,6 +13,7 @@ class UItemBuildComponent;
 
 DECLARE_MULTICAST_DELEGATE(FSlotHeatChangedDelegate);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FSlotOverheatDelegate, int32 /*Slot*/, float /*LostHeat*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FSlotJamDelegate, int32 /*Slot*/, bool /*bJammed*/);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API USlotHeatComponent : public UActorComponent
@@ -41,6 +43,8 @@ public:
 	bool HasOverheated(int32 Slot) const;
 	/** Server. */
 	FSlotOverheatDelegate& GetOverheatDelegate() { return OverheatDelegate; }
+	/** Server: a slot has jammed, or it is cold again after that. */
+	FSlotJamDelegate& GetJamDelegate() { return JamDelegate; }
 
 	/** INDEX_NONE while none is. */
 	int32 GetActivelyCooledSlot() const { return ActivelyCooledSlot; }
@@ -75,6 +79,11 @@ private:
 	/** Server world time (clients: the game state's estimate; worlds without a game state: local time). */
 	double GetServerTime() const;
 
+	/** The heat or a cooling rate jumped. */
+	void NotifyChanged();
+	/** Server: tells of the slots that have jammed or got cold since the last time, and wakes up when the next one gets cold. */
+	void UpdateJams();
+
 	/** The heat drops; returns how much. */
 	float DropHeat(int32 Slot);
 
@@ -88,6 +97,10 @@ private:
 	FDelegateHandle BuildsChangedHandle;
 	FSlotHeatChangedDelegate ChangedDelegate;
 	FSlotOverheatDelegate OverheatDelegate;
+	FSlotJamDelegate JamDelegate;
+	/** Server: the slots known to be jammed. */
+	TSet<int32> JammedSlots;
+	FTimerHandle ColdTimer;
 
 	/** Parallel to the slots of the inventory's layout. */
 	UPROPERTY(ReplicatedUsing = OnRep_Heats)

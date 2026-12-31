@@ -60,11 +60,14 @@ private:
 	UFUNCTION()
 	void HandleMoved(float DeltaSeconds, FVector OldLocation, FVector OldVelocity);
 	void TriggerEnemy(const FGameplayTag& Kind, AActor& Enemy, const FVector& Location, const FVector& Normal);
+	/** Of the dash itself. */
+	void TellDash(const FGameplayTag& Kind);
 	/** Listens to the movement of the dash or stops listening. */
 	void Watch(ACharacter& Character, bool bPassesEnemies);
 	void StopWatching(ACharacter& Character);
 
 	FDelegateHandle DirectionHandle;
 	FVector DashDirection = FVector::ZeroVector;
+	bool bDashing = false;
 	FDodgeEnemies Passing;
 };

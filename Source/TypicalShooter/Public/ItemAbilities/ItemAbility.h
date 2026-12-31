@@ -126,6 +126,11 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "Item")
 	void OnTrigger(const FItemTrigger& Trigger);
 
+	/** Of something that happened where the owner is, towards where it aims. */
+	FItemTrigger MakeTrigger(const FGameplayTag& Kind, float Amount = 0.f) const;
+	/** Server: OnTrigger, if the item still works. */
+	void Tell(const FItemTrigger& Trigger);
+
 	/** Server: a number the item remembers changed. */
 	UFUNCTION(BlueprintNativeEvent, Category = "Item")
 	void OnItemStateChanged();
@@ -144,8 +149,6 @@ private:
 	UItemAbility* FindHost(const FGameplayAbilityActorInfo& ActorInfo, const FGameplayAbilitySpecHandle& Handle) const;
 	void SyncLinked();
 	void HandleOverheat(int32 Slot, float LostHeat);
-	/** Tells OnTrigger of something that happened to the item where its owner is. */
-	void TriggerAtOwner(const FGameplayTag& Kind, float Amount);
 	/** Its use at one of the item's own ports. */
 	const FItemBuildUse* FindUpgrade(const UInventoryItem* Upgrade) const;
 	void HandleBuildsChanged(UItemBuildComponent* ChangedBuilds);

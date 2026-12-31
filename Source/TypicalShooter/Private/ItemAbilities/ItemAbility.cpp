@@ -240,7 +240,7 @@ UInventoryItem* UItemAbility::AbsorbItem(const FGameplayTag Resource)
 	if (Found)
 	{
 		InventoryStacks::RemoveUnit(*Inventory, *Found);
-		TriggerAtOwner(ItemTriggerTags::Item_Trigger_Absorbed, 1.f);
+		Tell(MakeTrigger(ItemTriggerTags::Item_Trigger_Absorbed, 1.f));
 	}
 	return Found;
 }
@@ -346,15 +346,13 @@ void UItemAbility::HandleBuildsChanged(UItemBuildComponent* ChangedBuilds)
 
 void UItemAbility::HandleOverheat(const int32 Slot, const float LostHeat)
 {
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	if (!Avatar || bLinked || Slot != GetItemSlot())
+	if (!bLinked && Slot == GetItemSlot()) // the item in the slot decides, not the weapons linked to it
 	{
-		return; // the item in the slot decides, not the weapons linked to it
+		Tell(MakeTrigger(ItemTriggerTags::Item_Trigger_Overheat, LostHeat));
 	}
-	TriggerAtOwner(ItemTriggerTags::Item_Trigger_Overheat, LostHeat);
 }
 
-void UItemAbility::TriggerAtOwner(const FGameplayTag& Kind, const float Amount)
+FItemTrigger UItemAbility::MakeTrigger(const FGameplayTag& Kind, const float Amount) const
 {
 	const AActor* Avatar = GetAvatarActorFromActorInfo();
 	const APawn* Pawn = Cast<APawn>(Avatar);
@@ -363,7 +361,15 @@ void UItemAbility::TriggerAtOwner(const FGameplayTag& Kind, const float Amount)
 	Trigger.Location = Avatar->GetActorLocation();
 	Trigger.Direction = Pawn ? Pawn->GetBaseAimRotation().Vector() : Avatar->GetActorForwardVector();
 	Trigger.Amount = Amount;
-	OnTrigger(Trigger);
+	return Trigger;
+}
+
+void UItemAbility::Tell(const FItemTrigger& Trigger)
+{
+	if (IsOnServer() && GetItemSlot() != INDEX_NONE)
+	{
+		OnTrigger(Trigger);
+	}
 }
 
 void UItemAbility::HandleItemStateChanged()

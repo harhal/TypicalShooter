@@ -4,6 +4,7 @@
 #include "AbilitySystemGlobals.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "ItemAbilities/ItemTrigger.h"
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Movement/MovementAttributeSet.h"
@@ -30,6 +31,13 @@ void UJumpGameplayAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorI
 	if (ActorInfo->IsNetAuthority())
 	{
 		TakeNumbers();
+		ACharacter* Character = JumpGameplayAbilityPrivate::GetCharacter(ActorInfo);
+		if (Character && GetItem())
+		{
+			JumpsMade = Character->JumpCurrentCount;
+			Character->OnCharacterMovementUpdated.AddUniqueDynamic(this, &ThisClass::HandleMoved);
+			Character->LandedDelegate.AddUniqueDynamic(this, &ThisClass::HandleLanded);
+		}
 	}
 }
 
@@ -45,10 +53,29 @@ void UJumpGameplayAbility::OnRemovedFromSlot_Implementation()
 	// The next ability of the slot may know nothing of jumps.
 	if (ACharacter* Character = JumpGameplayAbilityPrivate::GetCharacter(CurrentActorInfo))
 	{
+		Character->OnCharacterMovementUpdated.RemoveDynamic(this, &ThisClass::HandleMoved);
+		Character->LandedDelegate.RemoveDynamic(this, &ThisClass::HandleLanded);
 		const ACharacter& Own = JumpGameplayAbilityPrivate::GetOwn(*Character);
 		Character->JumpMaxCount = Own.JumpMaxCount;
 		SetSpeed(*Character, Own.GetCharacterMovement()->JumpZVelocity);
 	}
+}
+
+void UJumpGameplayAbility::HandleMoved(float DeltaSeconds, FVector OldLocation, FVector OldVelocity)
+{
+	const int32 Before = JumpsMade;
+	JumpsMade = CastChecked<ACharacter>(CurrentActorInfo->AvatarActor.Get())->JumpCurrentCount;
+	if (JumpsMade > Before)
+	{
+		// Leaving the ground without a jump costs the first one: the jump after it is the second.
+		Tell(MakeTrigger(JumpsMade == 1 ? ItemTriggerTags::Item_Trigger_Jump_Ground : ItemTriggerTags::Item_Trigger_Jump_Air));
+	}
+}
+
+void UJumpGameplayAbility::HandleLanded(const FHitResult& Hit)
+{
+	JumpsMade = 0;
+	Tell(MakeTrigger(ItemTriggerTags::Item_Trigger_Jump_Landing, -CurrentActorInfo->AvatarActor->GetVelocity().Z));
 }
 
 float UJumpGameplayAbility::GetNumber(const FGameplayTag& Property, const float Own) const

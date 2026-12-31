@@ -72,7 +72,7 @@ bool FMovementDodgeEnemyStopTest::RunTest(const FString& Parameters)
 	F.Tick(0.5f);
 	const FVector Moved = D.Dodge();
 	TestTrue(FString::Printf(TEXT("The dash stops at the enemy (%s)"), *Moved.ToCompactString()), Moved.X > 130. && Moved.X < 250.);
-	const TArray<FItemTrigger>& Triggers = D.GetAbility()->Triggers;
+	const TArray<FItemTrigger> Triggers = D.GetAbility()->GetEnemyTriggers();
 	if (TestEqual(TEXT("One trigger"), Triggers.Num(), 1))
 	{
 		TestEqual(TEXT("... the collision"), Triggers[0].Kind, ItemTriggerTags::Item_Trigger_Dodge_Collision.GetTag());
@@ -98,7 +98,7 @@ bool FMovementDodgeEnemyPassTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("It ends behind the second one, farther than 400 cm (%s)"), *Moved.ToCompactString()),
 		Moved.X > 380. + GetTouch(D, *Second) - 5. && FMath::Abs(Moved.Y) < 10.);
 	TestTrue(TEXT("Nobody is pushed"), First->GetActorLocation().Equals(Stood, 1.));
-	const TArray<FItemTrigger>& Triggers = D.GetAbility()->Triggers;
+	const TArray<FItemTrigger> Triggers = D.GetAbility()->GetEnemyTriggers();
 	if (TestEqual(TEXT("A trigger for each"), Triggers.Num(), 2))
 	{
 		TestTrue(TEXT("The first, then the second"), Triggers[0].Target == First && Triggers[1].Target == Second);
@@ -127,7 +127,7 @@ bool FMovementDodgeEnemyWallTest::RunTest(const FString& Parameters)
 	const FVector Moved = D.Dodge();
 	TestTrue(FString::Printf(TEXT("It ends before the enemy (%s)"), *Moved.ToCompactString()),
 		Moved.X > 200. && Moved.X < 300. - GetTouch(D, *Enemy) + 5.);
-	TestEqual(TEXT("Nobody was passed"), D.GetAbility()->Triggers.Num(), 0);
+	TestEqual(TEXT("Nobody was passed"), D.GetAbility()->GetEnemyTriggers().Num(), 0);
 	return true;
 }
 
@@ -151,7 +151,7 @@ bool FMovementDodgeEnemySlopeTest::RunTest(const FString& Parameters)
 	const FVector Moved = D.Dodge();
 	TestTrue(FString::Printf(TEXT("A slope is no wall: it ends behind the enemy (%s)"), *Moved.ToCompactString()),
 		Moved.X > Enemy->GetActorLocation().X + GetTouch(D, *Enemy) - 15. && Moved.Z > 80.);
-	TestEqual(TEXT("... that it passed"), D.GetAbility()->Triggers.Num(), 1);
+	TestEqual(TEXT("... that it passed"), D.GetAbility()->GetEnemyTriggers().Num(), 1);
 	return true;
 }
 

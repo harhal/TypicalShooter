@@ -1,6 +1,6 @@
 // The passive ability of a rebirth item (ItemUpgrades R25, R25a, R51): a hit that would kill the owner leaves the item's share of the
 // health instead. It costs the whole heat of the slot, the next one has to wait till it is cold; or an item at a port, if the
-// ability has a Resource. Decided on the server.
+// ability has a Resource. The item is told of it right after the hit (R52). Decided on the server.
 
 #pragma once
 

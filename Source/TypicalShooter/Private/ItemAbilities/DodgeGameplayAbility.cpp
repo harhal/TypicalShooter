@@ -67,7 +67,13 @@ void UDodgeGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, 
 	{
 		StopWatching(*Character);
 	}
+	const bool bWasDashing = bDashing;
+	bDashing = false;
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+	if (bWasDashing)
+	{
+		TellDash(ItemTriggerTags::Item_Trigger_Dodge_End);
+	}
 }
 
 FVector UDodgeGameplayAbility::FindDirection(const ACharacter& Character)
@@ -134,6 +140,8 @@ void UDodgeGameplayAbility::Dash(const FVector& Direction)
 		FVector::ZeroVector, Character->GetCharacterMovement()->GetMaxSpeed(), true);
 	Task->OnFinish.AddDynamic(this, &ThisClass::HandleFinished);
 	Task->ReadyForActivation();
+	bDashing = true;
+	TellDash(ItemTriggerTags::Item_Trigger_Dodge_Start);
 }
 
 void UDodgeGameplayAbility::HandleFinished()
@@ -172,11 +180,8 @@ void UDodgeGameplayAbility::HandleHit(UPrimitiveComponent* OwnComponent, AActor*
 	Velocity = FVector(0.0, 0.0, Velocity.Z);
 	// The server runs into the enemy by itself: a client's word would end its dash before that.
 	const bool bOnServer = Character->HasAuthority();
+	TriggerEnemy(ItemTriggerTags::Item_Trigger_Dodge_Collision, *Other, Hit.ImpactPoint, Hit.ImpactNormal);
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, bOnServer, false);
-	if (bOnServer)
-	{
-		TriggerEnemy(ItemTriggerTags::Item_Trigger_Dodge_Collision, *Other, Hit.ImpactPoint, Hit.ImpactNormal);
-	}
 }
 
 void UDodgeGameplayAbility::HandleMoved(float DeltaSeconds, FVector OldLocation, FVector OldVelocity)
@@ -195,7 +200,14 @@ void UDodgeGameplayAbility::TriggerEnemy(const FGameplayTag& Kind, AActor& Enemy
 	Trigger.Normal = Normal;
 	Trigger.Direction = DashDirection;
 	Trigger.Target = &Enemy;
-	OnTrigger(Trigger);
+	Tell(Trigger);
+}
+
+void UDodgeGameplayAbility::TellDash(const FGameplayTag& Kind)
+{
+	FItemTrigger Trigger = MakeTrigger(Kind);
+	Trigger.Direction = DashDirection;
+	Tell(Trigger);
 }
 
 #if WITH_EDITOR

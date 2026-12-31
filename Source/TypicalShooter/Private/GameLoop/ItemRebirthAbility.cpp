@@ -1,8 +1,11 @@
 #include "GameLoop/ItemRebirthAbility.h"
 
+#include "Engine/World.h"
+#include "ItemAbilities/ItemTrigger.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Math/UnitConversion.h"
 #include "Shooting/HealthComponent.h"
+#include "TimerManager.h"
 #include "TypicalShooter.h"
 
 namespace ItemRebirthLocal
@@ -53,6 +56,11 @@ float UItemRebirthAbility::TryRebirth()
 		return 0.f;
 	}
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s is reborn with %.0f health"), *GetNameSafe(GetAvatarActorFromActorInfo()), Health);
+	// The hit is not over: what the item does about it must not get into the middle of it.
+	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this, Health]
+	{
+		Tell(MakeTrigger(ItemTriggerTags::Item_Trigger_Reborn, Health));
+	}));
 	return Health;
 }
 

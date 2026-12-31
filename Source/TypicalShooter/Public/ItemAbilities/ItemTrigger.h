@@ -17,6 +17,15 @@ namespace ItemTriggerTags
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Absorbed);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Dodge_Collision);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Dodge_Pass);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Heat_Jammed);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Heat_Cold);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Shield_Block);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Jump_Ground);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Jump_Air);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Jump_Landing);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Dodge_Start);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Dodge_End);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trigger_Reborn);
 }
 
 USTRUCT(BlueprintType)
@@ -27,8 +36,8 @@ struct TYPICALSHOOTER_API FItemTrigger
 	UPROPERTY(BlueprintReadOnly, Category = "Trigger", meta = (Categories = "Item.Trigger"))
 	FGameplayTag Kind;
 
-	/** Of a hit: the centre of the projectile, outside of what it hit. Of an overheat or an absorbed item: the owner.
-	 *  Of a dodge: the point of the collision, or the point of its path nearest to the enemy it passes. */
+	/** Of a hit: the centre of the projectile, outside of what it hit. Of a dodge into or through an enemy: the point of the collision, or the
+	 *  point of the path nearest to the enemy. Of everything else: the owner. */
 	UPROPERTY(BlueprintReadOnly, Category = "Trigger")
 	FVector Location = FVector::ZeroVector;
 
@@ -36,15 +45,17 @@ struct TYPICALSHOOTER_API FItemTrigger
 	UPROPERTY(BlueprintReadOnly, Category = "Trigger")
 	FVector Normal = FVector::ZeroVector;
 
-	/** Where the shot or the dodge was going; of an overheat or an absorbed item: where the owner aims. */
+	/** Where the shot or the dodge was going; of a stopped hit: to whoever shot; of everything else: where the
+	 *  owner aims. */
 	UPROPERTY(BlueprintReadOnly, Category = "Trigger")
 	FVector Direction = FVector::ZeroVector;
 
-	/** Who was hit or passed; null for the world. */
+	/** Who was hit or passed, or whose hit was stopped; null for the world. */
 	UPROPERTY(BlueprintReadOnly, Category = "Trigger")
 	TObjectPtr<AActor> Target;
 
-	/** Of a hit: the damage of the shot; of an overheat: the heat lost at once; of an absorbed item: 1; of a dodge: 0. */
+	/** Of a hit: the damage of the shot; of an overheat: the heat lost at once; of an absorbed item: 1; of a stopped hit:
+	 *  the damage stopped; of a landing: the speed of the fall; of a rebirth: the health. 0 of everything else. */
 	UPROPERTY(BlueprintReadOnly, Category = "Trigger")
 	float Amount = 0.f;
 };

@@ -67,8 +67,8 @@ bool FMovementDodgeEnemyFlowTest::RunTest(const FString& Parameters)
 	{
 		TestTrue(FString::Printf(TEXT("%s: the server agrees (%.0f cm apart)"), What, State->GetGap()), State->GetGap() < 10.0);
 		const UTestDodgeAbility* OnServer = FindDodge(*State->Server);
-		TestTrue(FString::Printf(TEXT("%s: the server tells the item once"), What), OnServer && OnServer->Triggers.Num() == 1
-			&& OnServer->Triggers[0].Kind == Kind && OnServer->Triggers[0].Target == Scene->Enemy.Get());
+		const TArray<FItemTrigger> Met = OnServer ? OnServer->GetEnemyTriggers() : TArray<FItemTrigger>();
+		TestTrue(FString::Printf(TEXT("%s: the server tells the item once"), What), Met.Num() == 1 && Met[0].Kind == Kind && Met[0].Target == Scene->Enemy.Get());
 		const UTestDodgeAbility* OnClient = FindDodge(*State->Client);
 		TestTrue(FString::Printf(TEXT("%s: the client tells nothing"), What), OnClient && OnClient->Triggers.IsEmpty());
 		TestFalse(FString::Printf(TEXT("%s: it is over"), What), !OnServer || !OnClient || OnServer->IsActive() || OnClient->IsActive());

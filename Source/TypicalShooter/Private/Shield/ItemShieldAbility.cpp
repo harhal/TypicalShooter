@@ -2,6 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "ItemAbilities/ItemCurse.h"
+#include "ItemAbilities/ItemTrigger.h"
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemBuild/SlotHeatComponent.h"
@@ -40,12 +41,18 @@ FShotDamage UItemShieldAbility::Absorb(const FShotDamage& Damage)
 	{
 		Curse->OnShieldBlock(*Owner);
 	}
+	TellBlock(Damage, Room - Left);
 	return Passed;
 }
 
 void UItemShieldAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
 {
 	Super::OnGiveAbility(ActorInfo, Spec);
+	const AActor* Owner = GetAvatarActorFromActorInfo();
+	if (USlotHeatComponent* Heat = Owner && Owner->HasAuthority() ? Owner->FindComponentByClass<USlotHeatComponent>() : nullptr)
+	{
+		JamHandle = Heat->GetJamDelegate().AddUObject(this, &ThisClass::HandleJam);
+	}
 	SetArmor(GetItemProperty(ItemBuildTags::Item_Property_Armor));
 }
 
@@ -58,7 +65,31 @@ void UItemShieldAbility::OnBuildChanged_Implementation()
 void UItemShieldAbility::OnRemovedFromSlot_Implementation()
 {
 	Super::OnRemovedFromSlot_Implementation();
+	const AActor* Owner = GetAvatarActorFromActorInfo();
+	if (USlotHeatComponent* Heat = Owner ? Owner->FindComponentByClass<USlotHeatComponent>() : nullptr)
+	{
+		Heat->GetJamDelegate().Remove(JamHandle);
+	}
 	SetArmor(0.f);
+}
+
+void UItemShieldAbility::TellBlock(const FShotDamage& Damage, const float Stopped)
+{
+	FItemTrigger Trigger = MakeTrigger(ItemTriggerTags::Item_Trigger_Shield_Block, Stopped);
+	if (AActor* Shooter = Damage.Instigator.Get())
+	{
+		Trigger.Target = Shooter;
+		Trigger.Direction = (Shooter->GetActorLocation() - Trigger.Location).GetSafeNormal();
+	}
+	Tell(Trigger);
+}
+
+void UItemShieldAbility::HandleJam(const int32 Slot, const bool bJammed)
+{
+	if (Slot == GetItemSlot())
+	{
+		Tell(MakeTrigger(bJammed ? ItemTriggerTags::Item_Trigger_Heat_Jammed : ItemTriggerTags::Item_Trigger_Heat_Cold));
+	}
 }
 
 void UItemShieldAbility::SetArmor(const float Armor) const

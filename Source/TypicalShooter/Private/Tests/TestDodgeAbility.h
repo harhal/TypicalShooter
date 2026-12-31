@@ -19,6 +19,12 @@ public:
 
 	TArray<FItemTrigger> Triggers;
 
+	/** Those of meeting enemies. */
+	TArray<FItemTrigger> GetEnemyTriggers() const
+	{
+		return Triggers.FilterByPredicate([](const FItemTrigger& Trigger) { return Trigger.Target != nullptr; });
+	}
+
 protected:
 	virtual void OnTrigger_Implementation(const FItemTrigger& Trigger) override { Triggers.Add(Trigger); }
 };
