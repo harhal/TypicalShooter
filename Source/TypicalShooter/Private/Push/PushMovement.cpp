@@ -47,11 +47,12 @@ UScriptStruct* FRootMotionSource_Push::GetScriptStruct() const
 	return StaticStruct();
 }
 
-void PushMovement::Start(ACharacter& Character, const FVector& Velocity, const float Lift, const float Duration)
+void PushMovement::Start(ACharacter& Character, const FVector& Velocity, const float Lift, const float Duration, const float Elapsed)
 {
 	const TSharedRef<FRootMotionSource_Push> Source = MakeShared<FRootMotionSource_Push>();
 	Source->Velocity = Velocity;
 	Source->Duration = Duration;
+	Source->SetTime(Elapsed);
 	Character.GetCharacterMovement()->ApplyRootMotionSource(Source);
 	if (Lift > 0.f)
 	{

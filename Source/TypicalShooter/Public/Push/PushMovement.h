@@ -40,6 +40,6 @@ struct TStructOpsTypeTraits<FRootMotionSource_Push> : public TStructOpsTypeTrait
 
 namespace PushMovement
 {
-	/** Server: Velocity (horizontal) fades to nothing within Duration; Lift throws the character up. */
-	void Start(ACharacter& Character, const FVector& Velocity, float Lift, float Duration);
+	/** Velocity (horizontal) fades to nothing within Duration, of which Elapsed is over already; Lift throws the character up. */
+	void Start(ACharacter& Character, const FVector& Velocity, float Lift, float Duration, float Elapsed = 0.f);
 }

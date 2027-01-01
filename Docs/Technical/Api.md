@@ -171,6 +171,7 @@ C++ хранит состояние и правила, поведение пиш
 - `UPushableComponent::StunAtOnce` — сервер: оглушить сразу, мимо накопленного, сопротивления и защиты; `false`, если уже оглушён, мёртв или неуязвим.
 - `FHitPush` (`Push/HitPush.h`) — толчок и оглушение, которые несёт удар: `ApplyTo(цель, направление)` сам зовёт `FPush`, `Scale` ослабляет. Поле `Push` у `FShotVolley`, `FProjectileShotParams` и `FShotExplosion`; пустое ничего не делает.
 - `FPush::Stun` — оглушение самого удара; копится вместе с непринятым толчком. Оглушён ли враг — `UEnemyStaggerComponent::IsStunned` (тег `Enemy.State.Stunned`, на всех машинах); он же всегда и `IsStaggered`.
+- `UPushRelayComponent` — сообщает клиенту толкнутого игрока, что толчок начался и как далеко зашёл; зовёт его сам `FPush::ApplyTo`.
 - Подробности — [PushAndStun.md](../Features/PushAndStun.md).
 
 ## Сотрудники офиса — `OfficeWorkers/`
