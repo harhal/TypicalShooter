@@ -96,13 +96,13 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Materials` | `M_PP_InteractionOutline` (контур выбранного предмета и оглушённого врага) |
 | `Characters` | `Blueprints` | `BP_FirstPersonCharacter`, сотрудник офиса `BP_OfficeWorker` |
 | | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_StompJump`, `GA_Rebirth`, `GA_SoulRebirth` |
-| | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin`; сотрудники на `SK_Mannequin`: тела `SKM_OfficeWorker_<тело>`, части `SKM_OfficeWorker_Hair_*` / `_Beard_*` / `_Glasses_*` / `_Head_*` (исходники — `SourceArt/Characters/OfficeWorkers`) |
+| | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin`; сотрудники на `SK_Mannequin`: тела `SKM_OfficeWorker_<тело>`, части `SKM_OfficeWorker_Hair_*` / `_Beard_*` / `_Glasses_*` / `_Head_*`, импланты `_Implant_*` (исходники — `SourceArt/Characters/OfficeWorkers`) |
 | | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*` (`MF_Unarmed_Idle` — покой сотрудников); ходьба с винтовкой `BS_Rifle_Locomotion` |
 | | `AnimSets` | `DA_AnimSet_*` |
 | | `Kits` | `DA_OfficeWorkerKit` (части, палитры и правила облика сотрудников) |
 | | `Activities` | `DA_OfficeWorkerActivity_*` (занятия сотрудников) |
 | | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
-| | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (цвет `Tint`, средний цвет нарисованных прядей `TintSource`) и атлас `T_HairStrands_*`; сотрудники: `M_OfficeWorker` → `MI_OfficeWorker_<тело>`, `MI_OfficeWorker_HeadParts` с `T_OfficeWorker_*`, волосы, брови и бороды `MI_OfficeWorker_Hair` / `_Brows` / `_Beard_*` от `M_HairStrands` |
+| | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (цвет `Tint`, средний цвет нарисованных прядей `TintSource`) и атлас `T_HairStrands_*`; сотрудники: `M_OfficeWorker` → `MI_OfficeWorker_<тело>`, `MI_OfficeWorker_HeadParts` с `T_OfficeWorker_*`, импланты `M_OfficeWorkerImplant` → `MI_OfficeWorker_Implants`, волосы, брови и бороды `MI_OfficeWorker_Hair` / `_Brows` / `_Beard_*` от `M_HairStrands` |
 | `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_PistolAttack`, `GA_GrenadeLauncherAttack`, `GA_GaussAttack`, `GA_SplitterAttack`, `GA_WeaponCooling`, `GA_Shield`, `GA_NovaShield`, `GA_ShieldCooling` |
 | | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`), дым заклинившего оружия `MI_WeaponSmoke` |
 | `Input` | `Actions` | `IA_*` (игры и шаблонные) |
@@ -110,6 +110,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Blueprints` | `BPI_TouchInterface` |
 | `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController`, `BP_PlayerCameraManager` |
 | `NeoPlasma` | `Blueprints` / `Meshes` / `Materials` / `Textures` | ядро НеоПлазмы `BP_NeoPlasmaCore`, лужи `BP_NeoPlasmaPool` и `BP_NeoPlasmaPool_Tank`, контейнер `BP_NeoPlasmaContainer` (`SM_NeoPlasmaContainer_*`, `MI_NeoPlasmaContainer`, `T_NeoPlasmaContainer_*`), `SM_NeoPlasmaCore`, `M_NeoPlasma` / `MI_NeoPlasma`, статус `GE_Plasmed` и слой на теле `M_PlasmedOverlay`, печать `T_NeoPlasma_Seal` |
+| `Materialization` | `Blueprints` / `Materials` / `Meshes` / `Textures` / `Data` | круг появления и исчезновения: `BP_MaterializationCircle`, `M_Materialization*`, функция тела `MF_Materialize`, `SM_Materialization*`, знак `T_MaterializationSign`, кривая подъёма `C_MaterializationRise` |
 | `Blood` | `Rules` / `Blueprints` / `Materials` | числа крови `DA_BloodRules`, лужа `BP_BloodPuddle`, кровь `MI_BloodPuddle` |
 | `Prototyping` | `Meshes` / `Materials` / `Textures` | шаблонные `SM_Cube` / `SM_Ramp`…, сетка `M_PrototypeGrid`, `MI_PrototypeGrid_*` (серые коробки) |
 | `Balance` | `Presets` | `DA_Preset_*` — сетапы лаборатории баланса, только для редактора |
