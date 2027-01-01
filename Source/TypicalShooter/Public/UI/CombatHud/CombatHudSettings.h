@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
 #include "GameplayTagContainer.h"
+#include "UI/CombatHud/EnemyBarsLook.h"
 #include "UI/Style/HudStyleSettings.h"
 #include "CombatHudSettings.generated.h"
 
@@ -157,6 +158,10 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Key Card")
 	EHudColor KeyCardIconColor = EHudColor::Text;
+
+	/** The bars over the enemies (push and stun R19). */
+	UPROPERTY(Config, EditAnywhere, Category = "Enemy Bars", meta = (ShowOnlyInnerProperties))
+	FEnemyBarsLook EnemyBars;
 
 	/** The bar of the boss the team fights (BossCentaur R27), slate units, without its frame. */
 	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))

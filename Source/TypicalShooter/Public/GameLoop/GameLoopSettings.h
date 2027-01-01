@@ -57,6 +57,13 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Pause Menu")
 	TMap<EPauseMenuItem, FText> PauseMenuItems;
 
+	/** The state of an item that is a switch, the {0} of its text. */
+	UPROPERTY(Config, EditAnywhere, Category = "Pause Menu")
+	FText SwitchOnText;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Pause Menu")
+	FText SwitchOffText;
+
 	UPROPERTY(Config, EditAnywhere, Category = "Pause Menu")
 	FText PauseMenuHints;
 

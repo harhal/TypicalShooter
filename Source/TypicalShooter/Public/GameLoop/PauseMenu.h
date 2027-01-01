@@ -11,6 +11,8 @@ enum class EPauseMenuItem : uint8
 {
 	Resume,
 	KeyBindings,
+	/** Switches the bars over the enemies on and off (push and stun R20d). */
+	EnemyBars,
 	/** Leave the shift; only while the own pawn is alive in a run. */
 	ClockOut,
 	Quit,
@@ -29,6 +31,7 @@ enum class EPauseMenuAction : uint8
 	None,
 	Close,
 	OpenKeyBindings,
+	SwitchEnemyBars,
 	ClockOut,
 	Quit,
 };
@@ -39,7 +42,7 @@ struct TYPICALSHOOTER_API FPauseMenuState
 	int32 Selected = 0;
 	EPauseMenuPage Page = EPauseMenuPage::Items;
 
-	/** Resume, Key bindings, Clock out (when allowed), Quit; Resume selected. */
+	/** Resume, Key bindings, Enemy bars, Clock out (when allowed), Quit; Resume selected. */
 	static FPauseMenuState Make(bool bCanClockOut);
 
 	EPauseMenuItem GetSelectedItem() const;
@@ -56,6 +59,7 @@ struct TYPICALSHOOTER_API FPauseMenuState
 namespace PauseMenuTexts
 {
 	TYPICALSHOOTER_API FText Title();
+	/** Of a switch: with its state now. */
 	TYPICALSHOOTER_API FText Label(EPauseMenuItem Item);
 	TYPICALSHOOTER_API FText ItemsHints();
 	TYPICALSHOOTER_API FText ConfirmTitle();

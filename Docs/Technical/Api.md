@@ -198,6 +198,9 @@ C++ хранит состояние и правила, поведение пиш
 ## Стиль UI — `UI/Style/HudStyle.h`
 - Цвета, шрифты и рамки — `HudStyle::Color`, `Font`, `FrameBrush`, `CellBrush`, `ButtonStyle`; свои цвета в виджетах не заводить.
 - Виджет HUD с данными пешки — наследник `UPawnHudWidget`.
+- `UEnemyBarsSubsystem::Track(Enemy)` / `Forget` — полосы над любым актором с `IHealth_Model`, на каждой машине. Что показать сейчас, отвечает `FEnemyBars` по времени сервера.
+- `ServerClock::Now(World)` — часы сервера, одинаковые на всех машинах; в мире без состояния игры — время мира.
+- `UPlayerOptions::Get()` — что игрок этой машины выбрал в меню; сеттеры сразу сохраняют в `GameUserSettings.ini`.
 - [HudStyle.md](../Features/HudStyle.md)
 
 ## Тесты — `Private/Tests/`
@@ -206,4 +209,4 @@ C++ хранит состояние и правила, поведение пиш
 - [Testing.md](../Testing.md)
 
 ---
-_Сверено с кодом: 2026-12-31_
+_Сверено с кодом: 2027-01-01_

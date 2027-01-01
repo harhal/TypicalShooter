@@ -8,6 +8,7 @@
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyAIController.h"
+#include "Enemies/EnemyBossBarComponent.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
@@ -30,6 +31,7 @@
 #include "Shooting/ShotAim.h"
 #include "StateTree.h"
 #include "Enemies/EnemyHitBodies.h"
+#include "UI/CombatHud/EnemyBarsSubsystem.h"
 #include "Enemies/Types/EnemyBodyHitsComponent.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
@@ -155,6 +157,10 @@ void AEnemyCharacter::BeginPlay()
 	{
 		OnBodyDied();
 	}
+	if (UEnemyBarsSubsystem* Bars = UWorld::GetSubsystem<UEnemyBarsSubsystem>(GetWorld()); Bars && !FindComponentByClass<UEnemyBossBarComponent>())
+	{
+		Bars->Track(*this);
+	}
 	if (HasAuthority())
 	{
 		GrantAttack();
@@ -174,6 +180,10 @@ void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
 	{
 		Director->Unregister(this);
+	}
+	if (UEnemyBarsSubsystem* Bars = UWorld::GetSubsystem<UEnemyBarsSubsystem>(GetWorld()))
+	{
+		Bars->Forget(*this);
 	}
 	Super::EndPlay(EndPlayReason);
 }
