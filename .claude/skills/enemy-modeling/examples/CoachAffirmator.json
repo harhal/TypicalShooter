@@ -1,0 +1,49 @@
+{
+  "name": "CoachAffirmator",
+  "armature": "Armature",
+  "parts": {
+    "SKM_CoachAffirmator_Demon": ["CoachAffirmator_Demon"],
+    "SKM_CoachAffirmator_Platform": ["CoachAffirmator_Platform"],
+    "SKM_CoachAffirmator_Halo": ["CoachAffirmator_Halo"]
+  },
+  "components": {"Platform": "SKM_CoachAffirmator_Platform", "Halo": "SKM_CoachAffirmator_Halo"},
+  "half_height": 88,
+  "colliders": {
+    "pelvis": [[[-8, 2, 73], [8, 2, 73], 13], [[-20, -24, 70], [20, -24, 70], 9]],
+    "spine_01": [[[0, 3, 90], [0, 3, 97], 12]],
+    "spine_02": [[[-5, 2, 113], [5, 2, 113], 11]],
+    "head": [[[0, -4, 138], [0, -4, 144], 10]],
+    "upperarm_l": [[[18, 3.2, 113.4], [28, 3.8, 101.6], 6.5]],
+    "lowerarm_l": [[[33, 2.2, 98.5], [47, -10.3, 106], 5.5]],
+    "thigh_l": [[[16, -1, 71], [36, -13, 71], 10]],
+    "platform": [[[-40, -20, 68], [-40, 16, 75], 10], [[40, -20, 68], [40, 16, 75], 10], [[-28, 34, 77], [28, 34, 77], 10]]
+  },
+  "weak_spots": [{"bone": "head", "location": [4, 0, 53], "radius": 14}],
+  "clips": {
+    "Idle": {"loop": true},
+    "Fly": {"loop": true},
+    "FlyStop": {"to_idle": true},
+    "Mark": {"from_idle": true, "frames": 60},
+    "MarkCast": {"to_idle": true, "jump": 45},
+    "MarkBreak": {"to_idle": true},
+    "Stagger": {"from_idle": true, "to_idle": true, "jump": 60},
+    "Death": {"from_idle": true, "floor": -12, "jump": 60}
+  },
+  "textures": {"folder": "SourceArt/Characters/CoachAffirmator", "normal": "directx"},
+  "material": {"parent": "/Game/Enemies/Materials/Common/Common/Common/M_EnemyPBR", "emissive": 1.0, "hair_tint": [1.0, 0.88, 1.7]},
+  "content": "/Game/Enemies/{}/Common/Common/Common",
+  "skeleton": null,
+  "blueprint": {
+    "asset": "BP_Enemy_Caster",
+    "parent": "/Script/TypicalShooter.EnemyCaster",
+    "death_life_span": 5.0,
+    "look": "(Body=(R=0.160000,G=0.050000,B=0.080000,A=1.000000),Accent=(R=0.074000,G=1.000000,B=0.000000,A=1.000000),Parts=((Location=(X=14.000000,Y=0.000000,Z=56.100000),Size=(X=0.400000,Y=2.200000,Z=2.200000),Rotation=(Pitch=0.000000,Yaw=0.000000,Roll=45.000000),bAccent=True,Glow=2.500000,Bone=\"head\")))"
+  },
+  "anim_blueprint": {
+    "asset": "ABP_CoachAffirmator",
+    "copy": "/Game/Enemies/Animations/Common/Common/Common/ABP_HumanResources",
+    "clips": {"Ritual": "Mark", "Summon": "MarkCast", "RitualBreak": "MarkBreak"},
+    "bones": {"tail_01": "censer_01", "badge_01": "clasp_tassel", "coat_l_f_01": "tassel_l_01", "coat_l_s_01": "tassel_l_03", "coat_l_b_01": "tassel_l_02", "coat_r_f_01": "tassel_r_01", "coat_r_s_01": "tassel_r_03", "coat_r_b_01": "tassel_r_02"},
+    "no_loop": ["Mark"]
+  }
+}
