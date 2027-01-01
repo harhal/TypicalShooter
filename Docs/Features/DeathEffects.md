@@ -79,7 +79,7 @@
 - [x] 5б. Демоны падают запечённым рэгдоллом из своей позы (R4) — тест: `TypicalShooter.Enemies.Death.DemonFallsFromItsPose`; вид одобрен 2027-01-01
 - [x] 5в. Груда как лужа: количество, слияние, размер, одна на всех (R7, R8) — тест: `TypicalShooter.Scrap.Piles.*` (слияние до полной, остаток рядом, предел, размер по количеству), `.PileReplicates`
 - [x] 5д. Демоны загораются вместе с началом падения (R4) — тест: `TypicalShooter.Enemies.Death.DemonBurnsAway`; вид одобрен 2027-01-01
-- [ ] 5г. Проба: HR-ENF/07 падает с отказом приводов, одновременно сгорает обшивка и отвлечённые детали осыпаются в общую груду (R6) — тест: `TypicalShooter.Enemies.Death.RobotFallsApart`, `.RobotFallsFromItsPose`; видео пользователю до остальных роботов
+- [x] 5г. Проба: HR-ENF/07 падает с отказом приводов, одновременно сгорает обшивка и отвлечённые детали осыпаются в общую груду (R6) — тест: `TypicalShooter.Enemies.Death.RobotFallsApart`, `.RobotFallsFromItsPose`; вид одобрен 2027-01-01
 - [ ] 6. Имп-дрон, клещ, гончая, серые враги (R6, R8) — тест: `TypicalShooter.Enemies.Death.PartsAreWhole`
 - [ ] 7. EX-17: разрез, клип, груда, контейнеры рядом, ядра достаются (R9) — тест: `TypicalShooter.Enemies.Centaur.Mesh.FallsApart` (вместо `.FallsDead`), `.ContainersLieBesideThePile`
 - [ ] 8. Рэгдолл убран у врагов и остаётся игроку; сквозной сценарий (R1, R3) — тест: `TypicalShooter.Enemies.Death.NobodyRagdolls`, `.Flow` (PIE, слушающий сервер и клиент)
