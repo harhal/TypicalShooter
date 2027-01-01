@@ -37,7 +37,31 @@ Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Cells, Item E
 Сеть: `NetClientTicksPerSecond=1000` в `Config/DefaultEngine.ini` — сервер обслуживает всех клиентов каждый кадр. С движковыми 200 неподвижный
 объект мог не дойти до вошедшего позже; ловит `NeoPlasma.Container.Replicates`.
 
+## Очередь за Unreal
+`Tools/UnrealQueue/uq.ps1` — общая очередь этого компьютера: через неё сессии Claude запускают сборки, тесты и редактор. Рабочая
+копия лежит вне папок проекта, в `%LOCALAPPDATA%\UnrealQueue\uq.ps1`, чтобы ею пользовались и старые ветки; после правки скрипта её
+надо скопировать туда заново. Проверка самого скрипта, без Unreal: `Tools/UnrealQueue/uq.tests.ps1`.
+```powershell
+$uq = "$env:LOCALAPPDATA\UnrealQueue\uq.ps1"        # из Git Bash: powershell -NoProfile -ExecutionPolicy Bypass -File "$LOCALAPPDATA/UnrealQueue/uq.ps1" ...
+& $uq status                                        # кто держит Unreal и кто следующий
+& $uq build  <папка> name=<поток>
+& $uq test   <папка> name=<поток> filter=TypicalShooter.Push.   # без filter — оба полных набора
+& $uq editor <папка> name=<поток> minutes=20        # вернётся, когда готов MCP; закончить: done <id> name=<поток>
+& $uq run    <папка> name=<поток> command="..."     # коммандлет или скрипт, который сам запускает Unreal
+& $uq wait   <id>                                   # ждать дальше
+```
+- Вызов длится не дольше 9 минут. Код 75 — ещё не готово: сразу повторить `wait <id>` на переднем плане. 0 — успех, 1 — неудача.
+- У каждой работы свой процесс-надзиратель: очередь идёт дальше, даже если заказавшая сессия остановилась. Предел времени работы
+  и молчания лога останавливает зависшее; без очереди дольше часа работа сдаётся и называет, кто её держал.
+- Вместе не идут: две сборки (общий мьютекс UnrealBuildTool), сборка и открытый редактор (Live Coding, общий на движок), два
+  редактора (порт MCP), любые две работы в одной папке. Тесты разных папок идут рядом со сборкой и по двое, если хватает памяти.
+- Запущенное мимо очереди, в том числе редактор пользователя, скрипт видит, ждёт и никогда не закрывает. Свой редактор после срока
+  `minutes` закрывается **без сохранения**, но только когда его место кому-то нужно; продлить: `extend <id> name=<поток> minutes=10`.
+- Пока работа стоит в очереди или идёт, файлы её папки не менять: она возьмёт то, что лежит там в момент запуска.
+
 ## Командная строка
+Сессии Claude запускают это через очередь выше.
+
 Сборка (редактор закрыт):
 ```powershell
 & "$UE\Build\BatchFiles\Build.bat" TypicalShooterEditor Win64 Development -Project="$Project" -WaitMutex
@@ -66,4 +90,4 @@ Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Cells, Item E
 3. `git add --pathspec-from-file=Saved/PackClosure.txt`.
 
 ---
-_Сверено с кодом: 2026-12-31_
+_Сверено с кодом: 2027-01-01_

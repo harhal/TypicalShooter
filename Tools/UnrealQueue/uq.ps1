@@ -10,13 +10,13 @@ $Settings = @{
     McpPort      = 8000
     PollSeconds  = 5
     CallMinutes  = 9     # one foreground call ends before the 10 minute limit of the sessions' tools
-    QueueMinutes = 90    # a job gives up when it could not start for this long
+    QueueMinutes = 60    # a job gives up when it could not start for this long
     MaxTests     = 2     # headless runs side by side
-    TestMemoryGb = 8     # free memory a second headless run needs
+    TestMemoryGb = 6     # free memory a second headless run needs (one takes about 4.5)
     KeepDays     = 7
     # Limit: minutes of work; Idle: minutes without a new log line before the job counts as hung (0 = not watched)
-    build  = @{ Limit = 60; Idle = 15 }
-    test   = @{ Limit = 60; Idle = 10 }
+    build  = @{ Limit = 30; Idle = 10 }   # usually 1-3 minutes
+    test   = @{ Limit = 30; Idle = 8 }    # both suites: 6-8 minutes
     run    = @{ Limit = 30; Idle = 0 }
     editor = @{ Limit = 30; Idle = 0 }
 }
@@ -183,6 +183,7 @@ function Get-Conflict($Job, $Other) {
     $Kinds = @($Job.kind, $Other.kind)
     if ($Job.worktree -eq $Other.worktree) { return 'same worktree' }
     if ($Job.kind -eq $Other.kind -and $Job.kind -ne 'test') { return "one $($Job.kind) at a time" }
+    # UnrealBuildTool looks for the Live Coding mutex of UnrealEditor.exe, which all projects share; headless runs create none.
     if ($Kinds -contains 'build' -and $Kinds -contains 'editor') { return 'Live Coding of an open editor blocks builds' }
 }
 
@@ -209,6 +210,7 @@ function Get-Blocker($Job, $Active, $Outsiders) {
             return "OUTSIDE the queue: $($Outsider.Kind) of $($Outsider.Project), PID $($Outsider.Id) (not ours, do not close it)"
         }
     }
+    if ($Job.kind -eq 'editor' -and -not $env:UQ_IGNORE_OUTSIDERS -and (Test-Port)) { return "port $($Settings.McpPort) is taken, Unreal MCP would not start" }
     if ($Job.kind -eq 'test') {
         $Headless = @($Running | Where-Object { $_.kind -eq 'test' }).Count + @($Outsiders | Where-Object { $_.Kind -eq 'test' }).Count
         if ($Headless -ge $Settings.MaxTests) { return "$Headless headless runs are on already" }
@@ -275,8 +277,7 @@ function Start-Work($Job) {
     return [Diagnostics.Process]::Start($Info)
 }
 
-function Test-McpReady {
-    if ($env:UQ_IGNORE_OUTSIDERS) { return $true }
+function Test-Port {
     $Client = New-Object Net.Sockets.TcpClient
     try { return $Client.ConnectAsync('127.0.0.1', $Settings.McpPort).Wait(1000) } catch { return $false } finally { $Client.Dispose() }
 }
@@ -305,7 +306,7 @@ function Watch-Work($Job, $Process) {
         $Clock.Work += $Step; $Clock.Quiet += $Step
         $Size = Get-LogSize $Job
         if ($Size -ne $Clock.Size) { $Clock.Size = $Size; $Clock.Quiet = 0.0 }
-        if ($Job.kind -eq 'editor' -and -not $Job.status.ready -and (Test-McpReady)) { $Job.status.ready = $true; Save-Status $Job }
+        if ($Job.kind -eq 'editor' -and -not $Job.status.ready -and ($env:UQ_IGNORE_OUTSIDERS -or (Test-Port))) { $Job.status.ready = $true; Save-Status $Job }
         $Reason = Get-StopReason $Job $Clock
         if ($Reason) { Stop-Tree $Process.Id; return $Reason }
     }
@@ -367,13 +368,16 @@ function Start-Supervisor([string]$Id) {
 }
 
 # ---------- commands ----------
+# Without this a headless run takes the port of Unreal MCP away from the editor.
+$NoMcp = '-ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocolEngine.ModelContextProtocolSettings]:bAutoStartServer=False'
+
 function Get-CommandLine([string]$Verb, [string]$Project, [string]$Log, $Options) {
     $Extra = [string]$Options.extra
     $Batch = Join-Path $Settings.Engine 'Engine/Build/BatchFiles/Build.bat'
     $Binaries = Join-Path $Settings.Engine 'Engine/Binaries/Win64'
     switch ($Verb) {
         'build' { return "`"$Batch`" $($Options.target) Win64 Development `"-Project=$Project`" -WaitMutex $Extra" }
-        'test' { return "`"$(Join-Path $Binaries 'UnrealEditor-Cmd.exe')`" `"$Project`" `"-ExecCmds=Automation RunTests $($Options.filter);Quit`" -unattended -nopause -NullRHI `"-abslog=$Log`" $Extra" }
+        'test' { return "`"$(Join-Path $Binaries 'UnrealEditor-Cmd.exe')`" `"$Project`" `"-ExecCmds=Automation RunTests $($Options.filter);Quit`" -unattended -nopause -NullRHI `"$NoMcp`" `"-abslog=$Log`" $Extra" }
         'editor' { return "`"$(Join-Path $Binaries 'UnrealEditor.exe')`" `"$Project`" `"-abslog=$Log`" $Extra" }
         'run' { return [string]$Options.command }
     }
