@@ -85,6 +85,7 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 		DealHit(Hit);
 	}
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
+	Params.Push.Scale(1.f - Params.DamageLossPerHit);
 	// A sticky shot stops in its first hit (R22).
 	return Params.Damage.HasTrait(ShootingTags::Damage_Trait_Piercing) && !Params.Damage.HasTrait(ShootingTags::Damage_Trait_Sticky)
 		&& Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
@@ -109,6 +110,10 @@ void AShotProjectile::DealHit(const FHitResult& Hit)
 	if (Spot)
 	{
 		Spot->NotifyHit(Spot->GetComponentLocation());
+	}
+	if (Hit.GetActor())
+	{
+		Params.Push.ApplyTo(*Hit.GetActor(), GetVelocity());
 	}
 	if (const FCurseBehavior* Curse = Params.Curse.GetPtr<FCurseBehavior>(); Curse && Hit.GetActor())
 	{

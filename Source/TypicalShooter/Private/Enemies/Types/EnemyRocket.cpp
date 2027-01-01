@@ -101,7 +101,7 @@ void AEnemyRocket::Explode()
 	if (AEnemyCharacter* Enemy = Source.Get())
 	{
 		const float Damage = BlastDamage * GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(Enemy->GetEnemyLevel());
-		EnemyExplosion::Explode(*GetWorld(), GetActorLocation() + FVector(0.0, 0.0, BlastHeight), BlastRadius, Damage, Enemy, BlastEdgeShare);
+		EnemyExplosion::Explode(*GetWorld(), GetActorLocation() + FVector(0.0, 0.0, BlastHeight), BlastRadius, Damage, Enemy, BlastEdgeShare, BlastPush);
 	}
 	MulticastExploded();
 	Destroy();

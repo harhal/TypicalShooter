@@ -8,6 +8,7 @@
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyAIController.h"
+#include "Enemies/EnemyBossBarComponent.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
@@ -19,6 +20,8 @@
 #include "Misc/DataValidation.h"
 #include "Movement/TSCharacterMovementComponent.h"
 #include "TypicalShooter.h"
+#include "Push/PushableComponent.h"
+#include "Push/StunOutlineComponent.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
@@ -29,6 +32,7 @@
 #include "Shooting/ShotAim.h"
 #include "StateTree.h"
 #include "Enemies/EnemyHitBodies.h"
+#include "UI/CombatHud/EnemyBarsSubsystem.h"
 #include "Enemies/Types/EnemyBodyHitsComponent.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
@@ -54,6 +58,8 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
 	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
+	Pushable = CreateDefaultSubobject<UPushableComponent>(TEXT("Pushable"));
+	StunOutline = CreateDefaultSubobject<UStunOutlineComponent>(TEXT("Stun Outline"));
 	BodyHits = CreateDefaultSubobject<UEnemyBodyHitsComponent>(TEXT("Body"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
 	PlasmedLook = CreateDefaultSubobject<UPlasmedLookComponent>(TEXT("Plasmed Look"));
@@ -153,10 +159,15 @@ void AEnemyCharacter::BeginPlay()
 	{
 		OnBodyDied();
 	}
+	if (UEnemyBarsSubsystem* Bars = UWorld::GetSubsystem<UEnemyBarsSubsystem>(GetWorld()); Bars && !FindComponentByClass<UEnemyBossBarComponent>())
+	{
+		Bars->Track(*this);
+	}
 	if (HasAuthority())
 	{
 		GrantAttack();
 		Abilities->Grant();
+		Pushable->CanBePushed.BindWeakLambda(this, [this] { return !bDead && !IsInvulnerable(); });
 		Health->GetDepletedDelegate().AddUObject(this, &AEnemyCharacter::Die);
 		UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>();
 		if (Director && bFightsInGroup)
@@ -171,6 +182,10 @@ void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
 	{
 		Director->Unregister(this);
+	}
+	if (UEnemyBarsSubsystem* Bars = UWorld::GetSubsystem<UEnemyBarsSubsystem>(GetWorld()))
+	{
+		Bars->Forget(*this);
 	}
 	Super::EndPlay(EndPlayReason);
 }

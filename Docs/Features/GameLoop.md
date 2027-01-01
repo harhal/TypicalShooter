@@ -140,7 +140,8 @@
   исходе зовёт `NotifyOutcome` у каждого контроллера → client RPC → своя машина кладёт `SRunEndScreen` поверх вьюпорта
   (ZOrder 50; затемнение, заголовок «CONTRACT TERMS AMENDED» / «CONTRACT TERMS EXTENDED», строка о возврате в лобби).
   Тексты на экране английские: пиксельный шрифт VT323 без кириллицы.
-- **Меню паузы** (`GameLoop/PauseMenu` — чистое состояние `FPauseMenuState`: пункты, выбор, страница подтверждения;
+- **Меню паузы** (`GameLoop/PauseMenu` — чистое состояние `FPauseMenuState`: пункты, выбор, страница подтверждения; пункт
+  `ENEMY BARS` — выключатель полос над врагами, [PushAndStun](PushAndStun.md) R20d;
   `GameLoop/PauseMenuComponent` у контроллера; `UI/Slate/PauseMenuPanel` — `SPauseMenu`): `IA_PauseMenu` (Esc / Menu,
   контекст `IMC_Gamepad`) переключает меню на своей машине (ZOrder 40). Пока оно открыто, добавлен `IMC_Dialog`
   (приоритет 2, поглощает): `IA_DialogNavigate` (D-pad / стрелки / W S вверх-вниз), `IA_DialogConfirm` (A / Enter),
