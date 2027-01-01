@@ -77,7 +77,8 @@ namespace EnemiesDeathNetTest
 		const UStaticMeshComponent* Seen = Copy->FindComponentByClass<UStaticMeshComponent>();
 		const bool bSame = Copy->GetClass() == Original->GetClass() && Seen && Seen->GetStaticMesh();
 		const bool bThere = Copy->GetActorLocation().Equals(Original->GetActorLocation(), 1.0) && Copy->GetActorRotation().Equals(Original->GetActorRotation(), 1.0);
-		const bool bOne = !++Copy;
+		++Copy;
+		const bool bOne = !Copy;
 		Scene.Missing = FString::Printf(TEXT("%s: the same %d, in its place %d, only one %d"), *World->GetName(), bSame, bThere, bOne);
 		return bSame && bThere && bOne;
 	}
@@ -99,7 +100,7 @@ namespace EnemiesDeathNetTest
 			{
 				World.AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateWeakLambda(Heard.Get(), [Listener = Heard.Get()](AActor* Actor)
 				{
-					if (const AEnemyCharacter* Body = Cast<AEnemyCharacter>(Actor))
+					if (AEnemyCharacter* Body = Cast<AEnemyCharacter>(Actor))
 					{
 						Body->GetDeath()->OnDown.AddUniqueDynamic(Listener, &UTestBodyDownListener::HandleDown);
 					}
