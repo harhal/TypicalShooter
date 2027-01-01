@@ -100,7 +100,7 @@
 - Огни — `EmissiveStrength` в `MI_Scavenger`, лампа — он же в `MI_Scavenger_Lamp` (0 — погашена). Содержимое бака — меши `SM_Scavenger_Fill*` с `MI_Scavenger_Fill`. Переключать их будет поведение.
 - Смерть — компонент `Spill` ([DeathEffects](DeathEffects.md)): `AM_Scavenger_Death`, `MI_Scavenger_Burning`, 32 детали `SKM_Scavenger_SpareParts` с клипом `A_Scavenger_SpillParts`, груда 0,5. Лампа горит вместе с обшивкой, стекло пропадает с началом огня.
 - Появление из круга ([Materialization](Materialization.md)): срез по клеткам есть у тела, лампы, содержимого и стекла (`M_Scavenger_Glass`).
-- Сценарии импорта — `SourceArt/Characters/Scavenger/Scripts/Unreal`, запускаются вместе со скриптами скилла `enemy-modeling`; `Scripts/spill.py` собирает запчасти.
+- Импорт делают скрипты скилла `enemy-modeling`, блюпринты и материалы собраны и правятся в редакторе. `SourceArt/Characters/Scavenger/Scripts/spill.py` собирает запчасти.
 
 ## Тесты
 - `EnemiesScavengerBlueprintTest.cpp`: части и LOD, коллайдеры, ячейки бака, капсула, слабое место. `EnemiesScavengerAnimationTest.cpp`: позы атаки по щекам, ходьба и бег, появление, падение до пола, то же у клиента.
