@@ -65,7 +65,7 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
   `Rocking` и `Flight` описаны в [SummonerBody.md](SummonerBody.md). Это отдельная копия: правка одного блюпринта второй не меняет. Отличия:
   - клипы метки: `Mark`, `MarkCast`, `MarkBreak`. `Mark` не зациклен: после конца клипа руки остаются поднятыми;
   - таз наклоняется вместе с платформой, а голова, `clasp_tassel`, `censer_01` и все кости кистей `tassel_<l|r>_01–03` опаздывают;
-  - число 3 с в `OnStateChanged_Event` — длина `A_CoachAffirmator_Death`, меняется вместе с ней.
+  - число 1,933 с в `OnStateChanged_Event` — длина `A_CoachAffirmator_DeathFall`, меняется вместе с ней.
 - Цвет круга на полу — `Color` в его блюпринте, а не палитра HUD. Метка и огонь кастера — `BP_EnemyHazardZone` (цвет равен `Accent` кастера),
   круг ритуала призывательницы — дочерний `BP_EnemyRitualCircle` со своим цветом и свечением.
 - `Mark Glow` 0,3 и `Burn Glow` 2,5 у зелёного против 1 и 8 у красного: при равном свечении зелёный втрое ярче и в огне выцветает до белого.
@@ -86,7 +86,7 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - `SourceArt/Characters/CoachAffirmator/CoachAffirmator.blend` — коллекции `Demon`, `Platform`, `Halo`; `Guide` — капсула для сверки, не
   экспортируется. Сантиметры, лицом к −Y, ноль — низ капсулы. В каждой коллекции один меш (`CoachAffirmator_Demon / Platform / Halo`),
   поза привязки — лотос с мудрой.
-- Скелет `Armature`, 55 костей: `root`, `pelvis` (точка качания), два позвонка, шея, голова, уши, `hair_<l|r>`, `halo` (от головы),
+- Скелет `Armature`, 79 костей (24 из них, `petal_*_<n>`, — ткань подола, их двигает только падение, [DeathEffects](DeathEffects.md)): `root`, `pelvis` (точка качания), два позвонка, шея, голова, уши, `hair_<l|r>`, `halo` (от головы),
   ключицы, руки, пальцы (`index`, `thumb`, `fingers` — три остальных вместе, по две кости), `sleeve_01–02`, `thigh` (ноги не
   распрямляются), восемь лепестков подола `petal_*`, `clasp_tassel`; от `platform` — `tassel_<l|r>_01–03`, `censer_01–02`.
   До 4 костей на вершину.
@@ -118,7 +118,7 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
   капсул, открытое спереди.
 - `BP_Enemy_Caster`: меш на −88 по Z и повёрнут на −90°; `Head Weak Spot` на кости `head`, радиус 14, `Crosshair Only`; в `Look` одна часть —
   светящийся ромб на лбу (кость `head`), `Accent` `(0,44; 1; 0,02)`, `Tint Body Mesh` и `Ragdoll On Death` выключены;
-  играет `ABP_CoachAffirmator`, `Death Life Span` 5 с — дольше клипа смерти.
+  играет `ABP_CoachAffirmator`, `Death Life Span` — время падения и огня ([DeathEffects](DeathEffects.md)).
 
 ## Открытые задачи
 - [ ] Посмотреть в игре: читаемость метки по рукам, вход кольца в стены (оно шире капсулы на ~21 см с каждой стороны).

@@ -28,12 +28,42 @@ namespace EnemiesDeathPartsTest
 		return FindParts(Enemy) != nullptr;
 	}
 
-	/** Seconds the cubes of a crumbling body have been falling for; -1: it is not made of cubes. */
-	inline float FallOf(const AEnemyCharacter& Enemy)
+	/** How much of the robot's plating is burnt away, 0-1; 1 once nothing of it is seen, -1: it is seen and does not burn. */
+	inline float PlatingBurnt(const AEnemyCharacter& Enemy)
 	{
+		const USkeletalMeshComponent* Body = Enemy.GetMesh();
+		float Burnt = -1.f;
+		if (!Body->IsVisible())
+		{
+			return 1.f;
+		}
+		return Body->GetMaterial(0) && Body->GetMaterial(0)->GetScalarParameterValue(FName(TEXT("Burn")), Burnt) ? Burnt : -1.f;
+	}
+
+	/** Names of the pieces that fall each by itself: bones of the parts the whole body does not have. */
+	inline TArray<FName> ListPieces(const AEnemyCharacter& Enemy)
+	{
+		TArray<FName> Pieces;
 		const USkeletalMeshComponent* Parts = FindParts(Enemy);
-		float Fall = -1.f;
-		return Parts && Parts->GetMaterial(0) && Parts->GetMaterial(0)->GetScalarParameterValue(FName(TEXT("Fall")), Fall) ? Fall : -1.f;
+		for (int32 Bone = 0; Parts && Bone < Parts->GetNumBones(); ++Bone)
+		{
+			if (Enemy.GetMesh()->GetBoneIndex(Parts->GetBoneName(Bone)) == INDEX_NONE)
+			{
+				Pieces.Add(Parts->GetBoneName(Bone));
+			}
+		}
+		return Pieces;
+	}
+
+	/** Height of the highest piece over the place the robot stands on, cm. */
+	inline double TopOfPieces(const AEnemyCharacter& Enemy)
+	{
+		double Top = 0.0;
+		for (const FName Piece : ListPieces(Enemy))
+		{
+			Top = FMath::Max(Top, FindParts(Enemy)->GetBoneLocation(Piece).Z - Enemy.GetMesh()->GetComponentLocation().Z);
+		}
+		return Top;
 	}
 }
 
