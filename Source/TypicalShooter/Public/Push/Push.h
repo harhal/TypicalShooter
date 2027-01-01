@@ -16,6 +16,9 @@ struct TYPICALSHOOTER_API FPush
 	/** Upward speed, cm/s; shrinks in the same share as the push. */
 	float Lift = 0.f;
 
+	/** Stun of the hit itself, on top of what the push turns into (R7); only enemies feel it. */
+	float Stun = 0.f;
+
 	/** Server: pushes Target if it is one to be pushed. */
 	void ApplyTo(AActor& Target) const;
 };

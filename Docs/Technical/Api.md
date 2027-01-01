@@ -168,6 +168,7 @@ C++ хранит состояние и правила, поведение пиш
 ## Толчок — `Push/`
 - `FPush::ApplyTo(Target)` — сервер: единственный способ толкнуть кого угодно. Враг принимает по числам своего типа (`UPushableComponent`), другой персонаж и предмет с физикой — целиком. Не звать `LaunchCharacter`.
 - `UTSCharacterMovementComponent::SetOwnVelocity` / `GetOwnVelocity` — скорость персонажа без идущих толчков. Кто задаёт скорость сам (рывок, полёт), пишет её сюда, а не в `Velocity`.
+- `FPush::Stun` — оглушение самого удара; копится вместе с непринятым толчком. Оглушён ли враг — `UEnemyStaggerComponent::IsStunned` (тег `Enemy.State.Stunned`, на всех машинах); он же всегда и `IsStaggered`.
 - Подробности — [PushAndStun.md](../Features/PushAndStun.md).
 
 ## Кровь — `Blood/`

@@ -10,13 +10,19 @@
 void UPushableComponent::Take(const FPush& Push)
 {
 	ACharacter* Character = Cast<ACharacter>(GetOwner());
-	if (!Character || !Character->HasAuthority() || Character->IsActorBeingDestroyed() || Push.Strength <= 0.f
+	if (!Character || !Character->HasAuthority() || Character->IsActorBeingDestroyed()
 		|| (CanBePushed.IsBound() && !CanBePushed.Execute()))
 	{
 		return;
 	}
 	const FPushRules& Rules = GetDefault<UPushSettings>()->Rules;
-	const FPushAnswer Answer = PushMeter.Add(Push.Strength, GetWorld()->GetTimeSeconds(), Settings, Rules);
+	const double Now = GetWorld()->GetTimeSeconds();
+	const FPushAnswer Answer = PushMeter.Add(Push.Strength, Now, Settings, Rules);
+	if (StunMeter.Add(Push.Stun + Answer.ToStun, Now, Settings, Rules))
+	{
+		// Before the push moves it: an attack that breaks off may stop the character.
+		StunnedDelegate.Broadcast(Settings.StunDuration);
+	}
 	if (Answer.Accepted > 0.f)
 	{
 		PushMovement::Start(*Character, Push.Direction.GetSafeNormal2D() * Answer.Accepted, Push.Lift * Answer.Accepted / Push.Strength,
