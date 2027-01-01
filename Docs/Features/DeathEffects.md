@@ -76,7 +76,7 @@
 - [x] 4. Груда хлама: остаётся от робота, предел, сеть (R7, R8, R10, R11) — тест: `TypicalShooter.Enemies.Death.RobotLeavesAPile`, `.DemonLeavesNothing`, `.OldestPileGoesFirst`, `.PileReplicates`
 - [x] 5. Проба на одном роботе, HR-ENF/07: разрез, клип, груда (R6) — тест: `TypicalShooter.Enemies.Death.RobotFallsApart`; снимки пользователю до остальных
 - [x] 5а. Огонь снизу вверх с языками пламени и тлением, тело оседает (R4), вид одобрен 2027-01-01 — тест: `TypicalShooter.Enemies.Death.DemonBurnsAway`
-- [ ] 5б. Демоны падают запечённым рэгдоллом из своей позы (R4) — тест: `TypicalShooter.Enemies.Death.DemonFallsFromItsPose`; видео пользователю
+- [x] 5б. Демоны падают запечённым рэгдоллом из своей позы (R4), вид одобрен 2027-01-01 — тест: `TypicalShooter.Enemies.Death.DemonFallsFromItsPose`
 - [ ] 5в. Проба: у HR-ENF/07 сгорает обшивка, вываливаются запчасти (R6) — тест: `TypicalShooter.Enemies.Death.RobotFallsApart` по новому способу; видео пользователю до остальных роботов
 - [ ] 6. Имп-дрон, клещ, гончая, серые враги (R6, R8) — тест: `TypicalShooter.Enemies.Death.PartsAreWhole`
 - [ ] 7. EX-17: разрез, клип, груда, контейнеры рядом, ядра достаются (R9) — тест: `TypicalShooter.Enemies.Centaur.Mesh.FallsApart` (вместо `.FallsDead`), `.ContainersLieBesideThePile`
