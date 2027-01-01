@@ -16,12 +16,12 @@
 
 namespace EnemiesDeathPartsTest
 {
-	/** Another skeletal mesh than the whole body is seen. */
+	/** A second body is seen in the place of the whole one. A weapon hangs on a hand of either and is not a body. */
 	bool ShowsParts(const AEnemyCharacter& Enemy)
 	{
 		for (const USkeletalMeshComponent* Mesh : TInlineComponentArray<USkeletalMeshComponent*>(&Enemy))
 		{
-			if (Mesh != Enemy.GetMesh() && Mesh->GetSkeletalMeshAsset() && Mesh->IsVisible() && !Mesh->bHiddenInGame)
+			if (Mesh != Enemy.GetMesh() && Mesh->GetAttachParent() == Enemy.GetMesh()->GetAttachParent() && Mesh->GetSkeletalMeshAsset() && Mesh->IsVisible() && !Mesh->bHiddenInGame)
 			{
 				return true;
 			}
