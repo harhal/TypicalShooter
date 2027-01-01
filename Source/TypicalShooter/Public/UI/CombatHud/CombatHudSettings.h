@@ -163,6 +163,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Enemy Bars", meta = (ShowOnlyInnerProperties))
 	FEnemyBarsLook EnemyBars;
 
+	/** What marks a stunned body in the custom stencil: the Stunned Stencil of M_PP_InteractionOutline, which has its colour and width. */
+	UPROPERTY(Config, EditAnywhere, Category = "Enemy Bars", meta = (ClampMin = 1, ClampMax = 255))
+	int32 StunnedStencil = 0;
+
 	/** The bar of the boss the team fights (BossCentaur R27), slate units, without its frame. */
 	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))
 	FVector2D BossBarSize = FVector2D::ZeroVector;

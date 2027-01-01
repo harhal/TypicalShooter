@@ -25,6 +25,7 @@ class UHealthAttributeSet;
 class UHealthComponent;
 class UPlasmedLookComponent;
 class UPushableComponent;
+class UStunOutlineComponent;
 class AEnemyCharacter;
 
 /** How an enemy turns while moving (locomotion R14). */
@@ -274,6 +275,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UPushableComponent> Pushable;
+
+	/** The outline of a stunned body (push and stun R20). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UStunOutlineComponent> StunOutline;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UEnemyBodyHitsComponent> BodyHits;

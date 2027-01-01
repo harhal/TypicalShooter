@@ -200,6 +200,7 @@ C++ хранит состояние и правила, поведение пиш
 - Виджет HUD с данными пешки — наследник `UPawnHudWidget`.
 - `UEnemyBarsSubsystem::Track(Enemy)` / `Forget` — полосы над любым актором с `IHealth_Model`, на каждой машине. Что показать сейчас, отвечает `FEnemyBars` по времени сервера.
 - `IStun_Model::GetHudStun()` — оглушение врага на любой машине: `FHudStun` отвечает по времени сервера (`IsStunned`, `IsGuarded`, `GetBuildup`, `GetStunLeft`, `IsLit`).
+- `ActorStencil::Set(Actor, Value)` — метит видимое тело в custom stencil для контура постобработки: 1 — выбранный предмет, `Stunned Stencil` — оглушённый, 0 — снять.
 - `ServerClock::Now(World)` — часы сервера, одинаковые на всех машинах; в мире без состояния игры — время мира.
 - `UPlayerOptions::Get()` — что игрок этой машины выбрал в меню; сеттеры сразу сохраняют в `GameUserSettings.ini`.
 - [HudStyle.md](../Features/HudStyle.md)

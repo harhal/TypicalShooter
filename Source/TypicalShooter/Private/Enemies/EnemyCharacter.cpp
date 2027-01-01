@@ -21,6 +21,7 @@
 #include "Movement/TSCharacterMovementComponent.h"
 #include "TypicalShooter.h"
 #include "Push/PushableComponent.h"
+#include "Push/StunOutlineComponent.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
@@ -58,6 +59,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 	Pushable = CreateDefaultSubobject<UPushableComponent>(TEXT("Pushable"));
+	StunOutline = CreateDefaultSubobject<UStunOutlineComponent>(TEXT("Stun Outline"));
 	BodyHits = CreateDefaultSubobject<UEnemyBodyHitsComponent>(TEXT("Body"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
 	PlasmedLook = CreateDefaultSubobject<UPlasmedLookComponent>(TEXT("Plasmed Look"));
