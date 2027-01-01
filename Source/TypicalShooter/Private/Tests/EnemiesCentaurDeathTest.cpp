@@ -38,6 +38,8 @@ namespace EnemiesCentaurDeathTest
 		TArray<AScrapPile*> Piles() const { return F.World->GetSubsystem<UScrapPileSubsystem>()->GetPiles(); }
 	};
 
+	/** Full heaps whose middles are this close overlap at their rims, cm. */
+	constexpr double Touching = 65.0;
 	/** Nothing of a container is nearer to the middle of a heap, cm: half a heap and half a container. */
 	constexpr double Apart = 75.0;
 	/** ... nor farther from the nearest one: it lies beside them. */
@@ -118,6 +120,15 @@ bool FEnemiesCentaurFallsApartTest::RunTest(const FString& Parameters)
 	const TArray<AScrapPile*> Piles = Scene.Piles();
 	TestEqual(TEXT("Several heaps"), Piles.Num(), 1 + Scene.Boss->GetDeath()->HeapsAside.Num());
 	TestTrue(TEXT("... of a boss"), Piles.Num() >= 3);
+	for (const AScrapPile* Pile : Piles)
+	{
+		double Next = UE_BIG_NUMBER;
+		for (const AScrapPile* Other : Piles)
+		{
+			Next = Other == Pile ? Next : FMath::Min(Next, FVector::Dist(Pile->GetActorLocation(), Other->GetActorLocation()));
+		}
+		TestTrue(FString::Printf(TEXT("They touch and read as one wreck (the next one is %.0f cm away)"), Next), Next < Touching);
+	}
 	TArray<FVector> Lie;
 	for (const AScrapPile* Pile : Piles)
 	{

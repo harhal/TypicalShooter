@@ -1,5 +1,6 @@
 #include "Enemies/EnemyDeathComponent.h"
 
+#include "Algo/Transform.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "Floor/FloorSearch.h"
@@ -77,7 +78,7 @@ void UEnemyDeathComponent::HandleLanded(const FHitResult& Floor)
 void UEnemyDeathComponent::LieDown()
 {
 	GetOwner<ACharacter>()->GetCharacterMovement()->DisableMovement();
-	FallShift = FindShift(FallsTo, GetDefault<UScrapSettings>()->Room);
+	FallShift = FindShift(FallsTo, GetDefault<UScrapSettings>()->Room, HeapsAside);
 	bDown = true;
 	RemoveCollision();
 	OnDown.Broadcast(false);
@@ -89,12 +90,14 @@ FVector UEnemyDeathComponent::TurnToWorld(const FVector2D& To) const
 	return FRotator(0.0, GetOwner()->GetActorRotation().Yaw, 0.0).RotateVector(FVector(To, 0.0));
 }
 
-FVector UEnemyDeathComponent::FindShift(const FVector2D& To, const double Room) const
+FVector UEnemyDeathComponent::FindShift(const FVector2D& To, const double Room, const TConstArrayView<FVector2D> Beside) const
 {
 	const FVector Fall = TurnToWorld(To);
 	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
+	TArray<FVector> Others;
+	Algo::Transform(Beside, Others, [this](const FVector2D& Other) { return TurnToWorld(Other); });
 	return Fall.IsZero() ? FVector::ZeroVector
-		: FloorSearch::FindRoomAside(*GetWorld(), GetOwner()->GetActorLocation(), Fall, Settings.FloorReach, {Room, Settings.StepHeight, Settings.RoomTries}) - Fall;
+		: FloorSearch::FindRoomAside(*GetWorld(), GetOwner()->GetActorLocation(), Fall, Settings.FloorReach, {Room, Settings.StepHeight, Settings.RoomTries}, Others) - Fall;
 }
 
 void UEnemyDeathComponent::OnRep_Fell()
@@ -145,12 +148,15 @@ void UEnemyDeathComponent::LeaveRemains() const
 	if (Composition == EEnemyComposition::Robot && Piles)
 	{
 		const FVector First = GetOwner()->GetActorLocation() + TurnToWorld(FallsTo) + FallShift;
-		const float Heap = Scrap / (1 + HeapsAside.Num());
-		Piles->Leave(Heap, First, GetOwner()->GetActorRotation().Yaw);
+		TArray<FVector> Places = {First};
 		for (const FVector2D& Aside : HeapsAside)
 		{
-			Piles->Leave(Heap, First + TurnToWorld(Aside), GetOwner()->GetActorRotation().Yaw);
+			// Behind a wall: where the first one lies, the piles find room around it.
+			FHitResult Floor;
+			const FVector Way = TurnToWorld(Aside);
+			Places.Add(FloorSearch::FindAside(*GetWorld(), First, Way, GetDefault<UScrapSettings>()->FloorReach, Floor) ? First + Way : First);
 		}
+		Piles->LeaveHeaps(Scrap, Places, GetOwner()->GetActorRotation().Yaw);
 	}
 }
 
