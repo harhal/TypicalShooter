@@ -95,7 +95,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Fonts` | `F_VT323`, `FF_VT323_Regular` |
 | | `Textures` | `T_UI_Frame`, `T_UI_CellSeal`, `T_UI_KeyCard`, рамка и гексагон предмета `T_UI_ItemFrame` / `T_UI_ItemPlate`, стрелка выхода `T_UI_PortArrow` (сглаженная: её поворачивают), белые значки 7×7 ролей `T_Role_*` и видов предметов `T_Kind_*` |
 | | `Materials` | `M_PP_InteractionOutline` (контур выбранного предмета и оглушённого врага) |
-| `Characters` | `Blueprints` | `BP_FirstPersonCharacter`, сотрудник офиса `BP_OfficeWorker`, надпись на месте исчезнувшего `BP_LaidOffSign` |
+| `Characters` | `Blueprints` | `BP_FirstPersonCharacter`, сотрудник офиса `BP_OfficeWorker`, надпись на месте исчезнувшего `BP_LaidOffSign` (плашка — `Characters/Materials`: `M_LaidOffSign`) |
 | | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_StompJump`, `GA_Rebirth`, `GA_SoulRebirth` |
 | | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin`; сотрудники на `SK_Mannequin`: тела `SKM_OfficeWorker_<тело>`, части `SKM_OfficeWorker_Hair_*` / `_Beard_*` / `_Glasses_*` / `_Head_*`, импланты `_Implant_*` (исходники — `SourceArt/Characters/OfficeWorkers`) |
 | | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*` (`MF_Unarmed_Idle` и `MF_Unarmed_Walk_Fwd` — покой и ходьба сотрудников, выбирает `ABP_OfficeWorker`); ходьба с винтовкой `BS_Rifle_Locomotion` |
