@@ -52,7 +52,8 @@ FLocomotionAnimInputs LocomotionAnimState::Gather(const ACharacter& Character)
 	Inputs.AimRotation = Character.GetBaseAimRotation();
 	if (const UCharacterMovementComponent* Movement = Character.GetCharacterMovement())
 	{
-		Inputs.bOnGround = Movement->IsMovingOnGround();
+		// Who does not move at all (the dead) stands where it is, it does not fly.
+		Inputs.bOnGround = Movement->IsMovingOnGround() || Movement->MovementMode == MOVE_None;
 		Inputs.bHasAcceleration = !Movement->GetCurrentAcceleration().IsNearlyZero();
 	}
 	if (const UTSCharacterMovementComponent* TSMovement = Cast<UTSCharacterMovementComponent>(Character.GetCharacterMovement()))

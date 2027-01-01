@@ -180,6 +180,8 @@ C++ хранит состояние и правила, поведение пиш
 - `UOfficeWorkerKit::FindPart(слот, имя)`, `GoTogether(...)` — часть и правила сочетаний.
 - `AOfficeWorker::PickLook(сид)`, `SetActivity(занятие)` — только сервер; облик и занятие видны на всех машинах. `GetLook()`, `GetActivity()`, `GetPartMesh(слот)` —
   на любой. Занятие должно быть ассетом: созданное на лету клиент не узнает.
+- `AOfficeWorker::SetNeckGlowing(bool)` — только сервер: вставки шейного импланта светятся на всех машинах; `IsNeckGlowing()` — на любой. Крепить к шее — к мешу
+  тела (`GetPartMesh(Body)`), сокет `GetKit()->Neck.PortSocket`.
 
 ## Кровь — `Blood/`
 - `UBloodSettings::GetRules()` — все числа крови одним ассетом; null, если проект его не задал.
@@ -187,6 +189,13 @@ C++ хранит состояние и правила, поведение пиш
 - `UBloodTankComponent` — бак: сервер `Add` / `TakeAll`, на всех машинах `GetPortions`, `IsFull`, `GetChangedDelegate`.
 - Кто должен кровоточить, получает `UBleedingComponent` (нужны ASC и `UHealthAttributeSet`). Отнять здоровье, не пролив крови, — `UHealthComponent::Lose`.
 - `UHealthAttributeSet::GetHurtDelegate()` — сервер: сколько здоровья отнял урон и теги этого урона (`Damage.Trait.*`).
+
+## Хлам — `Scrap/`
+- `UScrapPileSubsystem::Leave(количество, откуда, поворот)` — сервер: хлам падает на пол, доливает груды рядом, из остатка делает новые. `false` — пола нет. 1 — полная груда. `GetPiles` — что лежит.
+- `AScrapPile::GetAmount` — на любой машине; `Take(сколько)` — сервер: забрать до стольких, отвечает, сколько вышло; пустая груда пропадает сама, ссылку после этого не держать.
+- Сколько хлама в роботе — `UEnemyDeathComponent::Scrap`. Где ляжет его груда — `FallsTo` (от места робота, в его осях); `GetFallShift` — на любой машине после `OnDown`: насколько тело за время падения должно съехать из-за стены или края.
+- `FloorSearch::FindRoomAside(мир, откуда, куда, глубина, место)` — какую часть пути можно пройти, чтобы там был тот же пол и хватало места.
+- [DeathEffects.md](../Features/DeathEffects.md)
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.

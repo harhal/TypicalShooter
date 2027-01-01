@@ -129,8 +129,8 @@ bool FEnemiesTypesBufferBodyClipTest::RunTest(const FString& Parameters)
 	Body.SetReaction(EReaction::Stagger);
 	Expect(TEXT("Staggered again"), TEXT("Stagger"));
 	Body.SetReaction(EReaction::Death);
-	Expect(TEXT("Dead: at once"), TEXT("Death"), 0.1f);
-	Expect(TEXT("... for good"), TEXT("Death"), 4.f);
+	Expect(TEXT("Dead: at once"), TEXT("DeathFall"), 0.1f);
+	Expect(TEXT("... for good"), TEXT("DeathFall"), 4.f);
 	const double DeadHead = RockedEnemies::Bone(*Buffer, TEXT("head")).GetLocation().Z;
 
 	const AEnemyBuffer* Found = RockedEnemies::Spawn<AEnemyBuffer>(F, EnemyTypesTestContent::Buffer, FVector(0.0, 1000.0, 0.0));
@@ -251,11 +251,11 @@ bool FEnemiesTypesBufferBodyRockTest::RunTest(const FString& Parameters)
 
 	EnemiesTest::Hit(Buffer, 1000.f);
 	F.Tick(0.1f);
-	TestTrue(TEXT("Dies playing its death clip"), Plays(*Buffer, TEXT("Death")));
+	TestTrue(TEXT("Dies playing its death clip"), Plays(*Buffer, TEXT("DeathFall")));
 	TestFalse(TEXT("No ragdoll"), Buffer->GetDeathRagdoll()->IsRagdolling());
 	const TWeakObjectPtr<AEnemyBuffer> Weak = Buffer;
 	const UAnimSequenceBase* Death = LoadObject<UAnimSequenceBase>(nullptr,
-		TEXT("/Game/Enemies/Animations/Common/Common/Common/A_WarManager_Death.A_WarManager_Death"));
+		TEXT("/Game/Enemies/Animations/Common/Common/Common/A_WarManager_DeathFall.A_WarManager_DeathFall"));
 	F.Tick(Death ? Death->GetPlayLength() : 0.f);
 	TestTrue(TEXT("The body stays while the clip plays"), Weak.IsValid());
 	return true;

@@ -91,7 +91,7 @@ bool FEnemiesTypesCasterMarkAndDeathTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("Stops upright (%.1f cm)"), Lean(*Caster)), FMath::Abs(Lean(*Caster) - CalmLean) < 3.0);
 
 	const UAnimSequenceBase* Death = LoadObject<UAnimSequenceBase>(nullptr,
-		TEXT("/Game/Enemies/Animations/Common/Common/Common/A_CoachAffirmator_Death.A_CoachAffirmator_Death"));
+		TEXT("/Game/Enemies/Animations/Common/Common/Common/A_CoachAffirmator_DeathFall.A_CoachAffirmator_DeathFall"));
 	TestTrue(TEXT("The body stays for the whole death clip"), Death && Caster->DeathLifeSpan > Death->GetPlayLength());
 	EnemiesTest::Hit(Caster, 10.f * Caster->GetHealth()->GetMaxHealth());
 	F.Tick(Death->GetPlayLength());

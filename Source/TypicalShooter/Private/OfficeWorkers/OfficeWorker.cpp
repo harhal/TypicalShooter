@@ -30,7 +30,14 @@ AOfficeWorker::AOfficeWorker()
 	Beard = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Beard"));
 	Glasses = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Glasses"));
 	Accessory = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Accessory"));
-	for (USkeletalMeshComponent* Part : {Hair.Get(), Beard.Get(), Glasses.Get(), Accessory.Get()})
+	NeckImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("NeckImplant"));
+	HeadImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HeadImplant"));
+	EyeImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("EyeImplant"));
+	JawImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("JawImplant"));
+	ArmImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("ArmImplant"));
+	LegImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("LegImplant"));
+	for (USkeletalMeshComponent* Part : {Hair.Get(), Beard.Get(), Glasses.Get(), Accessory.Get(), NeckImplant.Get(), HeadImplant.Get(), EyeImplant.Get(),
+		JawImplant.Get(), ArmImplant.Get(), LegImplant.Get()})
 	{
 		Part->SetupAttachment(Body);
 		Part->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
@@ -42,6 +49,7 @@ void AOfficeWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AOfficeWorker, Look);
 	DOREPLIFETIME(AOfficeWorker, Activity);
+	DOREPLIFETIME(AOfficeWorker, bNeckGlowing);
 }
 
 void AOfficeWorker::BeginPlay()
@@ -70,6 +78,15 @@ void AOfficeWorker::SetActivity(UOfficeWorkerActivity* NewActivity)
 	}
 }
 
+void AOfficeWorker::SetNeckGlowing(bool bGlowing)
+{
+	if (HasAuthority() && bNeckGlowing != bGlowing)
+	{
+		bNeckGlowing = bGlowing;
+		OnRep_NeckGlowing();
+	}
+}
+
 USkeletalMeshComponent* AOfficeWorker::GetPartMesh(EOfficeWorkerSlot Slot) const
 {
 	switch (Slot)
@@ -78,6 +95,12 @@ USkeletalMeshComponent* AOfficeWorker::GetPartMesh(EOfficeWorkerSlot Slot) const
 	case EOfficeWorkerSlot::Beard: return Beard;
 	case EOfficeWorkerSlot::Glasses: return Glasses;
 	case EOfficeWorkerSlot::Accessory: return Accessory;
+	case EOfficeWorkerSlot::NeckImplant: return NeckImplant;
+	case EOfficeWorkerSlot::HeadImplant: return HeadImplant;
+	case EOfficeWorkerSlot::EyeImplant: return EyeImplant;
+	case EOfficeWorkerSlot::JawImplant: return JawImplant;
+	case EOfficeWorkerSlot::ArmImplant: return ArmImplant;
+	case EOfficeWorkerSlot::LegImplant: return LegImplant;
 	default: return Body;
 	}
 }
@@ -87,6 +110,16 @@ void AOfficeWorker::OnRep_Look()
 	if (Kit && Look.IsPicked())
 	{
 		OfficeWorkerDressing::Dress(*this, *Kit, Look);
+		// Dressing brings new materials, and the light may have come over the network before the look.
+		OnRep_NeckGlowing();
+	}
+}
+
+void AOfficeWorker::OnRep_NeckGlowing()
+{
+	if (Kit && Look.IsPicked())
+	{
+		OfficeWorkerDressing::LightNeck(*this, *Kit, bNeckGlowing);
 	}
 }
 
