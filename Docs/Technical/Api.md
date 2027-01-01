@@ -179,6 +179,7 @@ C++ хранит состояние и правила, поведение пиш
 - `GetPass()` — идёт ли проход, пока круг не дошёл до верха. `OnStarted(проход, прошло)` и `OnDone(проход)`. После `Vanish` актор удаляется сам.
 - Враг: `AEnemyCharacter::GetMaterialization()`; пока `GetPass()` не `None`, он неуязвим и ничего не делает. `OnHitBlocked(место, направление)` — на каждой машине, выстрел в него ничего не сделал.
 - `UGasDamageReceiverComponent::GetProtection()` — кто отвечает «выстрелы сейчас ничего не делают», на каждой машине; `IShotDamageReceiver::IsProtected()` — спросить. Такое попадание приходит в `GetHitBlockedDelegate()`.
+- Кто создаёт врага посреди боя, зовёт `GetMaterialization()->Appear()` до `FinishSpawning`.
 - Времена общие: Project Settings → Game → Materialization.
 - [Materialization.md](../Features/Materialization.md)
 

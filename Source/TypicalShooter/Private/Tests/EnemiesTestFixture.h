@@ -8,6 +8,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Engine/HitResult.h"
 #include "AI/NavigationSystemBase.h"
+#include "Materialization/MaterializationSettings.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
@@ -49,6 +50,12 @@ namespace EnemiesTest
 		FActorSpawnParameters Params;
 		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		return F.World->SpawnActor<ATestEnemy>(Location + FVector(0.f, 0.f, 100.f), FRotator(0.f, Yaw, 0.f), Params);
+	}
+
+	/** Until whoever came through the materialization circle just now is there and can be hurt. */
+	inline void WaitUntilAppeared(const ShootingTest::FWorldFixture& F)
+	{
+		F.Tick(GetDefault<UMaterializationSettings>()->GetBodyTime() + 0.1f);
 	}
 
 	inline void Hit(AActor* Target, const float Amount)

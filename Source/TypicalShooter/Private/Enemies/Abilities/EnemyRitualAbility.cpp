@@ -3,6 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyMaterializationComponent.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Engine/World.h"
 #include "Misc/DataValidation.h"
@@ -92,6 +93,7 @@ AEnemyCharacter* UEnemyRitualAbility::SummonOne(AEnemyCharacter& Enemy, const in
 		return nullptr;
 	}
 	Minion->SetEnemyLevel(Enemy.GetEnemyLevel());
+	Minion->GetMaterialization()->Appear();
 	Minion->FinishSpawning(Transform);
 	if (Minion->IsDead())
 	{
