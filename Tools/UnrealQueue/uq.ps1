@@ -2,8 +2,11 @@
 # Each job has its own hidden supervisor process, so the queue moves on even when the session that asked is gone.
 # Arguments are words or key=value (never -name: PowerShell splits "-x:y"). Works on Windows PowerShell 5.1 and pwsh.
 $ErrorActionPreference = 'Stop'
-$Words = @($args)
 $Script:OnWindows = $env:OS -eq 'Windows_NT'
+# WMI starts the supervisor with the user's plain environment, so UQ_* settings of the caller come as words.
+$Words = @(foreach ($Word in $args) {
+    if ([string]$Word -cmatch '^(UQ_[A-Z_]+)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2]) } else { $Word }
+})
 
 $Settings = @{
     Engine       = 'C:\Program Files\Epic Games\UE_5.8'
@@ -362,6 +365,7 @@ function Start-Supervisor([string]$Id) {
         return
     }
     $Line = "`"$Shell`" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$PSCommandPath`" supervise $Id"
+    foreach ($Entry in (Get-ChildItem env:UQ_*)) { $Line += " `"$($Entry.Name)=$($Entry.Value.TrimEnd('\'))`"" }
     $Startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
     $Made = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $Line; CurrentDirectory = $Root; ProcessStartupInformation = $Startup }
     if ($Made.ReturnValue -ne 0) { throw "The supervisor did not start: WMI code $($Made.ReturnValue)" }

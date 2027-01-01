@@ -41,7 +41,9 @@ try {
     Assert 'a job with a silent log is stopped as hung' ($Script:Code -eq 1 -and (Get-State $A).state -eq 'hung')
 
     $A = Add-Sleep One build 20; Start-Sleep 3; $B = Add-Sleep Two build 1
-    Stop-Process -Id (Get-State $A).supervisor -Force
+    $Holder = (Get-State $A).supervisor
+    if (-not $Holder) { throw "The supervisor of $A did not start" }
+    Stop-Process -Id $Holder -Force
     Invoke-Queue wait $B | Out-Null
     Assert 'a dead holder frees the place' ($Script:Code -eq 0)
 
