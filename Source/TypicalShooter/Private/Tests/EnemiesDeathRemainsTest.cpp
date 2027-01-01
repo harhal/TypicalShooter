@@ -8,13 +8,12 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyDeathComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Misc/ScopeExit.h"
 #include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapPileSubsystem.h"
 #include "Scrap/ScrapSettings.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
-#include "Tests/TestScrapPile.h"
+#include "Tests/ScrapTestFixture.h"
 
 namespace EnemiesDeathRemainsTest
 {
@@ -25,7 +24,7 @@ namespace EnemiesDeathRemainsTest
 		Enemy->GetDeathRagdoll()->bRagdollOnDeath = false;
 		Enemy->DeathLifeSpan = 0.5f;
 		Enemy->GetDeath()->Composition = Composition;
-		Enemy->GetDeath()->Pile = ATestScrapPile::StaticClass();
+		Enemy->GetDeath()->Scrap = 0.5f;
 		return Enemy;
 	}
 
@@ -60,8 +59,9 @@ bool FEnemiesDeathCompositionTest::RunTest(const FString& Parameters)
 		const UClass* Class = LoadTypeClass(*Type.Key);
 		if (TestNotNull(Type.Key, Class))
 		{
-			TestEqual(FString::Printf(TEXT("What %s is made of"), *Type.Key),
-				Class->GetDefaultObject<AEnemyCharacter>()->GetDeath()->Composition, Type.Value);
+			const UEnemyDeathComponent& Death = *Class->GetDefaultObject<AEnemyCharacter>()->GetDeath();
+			TestEqual(FString::Printf(TEXT("What %s is made of"), *Type.Key), Death.Composition, Type.Value);
+			TestEqual(FString::Printf(TEXT("%s leaves scrap"), *Type.Key), Death.Scrap > 0.f, Type.Value == EEnemyComposition::Robot);
 		}
 	}
 	return true;
@@ -71,6 +71,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathFallsTest, "TypicalShooter.Enemies
 bool FEnemiesDeathFallsTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathRemainsTest;
+	const ScrapTest::FSettingsScope Scope;
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
 	AEnemyCharacter* Enemy = Spawn(F, EEnemyComposition::Robot, FVector(0.0, 0.0, 300.0));
@@ -99,6 +100,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathStandsTest, "TypicalShooter.Enemie
 bool FEnemiesDeathStandsTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathRemainsTest;
+	const ScrapTest::FSettingsScope Scope;
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
 	AEnemyCharacter* Enemy = Spawn(F, EEnemyComposition::Demon);
@@ -113,6 +115,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathNoFloorTest, "TypicalShooter.Enemi
 bool FEnemiesDeathNoFloorTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathRemainsTest;
+	const ScrapTest::FSettingsScope Scope;
 	const ShootingTest::FWorldFixture F(true);
 	AEnemyCharacter* Enemy = Spawn(F, EEnemyComposition::Robot);
 	KillInTheAir(F, *Enemy);
@@ -127,6 +130,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathRobotPileTest, "TypicalShooter.Ene
 bool FEnemiesDeathRobotPileTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathRemainsTest;
+	const ScrapTest::FSettingsScope Scope;
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
 	AEnemyCharacter* Enemy = Spawn(F, EEnemyComposition::Robot, FVector(400.0, 0.0, 0.0));
@@ -138,6 +142,7 @@ bool FEnemiesDeathRobotPileTest::RunTest(const FString& Parameters)
 	const TArray<AScrapPile*> Left = Piles(F);
 	if (TestEqual(TEXT("One pile in place of the body"), Left.Num(), 1))
 	{
+		TestEqual(TEXT("... with its scrap"), Left[0]->GetAmount(), 0.5f);
 		TestTrue(TEXT("... on the floor where it stood"), Left[0]->GetActorLocation().Equals(FVector(Stood.X, Stood.Y, 0.0), 2.0));
 	}
 	F.Tick(3.f);
@@ -149,6 +154,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathDemonTest, "TypicalShooter.Enemies
 bool FEnemiesDeathDemonTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathRemainsTest;
+	const ScrapTest::FSettingsScope Scope;
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
 	AEnemyCharacter* Enemy = Spawn(F, EEnemyComposition::Demon);
@@ -158,25 +164,6 @@ bool FEnemiesDeathDemonTest::RunTest(const FString& Parameters)
 	F.Tick(0.7f);
 	TestFalse(TEXT("The body is gone"), Body.IsValid());
 	TestEqual(TEXT("Nothing is left"), Piles(F).Num(), 0);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathOldestPileTest, "TypicalShooter.Enemies.Death.OldestPileGoesFirst", ShootingTest::Flags)
-bool FEnemiesDeathOldestPileTest::RunTest(const FString& Parameters)
-{
-	UScrapSettings& Settings = *GetMutableDefault<UScrapSettings>();
-	const int32 Before = Settings.MaxPiles;
-	Settings.MaxPiles = 2;
-	ON_SCOPE_EXIT { Settings.MaxPiles = Before; };
-	const ShootingTest::FWorldFixture F(true);
-	EnemiesTest::SpawnFloor(F);
-	UScrapPileSubsystem& Scrap = *F.World->GetSubsystem<UScrapPileSubsystem>();
-	TArray<AScrapPile*> Left;
-	for (const double X : {0.0, 300.0, 600.0})
-	{
-		Left.Add(Scrap.Leave(ATestScrapPile::StaticClass(), FVector(X, 0.0, 100.0), 0.0));
-	}
-	TestTrue(TEXT("The two newest lie"), Scrap.GetPiles() == TArray<AScrapPile*>({Left[1], Left[2]}));
 	return true;
 }
 
