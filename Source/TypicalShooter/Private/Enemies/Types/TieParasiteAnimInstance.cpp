@@ -1,0 +1,84 @@
+#include "Enemies/Types/TieParasiteAnimInstance.h"
+
+#include "Components/SkeletalMeshComponent.h"
+#include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "Enemies/Types/EnemyTieParasite.h"
+#include "Enemies/Types/TieStingComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "OfficeWorkers/OfficeWorker.h"
+#include "Push/PushableComponent.h"
+#include "ServerClock.h"
+
+void UTieParasiteAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
+{
+	Super::NativeUpdateAnimation(DeltaSeconds);
+	const AEnemyTieParasite* Parasite = Cast<AEnemyTieParasite>(TryGetPawnOwner());
+	if (!Parasite)
+	{
+		return;
+	}
+	SetState(FindState(*Parasite), DeltaSeconds);
+	if (const AOfficeWorker* Host = Parasite->GetHost())
+	{
+		Grip = Grips.FindRef(Host->GetLook().Body);
+	}
+	FollowSting(*Parasite, DeltaSeconds);
+}
+
+ETieParasiteBodyState UTieParasiteAnimInstance::FindState(const AEnemyTieParasite& Parasite) const
+{
+	if (Parasite.IsDead())
+	{
+		return ETieParasiteBodyState::Dead;
+	}
+	if (Parasite.GetHost())
+	{
+		return ETieParasiteBodyState::OnNeck;
+	}
+	// The tag of a stagger is the server's, the stun every machine knows.
+	if (Parasite.IsStaggered() || Parasite.GetPushable()->GetHudStun().IsStunned(ServerClock::Now(Parasite.GetWorld())))
+	{
+		return ETieParasiteBodyState::Stunned;
+	}
+	if (Parasite.GetCharacterMovement()->MovementMode == MOVE_Flying)
+	{
+		return ETieParasiteBodyState::Fly;
+	}
+	// The same warning goes before a strike; then the tie rises.
+	if (Parasite.GetTelegraph()->GetKind() == EEnemyTelegraphKind::WindUp && Parasite.GetSting()->GetStep() == ETieStingStep::Rest)
+	{
+		return ETieParasiteBodyState::Crouch;
+	}
+	return Parasite.GetVelocity().SizeSquared2D() > FMath::Square(RunSpeed) ? ETieParasiteBodyState::Run : ETieParasiteBodyState::Stand;
+}
+
+void UTieParasiteAnimInstance::SetState(const ETieParasiteBodyState State, const float DeltaSeconds)
+{
+	if (State != BodyState || !bSeen)
+	{
+		bFoundSo = !bSeen;
+		bSeen = true;
+		BodyState = State;
+		StateTime = 0.f;
+	}
+	else
+	{
+		StateTime += DeltaSeconds;
+	}
+	bSettled = bFoundSo || StateTime >= (BodyState == ETieParasiteBodyState::Stunned ? FallTime : SeatTime);
+}
+
+void UTieParasiteAnimInstance::FollowSting(const AEnemyTieParasite& Parasite, const float DeltaSeconds)
+{
+	const UTieStingComponent& Sting = *Parasite.GetSting();
+	const bool bStrikes = Sting.GetStep() != ETieStingStep::Rest;
+	StrikeWeight = StrikeBlendTime > 0.f ? FMath::FInterpConstantTo(StrikeWeight, bStrikes ? 1.f : 0.f, DeltaSeconds, 1.f / StrikeBlendTime) : bStrikes;
+	StrikeStretch = StrikeLength > Sting.RestLength ? FMath::Clamp((Sting.GetReach() - Sting.RestLength) / (StrikeLength - Sting.RestLength), 0.f, 1.f) : 0.f;
+	if (bStrikes)
+	{
+		// The poses of the strike point ahead of the actor; the mesh is turned to it.
+		const FQuat MeshInActor = GetSkelMeshComponent()->GetRelativeRotation().Quaternion();
+		const FQuat StingInActor = Parasite.GetActorQuat().Inverse() * Sting.GetComponentQuat();
+		StrikeTurn = (MeshInActor.Inverse() * StingInActor * MeshInActor).Rotator();
+	}
+}
