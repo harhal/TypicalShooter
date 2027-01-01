@@ -43,6 +43,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tank|NeoPlasma", meta = (ClampMin = "0", Units = "cm"))
 	float TakeRadius = 0.f;
 
+	/** Where it lies once the beaten enemy's fall is over, from where that stood, in its own axes, cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tank")
+	FVector2D LiesAt = FVector2D::ZeroVector;
+
+	/** Every machine, of the beaten: a wall or an edge is where the tank would lie, so it has to go this much aside while it falls, cm.
+	 *  There are always TakeRadius cm around it. */
+	UFUNCTION(BlueprintPure, Category = "Tank")
+	FVector GetFallShift() const { return FallShift; }
+
+	/** Everything on the tank's bone goes this Share (0-1) of its own way aside, whatever the body does. */
+	UFUNCTION(BlueprintCallable, Category = "Tank")
+	void SlideAside(float Share);
+
 	/** Every machine: it exploded. bInstant: before the enemy appeared here, show only what is left. */
 	UPROPERTY(BlueprintAssignable, Category = "Tank")
 	FEnemyTankExplodedDynamic OnExploded;
@@ -101,6 +114,9 @@ private:
 	void ApplyCollision();
 
 	float GetDamageScale() const;
+
+	UPROPERTY(Replicated)
+	FVector_NetQuantize10 FallShift = FVector::ZeroVector;
 
 	FEnemyTankDamagedNative DamagedDelegate;
 	float DamageTaken = 0.f;

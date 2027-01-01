@@ -161,8 +161,8 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
 	bool bBodyStays = false;
 
-	/** Seconds the dead body stays before it is destroyed. */
-	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01, EditCondition = "!bBodyStays"))
+	/** Seconds from the end of its fall until the dead body is destroyed and its remains lie there; of a body that stays: until they do. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
 	float DeathLifeSpan = 0.f;
 
 #if WITH_EDITOR
