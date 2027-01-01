@@ -64,8 +64,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Death")
 	bool AreRemainsLeft() const { return bRemainsLeft; }
 
-	/** How much less than To (in the body's own axes, cm) something of it can go for a wall or an edge, with Room cm around it. */
-	FVector FindShift(const FVector2D& To, double Room) const;
+	/** How much less than To (in the body's own axes, cm) something of it can go for a wall or an edge, with Room cm around it
+	 *  and around the things Beside it. */
+	FVector FindShift(const FVector2D& To, double Room, TConstArrayView<FVector2D> Beside = {}) const;
 
 	/** Server: it died; bFalls: it is in the air and can fall. Takes its movement over. Returns how long it is going to fall, s. */
 	float Begin(bool bFalls);

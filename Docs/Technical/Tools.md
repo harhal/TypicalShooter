@@ -94,6 +94,9 @@ $uq = "$env:LOCALAPPDATA\UnrealQueue\uq.ps1"        # из Git Bash: powershell 
 Управление открытым редактором из Claude Code: сервер `http://127.0.0.1:8000/mcp`, запускается вместе с редактором. Приёмы и
 грабли — раздел «Editing assets through Unreal MCP» в [CLAUDE.md](../../CLAUDE.md).
 
+Чтение графа (`read_graph_dsl`) меняет блюпринт: редактор считает его несохранённым, а у каждого узла «Assign On...» появляется лишнее событие `<Событие>_Event_0`, ни с чем не соединённое. После одного только чтения блюпринт
+не сохраняют («Don't Save»), а перед сохранением правки такие события удаляют. За врагами следит `TypicalShooter.Enemies.Blueprints.*`.
+
 ## Купленные паки
 В git попадает только используемая часть пака:
 1. `python -I SourceArt/PackSubset/pack_closure.py ThirdParty/<Pack>` — список нужных файлов в `Saved/PackClosure.txt`.
