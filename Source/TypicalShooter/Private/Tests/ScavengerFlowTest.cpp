@@ -93,4 +93,24 @@ bool FScavengerDeliversTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerFightsTest, "TypicalShooter.ServiceRobots.Scavenger.Flow.AnswersShot", ShootingTest::Flags)
+bool FScavengerFightsTest::RunTest(const FString& Parameters)
+{
+	using namespace ScavengerFlowTest;
+	UClass* Class = EnemyTypesTestContent::LoadTypeClass(TEXT("Scavenger"));
+	if (!TestNotNull(TEXT("BP_Enemy_Scavenger"), Class))
+	{
+		return false;
+	}
+	const ScavengerTest::FScene S;
+	const AEnemyScavenger& Robot = S.AddScavenger(FVector::ZeroVector, 0.f, Class);
+	ACharacter& Player = S.AddPlayer(FVector(900.0, 0.0, 0.0));
+	TestFalse(TEXT("It leaves a player alone"), S.Until([&Robot] { return InState(Robot, TEXT("Fight")) || InState(Robot, TEXT("Lunge")); }, 2.f));
+	Robot.GetAlert()->Provoke(Player);
+	TestTrue(TEXT("Shot at: fights"), S.Until([&Robot] { return InState(Robot, TEXT("Fight")); }, 1.f));
+	TestTrue(TEXT("Jumps at the player"), S.Until([&Robot] { return InState(Robot, TEXT("Lunge")); }, 9.f));
+	TestTrue(TEXT("Calms down and wanders"), S.Until([&Robot] { return InState(Robot, TEXT("Wander")) && !Robot.GetAlert()->IsAttacking(); }, 20.f));
+	return true;
+}
+
 #endif

@@ -17,6 +17,7 @@ namespace EnemyTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_LeechBite, "Enemy.Ability.LeechBite", "The leech jumps at who shot it and bites");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Dock, "Enemy.Ability.Dock", "A service robot goes into a station");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Flying, "Enemy.State.Flying", "The imp drone has taken off");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Hostile, "Enemy.State.Hostile", "A service robot attacks instead of working");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Invulnerable, "Enemy.State.Invulnerable", "The enemy takes no damage");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Ritual, "Enemy.Cooldown.Ritual", "The next ritual is not ready yet");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Mark, "Enemy.Cooldown.Mark", "The next mark is not ready yet");

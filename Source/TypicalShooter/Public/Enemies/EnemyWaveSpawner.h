@@ -131,6 +131,9 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AEnemyCharacter>> Alive;
 
+	/** Came with the waves, but these do not wait for them (AEnemyCharacter::bCountsInWave). */
+	TArray<TWeakObjectPtr<AEnemyCharacter>> Uncounted;
+
 	FOnEnemyWavesCleared AllWavesCleared;
 	bool bCleared = false;
 	int32 WaveIndex = -1;

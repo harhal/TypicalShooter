@@ -7,6 +7,7 @@
 #include "EnemyScavenger.generated.h"
 
 class UCargoComponent;
+class UServiceRobotAlertComponent;
 class UServiceRobotComponent;
 
 UCLASS()
@@ -20,7 +21,9 @@ public:
 	UCargoComponent* GetCargo() const { return Cargo; }
 	UServiceRobotComponent* GetService() const { return Service; }
 
-	/** With cargo: a station. */
+	UServiceRobotAlertComponent* GetAlert() const { return Alert; }
+
+	/** The player it attacks; else, with cargo, a station. */
 	virtual AActor* ChooseTarget() const override;
 
 #if WITH_EDITOR
@@ -30,10 +33,17 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	/** Every machine: it works or attacks now, the lights (R11). bInstant: it was so when this machine first saw it. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy|Scavenger")
+	void OnAttackingChanged(bool bAttacking, bool bInstant);
+
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Scavenger")
 	TObjectPtr<UCargoComponent> Cargo;
 
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Scavenger")
 	TObjectPtr<UServiceRobotComponent> Service;
+
+	UPROPERTY(VisibleAnywhere, Category = "Enemy|Scavenger")
+	TObjectPtr<UServiceRobotAlertComponent> Alert;
 };

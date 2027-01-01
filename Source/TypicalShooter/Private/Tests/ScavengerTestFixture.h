@@ -7,7 +7,10 @@
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyAIController.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/PlayerController.h"
 #include "Recycling/RecyclingBayDefinition.h"
+#include "Recycling/ServiceRobotAlertComponent.h"
 #include "Recycling/ServiceRobotComponent.h"
 #include "SmartObjectComponent.h"
 #include "SmartObjectDefinition.h"
@@ -59,6 +62,15 @@ namespace ScavengerTest
 			}
 			Robot->GetCargo()->Add(RecyclingTags::Cargo_Scrap, Scrap);
 			return *Robot;
+		}
+
+		ACharacter& AddPlayer(const FVector& Floor) const
+		{
+			FActorSpawnParameters Params;
+			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			ACharacter* Player = F.World->SpawnActor<ACharacter>(ACharacter::StaticClass(), Floor + FVector(0.0, 0.0, 100.0), FRotator::ZeroRotator, Params);
+			F.World->SpawnActor<APlayerController>()->Possess(Player);
+			return *Player;
 		}
 
 		/** Uses the ability on what the robot is after, as its tree would. */

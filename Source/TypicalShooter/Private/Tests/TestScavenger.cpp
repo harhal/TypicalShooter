@@ -5,6 +5,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Recycling/CargoComponent.h"
 #include "Recycling/RecyclingTags.h"
+#include "Recycling/ServiceRobotAlertComponent.h"
 #include "Recycling/ServiceRobotComponent.h"
 #include "Shooting/HealthComponent.h"
 
@@ -24,6 +25,8 @@ ATestEnemyScavenger::ATestEnemyScavenger()
 	GetCargo()->BayShape = RecyclingTags::Bay_Scavenger;
 	GetService()->SearchDistance = 5000.f;
 	GetService()->WaitDistance = 400.f;
+	GetAlert()->GrudgeTime = 5.f;
+	GetAlert()->GrudgeRadius = 500.f;
 	GetAbilities()->Abilities = {UTestDockAbility::StaticClass()};
 	GetCharacterMovement()->MaxWalkSpeed = 300.f;
 }

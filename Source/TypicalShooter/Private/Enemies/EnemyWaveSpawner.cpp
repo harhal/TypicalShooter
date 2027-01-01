@@ -64,6 +64,13 @@ void AEnemyWaveSpawner::EndPlay(const EEndPlayReason::Type EndPlayReason)
 				Enemy->Destroy();
 			}
 		}
+		for (const TWeakObjectPtr<AEnemyCharacter>& Enemy : Uncounted)
+		{
+			if (Enemy.IsValid())
+			{
+				Enemy->Destroy();
+			}
+		}
 	}
 	GetWorldTimerManager().ClearTimer(WaveTimer);
 	Super::EndPlay(EndPlayReason);
@@ -151,7 +158,11 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 
 void AEnemyWaveSpawner::Track(AEnemyCharacter* Enemy)
 {
-	if (Enemy && !Enemy->IsDead() && !Alive.Contains(Enemy))
+	if (Enemy && !Enemy->bCountsInWave)
+	{
+		Uncounted.AddUnique(Enemy);
+	}
+	else if (Enemy && !Enemy->IsDead() && !Alive.Contains(Enemy))
 	{
 		Alive.Add(Enemy);
 		Enemy->GetDiedDelegate().AddUObject(this, &AEnemyWaveSpawner::OnEnemyGone);

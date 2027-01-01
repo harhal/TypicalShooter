@@ -108,6 +108,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
 	bool bFightsInGroup = true;
 
+	/** The wave it comes with goes on until it is dead; off: the wave does not wait for it. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
+	bool bCountsInWave = true;
+
 	/** Roles the coordinator may give this enemy; empty = any. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
 	TArray<EEnemyRole> AllowedRoles = {EEnemyRole::Pressure, EEnemyRole::Flank, EEnemyRole::Cover};
