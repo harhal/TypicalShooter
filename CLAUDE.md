@@ -43,6 +43,10 @@ Communicate with the user in Russian; code, identifiers and commit messages in E
 `Docs/Technical/Tools.md`), in the foreground with a tool timeout of 10 minutes (the work dies with the call): on exit code 75 call `wait <id>` at once.
 The raw commands below are what it runs.
 
+**Save usage limits.** Everything printed into the context is paid for again and again: search first (`grep -n`), then read only the
+needed lines; no whole-file `cat`, cut long output and logs (`head`, `tail`, a filter). One session does one task: do not
+repeat the reading or checks another session already did for it. This never means fewer tests or checks.
+
 Build editor target from the command line (close the editor first or use Live Coding instead):
 
 ```powershell
