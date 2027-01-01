@@ -53,6 +53,7 @@ namespace EnemiesSpawnerCompanionsTest
 
 	void KillFighters(const ShootingTest::FWorldFixture& F)
 	{
+		EnemiesTest::WaitUntilAppeared(F);
 		for (AEnemyCharacter* Enemy : F.World->GetSubsystem<UEnemyDirectorSubsystem>()->GetEnemies())
 		{
 			EnemiesTest::Hit(Enemy, 10000.f);
@@ -91,6 +92,7 @@ bool FEnemiesSpawnerCompanionsDeathTest::RunTest(const FString& Parameters)
 	EnemiesTest::SpawnFloor(F);
 	const AEnemyWaveSpawner* Spawner = SpawnSpawner(F, {Wave(1, 1), Wave(1, 0)});
 	F.Tick(1.2f);
+	EnemiesTest::WaitUntilAppeared(F);
 	for (TActorIterator<ATestEnemyLeech> It(F.World); It; ++It)
 	{
 		EnemiesTest::Hit(*It, 10000.f);

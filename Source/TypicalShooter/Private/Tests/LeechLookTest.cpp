@@ -117,6 +117,33 @@ bool FLeechLookBiteTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLeechLookDrinkTest, "TypicalShooter.Leech.Look.DrinksWithItsMouthInTheBlood", ShootingTest::Flags)
+bool FLeechLookDrinkTest::RunTest(const FString& Parameters)
+{
+	using namespace LeechLookTest;
+	LeechTest::FScene S(EnemyTypesTestContent::LoadTypeClass(Type));
+	const UBloodRules* GameRules = S.Scope.Before.LoadSynchronous();
+	if (!TestNotNull(TEXT("The blueprint"), S.Leech) || !TestNotNull(TEXT("The game's rules of blood"), GameRules))
+	{
+		return false;
+	}
+	S.Scope.Rules->PuddleClass = GameRules->PuddleClass;
+	S.Blood().Spill(FVector(300.0, 0.0, 50.0), 0.5f);
+	if (!TestTrue(TEXT("It gets to half a puddle and drinks"), Until(S, ELeechBodyState::Drink, 15.f)))
+	{
+		return false;
+	}
+	S.F.Tick(0.7f);
+	const TArray<ABloodPuddle*> Puddles = S.Blood().GetPuddles();
+	if (TestEqual(TEXT("The blood is still there"), Puddles.Num(), 1))
+	{
+		const double Off = FVector::Dist2D(S.Leech->GetMesh()->GetSocketLocation(TEXT("sting_02")), Puddles[0]->GetActorLocation());
+		const double Radius = Puddles[0]->FindComponentByClass<UStaticMeshComponent>()->Bounds.BoxExtent.X;
+		TestTrue(FString::Printf(TEXT("Its needle is in the blood (%.0f cm from the middle of %.0f)"), Off, Radius), Off < Radius);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLeechLookStunTest, "TypicalShooter.Leech.Look.StaggerAndStun", ShootingTest::Flags)
 bool FLeechLookStunTest::RunTest(const FString& Parameters)
 {
@@ -156,6 +183,10 @@ bool FLeechLookBloodTest::RunTest(const FString& Parameters)
 	if (!TestNotNull(TEXT("The blood behind the glass"), Blood))
 	{
 		return false;
+	}
+	for (const USkeletalMeshComponent* Part : TInlineComponentArray<USkeletalMeshComponent*>(S.Leech))
+	{
+		TestTrue(FString::Printf(TEXT("%s is cut by the materialization circle"), *Part->GetName()), Scalar(*Part, TEXT("MaterializeCell")) > 0.f);
 	}
 	const double Lean = ShellsApart(*S.Leech);
 	TestTrue(TEXT("Empty: no blood is seen"), Scalar(*Blood, TEXT("Fill")) < 0.05f);
