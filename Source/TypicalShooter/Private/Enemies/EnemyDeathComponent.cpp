@@ -5,7 +5,6 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
-#include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapPileSubsystem.h"
 #include "Scrap/ScrapSettings.h"
 
@@ -101,9 +100,9 @@ void UEnemyDeathComponent::RemoveCollision() const
 
 void UEnemyDeathComponent::LeaveRemains() const
 {
-	UScrapPileSubsystem* Scrap = GetWorld()->GetSubsystem<UScrapPileSubsystem>();
-	if (Composition == EEnemyComposition::Robot && Scrap)
+	UScrapPileSubsystem* Piles = GetWorld()->GetSubsystem<UScrapPileSubsystem>();
+	if (Composition == EEnemyComposition::Robot && Piles)
 	{
-		Scrap->Leave(Pile, GetOwner()->GetActorLocation(), GetOwner()->GetActorRotation().Yaw);
+		Piles->Leave(Scrap, GetOwner()->GetActorLocation(), GetOwner()->GetActorRotation().Yaw);
 	}
 }

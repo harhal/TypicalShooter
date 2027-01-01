@@ -2,36 +2,50 @@
 
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "Floor/FloorPouring.h"
+#include "Floor/FloorSearch.h"
 #include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapSettings.h"
+#include "ServerClock.h"
+
+namespace ScrapPileSubsystemPrivate
+{
+	/** Lies along a slope, its front where the robot's was. */
+	FRotator LieOn(const FHitResult& Floor, const double Yaw)
+	{
+		return FRotationMatrix::MakeFromZX(Floor.ImpactNormal, FRotator(0.0, Yaw, 0.0).Vector()).Rotator();
+	}
+}
 
 bool UScrapPileSubsystem::FindFloor(const UWorld& World, const FVector& From, FHitResult& OutFloor)
 {
-	const FCollisionQueryParams Query(SCENE_QUERY_STAT(ScrapFloor), false);
-	const FVector Under = From - GetDefault<UScrapSettings>()->FloorReach * FVector::UpVector;
-	return World.LineTraceSingleByObjectType(OutFloor, From, Under, FCollisionObjectQueryParams(ECC_WorldStatic), Query) && !OutFloor.bStartPenetrating;
+	return FloorSearch::Find(World, From, GetDefault<UScrapSettings>()->FloorReach, OutFloor);
 }
 
-AScrapPile* UScrapPileSubsystem::Leave(const TSubclassOf<AScrapPile> Class, const FVector& From, const double Yaw)
+bool UScrapPileSubsystem::Leave(const float Amount, const FVector& From, const double Yaw)
 {
-	UWorld& World = GetWorldRef();
-	const int32 MaxPiles = GetDefault<UScrapSettings>()->MaxPiles;
-	FHitResult Floor;
-	if (!Class || MaxPiles <= 0 || World.GetNetMode() == NM_Client || !FindFloor(World, From, Floor))
+	const UWorld& World = GetWorldRef();
+	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
+	UClass* Class = Settings.PileClass.LoadSynchronous();
+	FHitResult Under;
+	if (!Class || Amount <= 0.f || World.GetNetMode() == NM_Client || !FindFloor(World, From, Under))
 	{
-		return nullptr;
+		return false;
 	}
-	FActorSpawnParameters Params;
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	// Lies along a slope, its front where the robot's was.
-	const FRotator Lying = FRotationMatrix::MakeFromZX(Floor.ImpactNormal, FRotator(0.0, Yaw, 0.0).Vector()).Rotator();
-	AScrapPile* Pile = World.SpawnActor<AScrapPile>(Class, Floor.ImpactPoint, Lying, Params);
-	if (Pile)
+	FScrapSource Source;
+	Source.Location = Under.ImpactPoint;
+	Source.Rotation = ScrapPileSubsystemPrivate::LieOn(Under, Yaw);
+	Source.Time = ServerClock::Now(&World);
+	float Left = FillPiles(Amount, Source);
+	while (Left > UE_KINDA_SMALL_NUMBER)
 	{
-		Piles.Add(Pile);
-		RemoveOldest(MaxPiles);
+		const float Part = FMath::Min(Left, 1.f);
+		AddPile(Class, FindFreeFloor(From, Yaw, Under), Yaw, Part, Source);
+		Source.Skipped += Part;
+		Left -= Part;
 	}
-	return Pile;
+	RemoveOldest(Settings.MaxPiles);
+	return true;
 }
 
 TArray<AScrapPile*> UScrapPileSubsystem::GetPiles() const
@@ -47,10 +61,78 @@ TArray<AScrapPile*> UScrapPileSubsystem::GetPiles() const
 	return Lying;
 }
 
+float UScrapPileSubsystem::FillPiles(const float Amount, FScrapSource& Source) const
+{
+	const TArray<AScrapPile*> Lying = GetPiles();
+	TArray<FloorPouring::FLying> Known;
+	for (const AScrapPile* Pile : Lying)
+	{
+		Known.Add({Pile->GetActorLocation(), Pile->GetAmount()});
+	}
+	const FloorPouring::FResult Poured = FloorPouring::Pour(Known, Source.Location, Amount, GetDefault<UScrapSettings>()->MergeDistance);
+	for (int32 Index = 0; Index < Lying.Num(); ++Index)
+	{
+		if (Poured.Added[Index] > 0.f)
+		{
+			Lying[Index]->Add(Poured.Added[Index], Source);
+			Source.Skipped += Poured.Added[Index];
+		}
+	}
+	return Poured.Left;
+}
+
+double UScrapPileSubsystem::FindRoom(const FVector& Place) const
+{
+	double Room = TNumericLimits<double>::Max();
+	for (const AScrapPile* Pile : GetPiles())
+	{
+		Room = FMath::Min(Room, FVector::Dist(Pile->GetActorLocation(), Place));
+	}
+	return Room;
+}
+
+FHitResult UScrapPileSubsystem::FindFreeFloor(const FVector& From, const double Yaw, const FHitResult& Under) const
+{
+	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
+	if (FindRoom(Under.ImpactPoint) >= Settings.FreeDistance)
+	{
+		return Under;
+	}
+	FHitResult Best = Under;
+	double BestRoom = 0.0;
+	for (int32 Try = 0; Try < Settings.ScatterTries; ++Try)
+	{
+		const FRotator Turn(0.0, Yaw + 360.0 * Try / Settings.ScatterTries, 0.0);
+		FHitResult Floor;
+		if (!FloorSearch::FindAside(GetWorldRef(), From, Settings.ScatterDistance * Turn.Vector(), Settings.FloorReach, Floor))
+		{
+			continue;
+		}
+		const double Room = FindRoom(Floor.ImpactPoint);
+		if (Room > BestRoom + UE_KINDA_SMALL_NUMBER)
+		{
+			BestRoom = Room;
+			Best = Floor;
+		}
+	}
+	return Best;
+}
+
+void UScrapPileSubsystem::AddPile(UClass* Class, const FHitResult& Floor, const double Yaw, const float Amount, const FScrapSource& Source)
+{
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	if (AScrapPile* Pile = GetWorldRef().SpawnActor<AScrapPile>(Class, Floor.ImpactPoint, ScrapPileSubsystemPrivate::LieOn(Floor, Yaw), Params))
+	{
+		Pile->Add(Amount, Source);
+		Piles.Add(Pile);
+	}
+}
+
 void UScrapPileSubsystem::RemoveOldest(const int32 MaxPiles)
 {
 	Piles.RemoveAll([](const AScrapPile* Pile) { return !IsValid(Pile); });
-	while (Piles.Num() > MaxPiles)
+	while (Piles.Num() > FMath::Max(0, MaxPiles))
 	{
 		Piles[0]->Destroy();
 		Piles.RemoveAt(0);

@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Materials/MaterialInterface.h"
@@ -28,16 +29,22 @@ namespace EnemiesDeathPartsTest
 		return FindParts(Enemy) != nullptr;
 	}
 
-	/** How much of the robot's plating is burnt away, 0-1; 1 once nothing of it is seen, -1: it is seen and does not burn. */
+	/** How much of the robot is burnt away where it is burnt least, head and weapon included, 0-1; 1 once nothing of it is seen, -1: a
+	 *  seen part of it does not burn. */
 	inline float PlatingBurnt(const AEnemyCharacter& Enemy)
 	{
-		const USkeletalMeshComponent* Body = Enemy.GetMesh();
-		float Burnt = -1.f;
-		if (!Body->IsVisible())
+		float Least = 1.f;
+		for (const UMeshComponent* Mesh : TInlineComponentArray<UMeshComponent*>(&Enemy))
 		{
-			return 1.f;
+			const bool bFlames = Mesh->IsA<UInstancedStaticMeshComponent>();
+			if (Mesh == FindParts(Enemy) || bFlames || !Mesh->IsVisible() || Mesh->bHiddenInGame || !Mesh->GetMaterial(0))
+			{
+				continue;
+			}
+			float Burnt = -1.f;
+			Least = FMath::Min(Least, Mesh->GetMaterial(0)->GetScalarParameterValue(FName(TEXT("Burn")), Burnt) ? Burnt : -1.f);
 		}
-		return Body->GetMaterial(0) && Body->GetMaterial(0)->GetScalarParameterValue(FName(TEXT("Burn")), Burnt) ? Burnt : -1.f;
+		return Least;
 	}
 
 	/** Names of the pieces that fall each by itself: bones of the parts the whole body does not have. */
@@ -53,6 +60,17 @@ namespace EnemiesDeathPartsTest
 			}
 		}
 		return Pieces;
+	}
+
+	/** Where the pieces are, in the world. */
+	inline TArray<FVector> PlacesOfPieces(const AEnemyCharacter& Enemy)
+	{
+		TArray<FVector> Places;
+		for (const FName Piece : ListPieces(Enemy))
+		{
+			Places.Add(FindParts(Enemy)->GetBoneLocation(Piece));
+		}
+		return Places;
 	}
 
 	/** Height of the highest piece over the place the robot stands on, cm. */

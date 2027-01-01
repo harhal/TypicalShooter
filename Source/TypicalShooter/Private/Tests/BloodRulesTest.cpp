@@ -4,7 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Blood/BloodPouring.h"
+#include "Floor/FloorPouring.h"
 #include "Misc/DataValidation.h"
 #include "Tests/BloodTestFixture.h"
 
@@ -33,20 +33,20 @@ bool FBloodRulesAlwaysALossTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBloodRulesPourTest, "TypicalShooter.Blood.Rules.RunsIntoTheNearestPuddle", ShootingTest::Flags)
 bool FBloodRulesPourTest::RunTest(const FString& Parameters)
 {
-	const TArray<BloodPouring::FPuddle> Puddles = {
+	const TArray<FloorPouring::FLying> Puddles = {
 		{FVector(80.0, 0.0, 0.0), 0.5f}, {FVector(20.0, 0.0, 0.0), 0.75f}, {FVector(500.0, 0.0, 0.0), 0.f}};
-	const BloodPouring::FResult Small = BloodPouring::Pour(Puddles, FVector::ZeroVector, 0.2f, 100.f);
+	const FloorPouring::FResult Small = FloorPouring::Pour(Puddles, FVector::ZeroVector, 0.2f, 100.f);
 	TestEqual(TEXT("The nearest takes it"), Small.Added[1], 0.2f);
 	TestEqual(TEXT("The next one gets nothing"), Small.Added[0], 0.f);
 	TestEqual(TEXT("Nothing is left"), Small.Left, 0.f);
 
-	const BloodPouring::FResult Large = BloodPouring::Pour(Puddles, FVector::ZeroVector, 1.f, 100.f);
+	const FloorPouring::FResult Large = FloorPouring::Pour(Puddles, FVector::ZeroVector, 1.f, 100.f);
 	TestEqual(TEXT("The nearest is filled to a portion"), Large.Added[1], 0.25f);
 	TestEqual(TEXT("Then the next one"), Large.Added[0], 0.5f);
 	TestEqual(TEXT("The far one gets nothing"), Large.Added[2], 0.f);
 	TestEqual(TEXT("The rest is left"), Large.Left, 0.25f);
-	TestTrue(TEXT("There are puddles close by"), Large.bPuddleNear);
-	TestFalse(TEXT("Nothing close by"), BloodPouring::Pour(Puddles, FVector(0.0, 900.0, 0.0), 1.f, 100.f).bPuddleNear);
+	TestTrue(TEXT("There are puddles close by"), Large.bSomeNear);
+	TestFalse(TEXT("Nothing close by"), FloorPouring::Pour(Puddles, FVector(0.0, 900.0, 0.0), 1.f, 100.f).bSomeNear);
 	return true;
 }
 

@@ -188,6 +188,12 @@ C++ хранит состояние и правила, поведение пиш
 - Кто должен кровоточить, получает `UBleedingComponent` (нужны ASC и `UHealthAttributeSet`). Отнять здоровье, не пролив крови, — `UHealthComponent::Lose`.
 - `UHealthAttributeSet::GetHurtDelegate()` — сервер: сколько здоровья отнял урон и теги этого урона (`Damage.Trait.*`).
 
+## Хлам — `Scrap/`
+- `UScrapPileSubsystem::Leave(количество, откуда, поворот)` — сервер: хлам падает на пол, доливает груды рядом, из остатка делает новые. `false` — пола нет. 1 — полная груда. `GetPiles` — что лежит.
+- `AScrapPile::GetAmount` — на любой машине; `Take(сколько)` — сервер: забрать до стольких, отвечает, сколько вышло; пустая груда пропадает сама, ссылку после этого не держать.
+- Сколько хлама в роботе — `UEnemyDeathComponent::Scrap`.
+- [DeathEffects.md](../Features/DeathEffects.md)
+
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
   `GetStoryEvents()` — что уже случилось.

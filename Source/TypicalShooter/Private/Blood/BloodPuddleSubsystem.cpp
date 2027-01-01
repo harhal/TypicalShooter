@@ -1,31 +1,20 @@
 #include "Blood/BloodPuddleSubsystem.h"
 
-#include "Blood/BloodPouring.h"
 #include "Blood/BloodPuddle.h"
 #include "Blood/BloodRules.h"
 #include "Blood/BloodSettings.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "Floor/FloorPouring.h"
+#include "Floor/FloorSearch.h"
 
 namespace BloodPuddleSubsystemPrivate
 {
-	bool TraceLevel(const UWorld& World, const FVector& From, const FVector& To, FHitResult& OutHit)
-	{
-		const FCollisionQueryParams Params(SCENE_QUERY_STAT(BloodSpill), false);
-		return World.LineTraceSingleByObjectType(OutHit, From, To, FCollisionObjectQueryParams(ECC_WorldStatic), Params);
-	}
-
-	bool FindFloor(const UWorld& World, const FVector& From, const float Reach, FHitResult& OutFloor)
-	{
-		return TraceLevel(World, From, From - Reach * FVector::UpVector, OutFloor) && !OutFloor.bStartPenetrating;
-	}
-
 	/** The floor somewhere around, not behind a wall; the floor right under From if there is none. */
 	FHitResult FindFloorAround(const UWorld& World, const FVector& From, const UBloodRules& Rules, const FHitResult& Under)
 	{
-		const FVector Aside = From + FVector(FMath::RandPointInCircle(Rules.ScatterDistance), 0.0);
-		FHitResult Hit;
-		return !TraceLevel(World, From, Aside, Hit) && FindFloor(World, Aside, Rules.FloorReach, Hit) ? Hit : Under;
+		FHitResult Floor;
+		return FloorSearch::FindAside(World, From, FVector(FMath::RandPointInCircle(Rules.ScatterDistance), 0.0), Rules.FloorReach, Floor) ? Floor : Under;
 	}
 }
 
@@ -35,7 +24,7 @@ bool UBloodPuddleSubsystem::Spill(const FVector& From, const float Portions)
 	const UWorld& World = GetWorldRef();
 	const UBloodRules* Rules = UBloodSettings::GetRules();
 	FHitResult Under;
-	if (!Rules || !Rules->PuddleClass || World.GetNetMode() == NM_Client || !FindFloor(World, From, Rules->FloorReach, Under))
+	if (!Rules || !Rules->PuddleClass || World.GetNetMode() == NM_Client || !FloorSearch::Find(World, From, Rules->FloorReach, Under))
 	{
 		return false;
 	}
@@ -68,12 +57,12 @@ TArray<ABloodPuddle*> UBloodPuddleSubsystem::GetPuddles() const
 float UBloodPuddleSubsystem::PourIntoPuddles(const FVector& At, const float Portions, const float MergeDistance, bool& bOutPuddleNear) const
 {
 	const TArray<ABloodPuddle*> Lying = GetPuddles();
-	TArray<BloodPouring::FPuddle> Known;
+	TArray<FloorPouring::FLying> Known;
 	for (const ABloodPuddle* Puddle : Lying)
 	{
 		Known.Add({Puddle->GetActorLocation(), Puddle->GetPortions()});
 	}
-	const BloodPouring::FResult Poured = BloodPouring::Pour(Known, At, Portions, MergeDistance);
+	const FloorPouring::FResult Poured = FloorPouring::Pour(Known, At, Portions, MergeDistance);
 	for (int32 Index = 0; Index < Lying.Num(); ++Index)
 	{
 		if (Poured.Added[Index] > 0.f)
@@ -81,7 +70,7 @@ float UBloodPuddleSubsystem::PourIntoPuddles(const FVector& At, const float Port
 			Lying[Index]->SetPortions(Lying[Index]->GetPortions() + Poured.Added[Index]);
 		}
 	}
-	bOutPuddleNear = Poured.bPuddleNear;
+	bOutPuddleNear = Poured.bSomeNear;
 	return Poured.Left;
 }
 
