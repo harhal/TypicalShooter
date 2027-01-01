@@ -46,7 +46,7 @@ $uq = "$env:LOCALAPPDATA\UnrealQueue\uq.ps1"        # из Git Bash: powershell 
 & $uq status                                        # кто держит Unreal и кто следующий
 & $uq build  <папка> name=<поток>
 & $uq test   <папка> name=<поток> filter=TypicalShooter.Push.   # без filter — оба полных набора
-& $uq editor <папка> name=<поток> minutes=20        # вернётся, когда готов MCP; закончить: done <id> name=<поток>
+& $uq editor <папка> name=<поток> minutes=20        # вернётся, когда редактор и MCP готовы; закончить: done <id> name=<поток>
 & $uq run    <папка> name=<поток> command="..."     # коммандлет или скрипт, который сам запускает Unreal
 & $uq wait   <id>                                   # продолжить после кода 75, место в очереди то же
 ```

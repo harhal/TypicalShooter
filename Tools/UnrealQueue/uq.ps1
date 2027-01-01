@@ -396,14 +396,19 @@ function Request-EditorClose($Job) {
     }
 }
 
+# Unreal MCP takes its port seconds before the main window exists; until then the editor answers nobody and ignores a close request.
+function Test-EditorReady($Job) {
+    return (Test-Port) -and @(@(Read-Log $Job.log) -match 'Total Editor Startup Time').Count -gt 0
+}
+
 function Open-Editor($Job) {
     if ($env:UQ_TEST_EDITOR -and $Script:OnWindows) { $Process = Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList "-NoProfile -Command Start-Sleep $env:UQ_TEST_EDITOR" -PassThru }
     elseif ($env:UQ_TEST_EDITOR) { $Process = Start-Process -FilePath '/bin/sh' -ArgumentList '-c', "`"exec sleep $env:UQ_TEST_EDITOR >/dev/null 2>&1`"" -PassThru }
     else { $Process = Start-Process -FilePath (Join-Path $Settings.Engine 'Engine/Binaries/Win64/UnrealEditor.exe') -ArgumentList $Job.command -WorkingDirectory $Job.worktree -PassThru }
     Invoke-Locked { $Job.status.editor = $Process.Id; $Job.status.processStarted = Get-StartTime $Process.Id; Save-Status $Job }
-    while (-not ($env:UQ_TEST_EDITOR -or (Test-Port))) {
+    while (-not ($env:UQ_TEST_EDITOR -or (Test-EditorReady $Job))) {
         if ($Process.HasExited) { Complete-Job $Job 'failed' 'the editor closed before it was ready'; return }
-        if ((Get-MinutesLeft) -le 0.1) { "The editor is open, but Unreal MCP does not answer yet: look at $($Job.log)" | Out-Host; exit 1 }
+        if ((Get-MinutesLeft) -le 0.1) { "The editor is open, but it is not ready yet: look at $($Job.log)" | Out-Host; exit 1 }
         Start-Sleep -Seconds 2
     }
     "$(Get-Title $Job): the editor is ready, Unreal MCP on port $($Settings.McpPort). After $($Job.minutes) min it is asked to close as soon as somebody waits for it. End it with: done $($Job.id) name=`"$($Job.name)`"" | Out-Host
