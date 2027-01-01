@@ -9,6 +9,7 @@
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyBodyPartComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Push/PushableComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 #include "Tests/EnemyBodyStateScenarios.h"
 #include "Tests/RockedEnemies.h"
@@ -156,11 +157,11 @@ bool FEnemiesCentaurStunPoseTest::RunTest(const FString& Parameters)
 	AEnemyCentaur* Boss = Spawn(F);
 	const double Guard = HeightOf(*Boss, TEXT("Bucket"));
 	const double Head = HeightOf(*Boss, TEXT("Head"));
-	TestTrue(TEXT("Stunned"), Boss->Stun());
+	TestTrue(TEXT("Stunned"), Boss->GetPushable()->StunAtOnce());
 	F.Tick(2.f, Frame);
 	TestTrue(TEXT("The bucket is on the floor"), HeightOf(*Boss, TEXT("Bucket")) < Guard - 30.0);
 	TestTrue(TEXT("The head hangs"), HeightOf(*Boss, TEXT("Head")) < Head - 15.0);
-	F.Tick(Boss->StunTime - 2.f + 1.5f, Frame);
+	F.Tick(Boss->GetPushable()->Settings.StunDuration - 2.f + 1.5f, Frame);
 	TestFalse(TEXT("Over"), Boss->IsStaggered());
 	TestTrue(TEXT("It took the bucket up"), FMath::Abs(HeightOf(*Boss, TEXT("Bucket")) - Guard) < 8.0);
 	return true;

@@ -96,10 +96,12 @@ bool FGameLoopSurrenderCancelTest::RunTest(const FString& Parameters)
 	P.Menu->Confirm();
 	TestFalse(TEXT("Confirming a closed menu does nothing"), P.Life->IsDead());
 	P.Menu->Open();
-	P.Menu->Navigate(1);
-	P.Menu->Navigate(1);
+	for (int32 Press = P.Menu->GetState().Items.IndexOfByKey(EPauseMenuItem::ClockOut); Press > 0; --Press)
+	{
+		P.Menu->Navigate(1);
+	}
 	P.Menu->Confirm();
-	TestTrue(TEXT("Down twice: clock out asks"), P.Menu->GetState().Page == EPauseMenuPage::ConfirmClockOut);
+	TestTrue(TEXT("Down to it: clock out asks"), P.Menu->GetState().Page == EPauseMenuPage::ConfirmClockOut);
 	P.Menu->Close();
 	P.Menu->Open();
 	TestTrue(TEXT("Reopened: the items, resume selected"), P.Menu->GetState().Page == EPauseMenuPage::Items

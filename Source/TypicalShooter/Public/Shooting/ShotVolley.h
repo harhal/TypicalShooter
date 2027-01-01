@@ -18,6 +18,8 @@ struct FShotVolley
 	FShotPattern Pattern;
 	TSubclassOf<AShotProjectile> ProjectileClass;
 	TInstancedStruct<FCurseBehavior> Curse;
+	/** Of every projectile, never scaled by its crit. */
+	FHitPush Push;
 	/** Of every projectile; its crit scales it too. */
 	FShotExplosion Explosion;
 	/** Of grenades, seconds. */

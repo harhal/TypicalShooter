@@ -50,7 +50,7 @@ struct TYPICALSHOOTER_API FKnockbackCurse : public FCurseBehavior
 {
 	GENERATED_BODY()
 
-	/** Horizontal speed given to the pushed, cm/s. */
+	/** Strength of the push: horizontal speed it wants to give, cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Curse", meta = (ClampMin = 0, Units = "cm/s"))
 	float Speed = 0.f;
 
@@ -66,6 +66,6 @@ struct TYPICALSHOOTER_API FKnockbackCurse : public FCurseBehavior
 	virtual void OnExplosionHit(const FCurseHit& Hit) const override;
 	virtual void OnShieldBlock(AActor& Owner) const override;
 
-	/** Pushes Target along Direction (characters are launched; simulating bodies get an impulse). */
+	/** Pushes Target along Direction: FPush decides how much of it reaches whom. */
 	void Push(AActor& Target, const FVector& Direction) const;
 };

@@ -64,7 +64,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Ram", meta = (ClampMin = "0"))
 	float RamDamage = 0.f;
 
-	/** The player hit flies off: X along the gallop, Z up, cm/s. */
+	/** The push to the player hit (FPush): X along the gallop, Y up, cm/s. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Ram")
 	FVector2D ThrowSpeed = FVector2D::ZeroVector;
 
@@ -106,6 +106,8 @@ private:
 	/** The boss's animation goes on to Act. */
 	void Show(EEnemyCentaurAct Act, float Duration = 0.f) const;
 	void TurnToTarget(AEnemyCharacter& Enemy, float DeltaSeconds) const;
+	/** A wall or too much damage to the tanks: it is stunned. */
+	void BreakRam(const AEnemyCharacter& Enemy);
 	void RunInto(AEnemyCentaur& Centaur, float DeltaSeconds);
 	void HitPlayer(const AEnemyCentaur& Centaur, APawn& Player);
 	void HandleTankDamaged(float Damage);

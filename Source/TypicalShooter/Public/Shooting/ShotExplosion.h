@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Curses/CurseBehavior.h"
+#include "Push/HitPush.h"
 #include "Shooting/ShotDamage.h"
 #include "StructUtils/InstancedStruct.h"
 #include "ShotExplosion.generated.h"
@@ -35,7 +36,7 @@ struct TYPICALSHOOTER_API FExplosionBehavior
 	virtual TArray<AActor*> Explode(const FShotExplosionContext& Context) const { return {}; }
 };
 
-/** Damage by type to every damage receiver within the radius, falling off towards the edge; walls (Visibility) stop it. */
+/** Damage by type and a push away from the centre to every damage receiver within the radius, falling off towards the edge; walls (Visibility) stop it. */
 USTRUCT(BlueprintType, meta = (DisplayName = "Radial Damage"))
 struct TYPICALSHOOTER_API FRadialDamageExplosion : public FExplosionBehavior
 {
@@ -63,6 +64,10 @@ struct TYPICALSHOOTER_API FShotExplosion
 	/** 0 = does not explode. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion", meta = (ClampMin = 0, Units = "cm"))
 	float Radius = 0.f;
+
+	/** In the centre, before the same falloff. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion")
+	FHitPush Push;
 
 	/** Empty = does not explode. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion", meta = (ExcludeBaseStruct))

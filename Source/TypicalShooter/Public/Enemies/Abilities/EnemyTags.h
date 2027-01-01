@@ -10,6 +10,9 @@ namespace EnemyTags
 	/** Staggered (enemy tactics R3): no attack goes on or starts. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Staggered);
 
+	/** Stunned (push and stun R8): staggered too, but for seconds and by pushes and stun, not by damage. */
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Stunned);
+
 	/** Invulnerable (enemy behaviour trees R14): takes no shot damage, hits on its weak spots do nothing. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Invulnerable);
 

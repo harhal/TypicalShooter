@@ -1,24 +1,17 @@
 #include "Curses/CurseBehavior.h"
 
-#include "Components/PrimitiveComponent.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
-#include "GameFramework/Character.h"
+#include "GameFramework/Pawn.h"
+#include "Push/Push.h"
 
 void FKnockbackCurse::Push(AActor& Target, const FVector& Direction) const
 {
-	const FVector Flat = FVector(Direction.X, Direction.Y, 0.f).GetSafeNormal();
-	const FVector Launch = Flat * Speed + FVector::UpVector * Lift;
-	if (ACharacter* Character = Cast<ACharacter>(&Target))
-	{
-		Character->LaunchCharacter(Launch, true, true);
-		return;
-	}
-	UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Target.GetRootComponent());
-	if (Body && Body->IsSimulatingPhysics())
-	{
-		Body->AddImpulse(Launch, NAME_None, true);
-	}
+	FPush Given;
+	Given.Direction = Direction;
+	Given.Strength = Speed;
+	Given.Lift = Lift;
+	Given.ApplyTo(Target);
 }
 
 void FKnockbackCurse::OnProjectileHit(const FCurseHit& Hit) const

@@ -9,6 +9,7 @@
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/CentaurTestActors.h"
+#include "Push/PushableComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurStunTest, "TypicalShooter.Enemies.Centaur.Stun.StandsOpenThenGoesOn", ShootingTest::Flags)
@@ -23,19 +24,19 @@ bool FEnemiesCentaurStunTest::RunTest(const FString& Parameters)
 	// Behind it: awake it would turn round.
 	CentaurTest::SpawnPlayer(F, FVector(-1500.0, 10.0, 0.0));
 	F.Tick(0.2f);
-	TestTrue(TEXT("A stun lasts long enough to get to the tanks"), Boss->StunTime > 2.f);
-	TestTrue(TEXT("Stunned"), Boss->Stun() && Boss->IsStaggered());
+	TestTrue(TEXT("A stun lasts long enough to get to the tanks"), Boss->GetPushable()->Settings.StunDuration > 2.f);
+	TestTrue(TEXT("Stunned"), Boss->GetPushable()->StunAtOnce() && Boss->IsStaggered());
 	TestEqual(TEXT("The bucket is on the floor"), Boss->GetBucketPosition(), EEnemyCentaurBucket::Floor);
 	const FTransform Stood = Boss->GetActorTransform();
 
-	F.Tick(Boss->StunTime * 0.5f);
-	TestFalse(TEXT("No second stun meanwhile"), Boss->Stun());
+	F.Tick(Boss->GetPushable()->Settings.StunDuration * 0.5f);
+	TestFalse(TEXT("No second stun meanwhile"), Boss->GetPushable()->StunAtOnce());
 	EnemiesTest::Hit(Boss, Boss->GetHealth()->GetMaxHealth() * 0.3f);
-	F.Tick(Boss->StunTime * 0.4f);
+	F.Tick(Boss->GetPushable()->Settings.StunDuration * 0.4f);
 	TestTrue(TEXT("Still stunned"), Boss->IsStaggered() && Boss->GetBucketPosition() == EEnemyCentaurBucket::Floor);
 	TestTrue(TEXT("It neither turned nor walked"), Boss->GetActorTransform().Equals(Stood, 1.0));
 
-	F.Tick(Boss->StunTime * 0.2f);
+	F.Tick(Boss->GetPushable()->Settings.StunDuration * 0.2f);
 	TestTrue(TEXT("Over in time, whatever damage it took"), !Boss->IsStaggered() && Boss->GetBucketPosition() == EEnemyCentaurBucket::Guard);
 	F.Tick(1.f);
 	TestFalse(TEXT("It turns to the player again"), Boss->GetActorRotation().Equals(Stood.Rotator(), 5.0));
@@ -79,12 +80,12 @@ bool FEnemiesCentaurStunDeadTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	F.Tick(0.2f);
-	Boss->Stun();
+	Boss->GetPushable()->StunAtOnce();
 	EnemiesTest::Hit(Boss, Boss->GetHealth()->GetMaxHealth() * 2.f);
 	TestTrue(TEXT("Killed while stunned"), Boss->IsDead());
-	F.Tick(Boss->StunTime + 0.5f);
+	F.Tick(Boss->GetPushable()->Settings.StunDuration + 0.5f);
 	TestEqual(TEXT("The dead do not take the bucket up"), Boss->GetBucketPosition(), EEnemyCentaurBucket::Floor);
-	TestFalse(TEXT("... and are not stunned"), Boss->Stun());
+	TestFalse(TEXT("... and are not stunned"), Boss->GetPushable()->StunAtOnce());
 	return true;
 }
 

@@ -1,6 +1,7 @@
 #include "UI/Widget/BossHealthWidget.h"
 
 #include "Engine/World.h"
+#include "ServerClock.h"
 #include "UI/CombatHud/BossHealth_Presenter.h"
 #include "UI/CombatHud/BossStatusSubsystem.h"
 #include "UI/Slate/BossHealthBar.h"
@@ -15,7 +16,9 @@ void UBossHealthWidget::ReleaseSlateResources(const bool bReleaseChildren)
 TSharedRef<SWidget> UBossHealthWidget::RebuildWidget()
 {
 	PanelBrush = HudStyle::FrameBrush(EHudColor::Frame);
-	Bar = SNew(SBossHealthBar).PanelBrush(&PanelBrush);
+	Bar = SNew(SBossHealthBar)
+		.PanelBrush(&PanelBrush)
+		.Now(TAttribute<double>::CreateWeakLambda(this, [this] { return ServerClock::Now(GetWorld()); }));
 	if (!Presenter)
 	{
 		Presenter = NewObject<UBossHealth_Presenter>(this);

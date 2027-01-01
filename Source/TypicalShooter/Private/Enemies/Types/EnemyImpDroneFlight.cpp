@@ -3,9 +3,10 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyAIController.h"
+#include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Engine/World.h"
-#include "GameFramework/CharacterMovementComponent.h"
+#include "Movement/TSCharacterMovementComponent.h"
 
 namespace EnemyImpDroneFlightPrivate
 {
@@ -23,8 +24,17 @@ void AEnemyImpDrone::Tick(const float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (HasAuthority() && !IsDead() && Mode == EImpDroneMode::Active)
 	{
-		FollowAITarget();
-		Fly(DeltaSeconds);
+		// Stunned it falls and lies there (push and stun R10); awake it goes up again, also after a push threw it out of its flight.
+		const bool bFalls = GetStagger()->IsStunned();
+		if (GetCharacterMovement()->IsFlying() == bFalls)
+		{
+			GetCharacterMovement()->SetMovementMode(bFalls ? MOVE_Falling : MOVE_Flying);
+		}
+		if (!bFalls)
+		{
+			FollowAITarget();
+			Fly(DeltaSeconds);
+		}
 	}
 }
 
@@ -40,21 +50,21 @@ void AEnemyImpDrone::FollowAITarget()
 void AEnemyImpDrone::Fly(const float DeltaSeconds)
 {
 	const AActor* Target = AttackTarget.Get();
-	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	UTSCharacterMovementComponent* Movement = GetCharacterMovement<UTSCharacterMovementComponent>();
 	if (!Target || DeltaSeconds <= 0.f)
 	{
-		Movement->Velocity = FVector::ZeroVector;
+		Movement->SetOwnVelocity(FVector::ZeroVector);
 		return;
 	}
 	ImpDroneFlight::FInput In;
 	In.Position = GetActorLocation();
-	In.Velocity = Movement->Velocity;
+	In.Velocity = Movement->GetOwnVelocity();
 	In.Target = Target->GetActorLocation();
 	In.FloorZ = FindFloorZ(*Target);
 	In.Time = static_cast<float>(GetWorld()->GetTimeSeconds() - TakeOffTime);
 	In.Phase = FlightPhase;
 	const FVector Desired = AvoidWalls(ImpDroneFlight::DesiredVelocity(In, Flight));
-	Movement->Velocity = ImpDroneFlight::Step(In.Velocity, Desired, Flight.Acceleration, DeltaSeconds);
+	Movement->SetOwnVelocity(ImpDroneFlight::Step(In.Velocity, Desired, Flight.Acceleration, DeltaSeconds));
 }
 
 float AEnemyImpDrone::FindFloorZ(const AActor& Target) const
