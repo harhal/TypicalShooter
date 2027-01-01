@@ -18,7 +18,9 @@ namespace OfficeWorkersReplicatesTest
 		const TActorIterator<AOfficeWorker> It(World);
 		return It && It->GetLook().IsPicked() && It->GetLook() == Original.GetLook() && It->GetActivity() == Original.GetActivity()
 			&& It->GetPartMesh(EOfficeWorkerSlot::Hair)->GetSkeletalMeshAsset() == Original.GetPartMesh(EOfficeWorkerSlot::Hair)->GetSkeletalMeshAsset()
-			&& It->GetPartMesh(EOfficeWorkerSlot::Body)->GetSkeletalMeshAsset();
+			&& It->GetPartMesh(EOfficeWorkerSlot::Body)->GetSkeletalMeshAsset()
+			&& It->GetPartMesh(EOfficeWorkerSlot::NeckImplant)->GetSkeletalMeshAsset()
+			&& It->GetPartMesh(EOfficeWorkerSlot::NeckImplant)->GetSkeletalMeshAsset() == Original.GetPartMesh(EOfficeWorkerSlot::NeckImplant)->GetSkeletalMeshAsset();
 	}
 }
 

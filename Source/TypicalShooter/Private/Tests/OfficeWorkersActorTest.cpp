@@ -24,7 +24,8 @@ bool FOfficeWorkersActorPartsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const AOfficeWorker* Worker = OfficeWorkersTest::Spawn(*F.World, FVector::ZeroVector, {{EOfficeWorkerSlot::Body, TEXT("M1")}, {EOfficeWorkerSlot::Hair, TEXT("U_H1")},
-		{EOfficeWorkerSlot::Beard, NAME_None}, {EOfficeWorkerSlot::Glasses, TEXT("G1")}, {EOfficeWorkerSlot::Accessory, TEXT("A1")}});
+		{EOfficeWorkerSlot::Beard, NAME_None}, {EOfficeWorkerSlot::Glasses, TEXT("G1")}, {EOfficeWorkerSlot::Accessory, TEXT("A1")},
+		{EOfficeWorkerSlot::JawImplant, TEXT("J1")}, {EOfficeWorkerSlot::ArmImplant, TEXT("R2")}});
 	const FOfficeWorkerLook& Look = Worker->GetLook();
 	TestTrue(TEXT("Dressed when it begins to play"), Look.IsPicked());
 	const USkeletalMeshComponent* Body = Worker->GetPartMesh(EOfficeWorkerSlot::Body);
@@ -42,6 +43,9 @@ bool FOfficeWorkersActorPartsTest::RunTest(const FString& Parameters)
 	}
 	const FName UnderHat = Kit->FindPart(EOfficeWorkerSlot::Accessory, TEXT("A1"))->MorphOfOthers;
 	TestEqual(TEXT("The hair lies under the hat"), Worker->GetPartMesh(EOfficeWorkerSlot::Hair)->GetMorphTarget(UnderHat), 1.f);
+
+	TestFalse(TEXT("It has a neck implant"), Look.GetPart(EOfficeWorkerSlot::NeckImplant).IsNone());
+	TestEqual(TEXT("The sleeve is rolled up over the forearm"), Body->GetMorphTarget(Kit->FindPart(EOfficeWorkerSlot::ArmImplant, TEXT("R2"))->MorphOfOthers), 1.f);
 
 	const FName HairParameter = Kit->ColorParameters.Hair;
 	const auto ColorOf = [Worker](EOfficeWorkerSlot Slot, int32 Index, FName Parameter)
