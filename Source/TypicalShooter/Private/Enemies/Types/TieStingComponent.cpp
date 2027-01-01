@@ -80,15 +80,16 @@ void UTieStingComponent::TickComponent(const float DeltaTime, const ELevelTick T
 void UTieStingComponent::Show()
 {
 	float Long = RestLength;
+	const FRotator& Resting = bHung ? HungRotation : RestRotation;
 	switch (Strike.Step)
 	{
 	case ETieStingStep::Rest:
-		SetRelativeRotation(RestRotation);
+		SetRelativeRotation(Resting);
 		break;
 	case ETieStingStep::Raised:
 		if (const AActor* Target = Strike.Target; Target && GetAttachParent())
 		{
-			const FQuat Hanging = GetAttachParent()->GetComponentQuat() * RestRotation.Quaternion();
+			const FQuat Hanging = GetAttachParent()->GetComponentQuat() * Resting.Quaternion();
 			const FQuat Aimed = (Target->GetActorLocation() - GetComponentLocation()).ToOrientationQuat();
 			const float Risen = Strike.Duration > 0.f ? static_cast<float>(GetServerTime() - Strike.StartTime) / Strike.Duration : 1.f;
 			SetWorldRotation(FQuat::Slerp(Hanging, Aimed, FMath::Clamp(Risen, 0.f, 1.f)));

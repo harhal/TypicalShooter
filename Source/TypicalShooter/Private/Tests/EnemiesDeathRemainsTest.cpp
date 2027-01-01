@@ -52,7 +52,7 @@ bool FEnemiesDeathCompositionTest::RunTest(const FString& Parameters)
 	using namespace EnemyTypesTestContent;
 	const TMap<FString, EEnemyComposition> Types = {
 		{Enforcer, EEnemyComposition::Robot}, {CyberDog, EEnemyComposition::Robot}, {ImpDrone, EEnemyComposition::Robot},
-		{TEXT("Leech"), EEnemyComposition::Robot}, {Buffer, EEnemyComposition::Demon}, {Summoner, EEnemyComposition::Demon},
+		{TEXT("Leech"), EEnemyComposition::Robot}, {TEXT("TieParasite"), EEnemyComposition::Robot}, {Buffer, EEnemyComposition::Demon}, {Summoner, EEnemyComposition::Demon},
 		{Caster, EEnemyComposition::Demon}};
 	for (const TPair<FString, EEnemyComposition>& Type : Types)
 	{

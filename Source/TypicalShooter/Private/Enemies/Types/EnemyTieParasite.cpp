@@ -157,6 +157,7 @@ void AEnemyTieParasite::OnRep_Host()
 {
 	// On every machine: on a neck it is a tie, whoever shoots at it hits the worker.
 	SetActorEnableCollision(Host == nullptr);
+	Sting->SetHung(Host != nullptr);
 }
 
 void AEnemyTieParasite::EndPlay(const EEndPlayReason::Type Reason)

@@ -27,7 +27,7 @@ namespace TieParasiteTreeNodes
 		const UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(Controller.GetWorld());
 		const bool bPaths = Nav && Nav->GetDefaultNavDataInstance(); // none in tests: straight lines
 		const FVector Place = Target.GetActorLocation() - FVector(0.0, 0.0, Target.GetSimpleCollisionHalfHeight()) + Distance * Aside;
-		return Controller.MoveToLocation(Place, -1.f, true, bPaths, bPaths, true, nullptr, false) != EPathFollowingRequestResult::Failed;
+		return Controller.MoveToLocation(Place, -1.f, false, bPaths, bPaths, true, nullptr, false) != EPathFollowingRequestResult::Failed;
 	}
 }
 

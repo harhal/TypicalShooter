@@ -66,6 +66,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tie", meta = (ClampMin = "0", Units = "cm"))
 	float RestLength = 0.f;
 
+	/** How it hangs on a worker's neck; its own rotation is how a loose parasite holds it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tie")
+	FRotator HungRotation = FRotator::ZeroRotator;
+
+	/** Every machine: the parasite sits on a neck. */
+	void SetHung(bool bInHung) { bHung = bInHung; }
+
 	/** Server. */
 	void Raise(AActor& Target, float Duration);
 	void DartOut(const FVector& Direction, float Length, float ExtendTime, float RetractTime);
@@ -91,4 +98,5 @@ private:
 	FTieStrike Strike;
 
 	FRotator RestRotation = FRotator::ZeroRotator;
+	bool bHung = false;
 };
