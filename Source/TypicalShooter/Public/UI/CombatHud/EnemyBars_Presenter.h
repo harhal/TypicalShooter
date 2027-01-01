@@ -1,5 +1,5 @@
 // Combat HUD, bars over the enemies (MVP): keeps an IEnemyBars_View in sync with an IEnemyBars_Model - pushes when the model or the view is
-// set and on every change of the model.
+// set, on every change of the model and when the player switches the bars on or off.
 
 #pragma once
 
@@ -30,4 +30,5 @@ private:
 	TWeakInterfacePtr<IEnemyBars_Model> Model;
 	TWeakPtr<IEnemyBars_View> View;
 	FDelegateHandle ChangedHandle;
+	FDelegateHandle SwitchedHandle;
 };

@@ -4,4 +4,5 @@ void UPlayerOptions::SetShowsEnemyBars(const bool bShow)
 {
 	bHideEnemyBars = !bShow;
 	SaveConfig();
+	OnEnemyBarsSwitched.Broadcast();
 }

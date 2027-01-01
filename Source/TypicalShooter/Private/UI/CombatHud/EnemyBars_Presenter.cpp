@@ -1,5 +1,6 @@
 #include "UI/CombatHud/EnemyBars_Presenter.h"
 
+#include "PlayerOptions/PlayerOptions.h"
 #include "UI/CombatHud/EnemyBars_View.h"
 
 void UEnemyBars_Presenter::SetModel(UObject* InModel)
@@ -9,6 +10,8 @@ void UEnemyBars_Presenter::SetModel(UObject* InModel)
 	if (Model.IsValid())
 	{
 		ChangedHandle = Model->GetHudEnemiesChangedDelegate().AddUObject(this, &UEnemyBars_Presenter::Refresh);
+		// The view sleeps while the bars are switched off: it has to hear that they are back.
+		SwitchedHandle = UPlayerOptions::Get().OnEnemyBarsSwitched.AddUObject(this, &UEnemyBars_Presenter::Refresh);
 	}
 	Refresh();
 }
@@ -31,8 +34,13 @@ void UEnemyBars_Presenter::Unbind()
 	{
 		Model->GetHudEnemiesChangedDelegate().Remove(ChangedHandle);
 	}
+	if (SwitchedHandle.IsValid())
+	{
+		UPlayerOptions::Get().OnEnemyBarsSwitched.Remove(SwitchedHandle);
+	}
 	Model.Reset();
 	ChangedHandle.Reset();
+	SwitchedHandle.Reset();
 }
 
 void UEnemyBars_Presenter::Refresh() const

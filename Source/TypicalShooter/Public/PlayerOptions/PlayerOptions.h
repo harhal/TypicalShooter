@@ -17,6 +17,8 @@ public:
 	/** The bars over the enemies (push and stun R20d); the outline of a stunned one stays. */
 	bool ShowsEnemyBars() const { return !bHideEnemyBars; }
 	void SetShowsEnemyBars(bool bShow);
+	/** They have been switched on or off. */
+	FSimpleMulticastDelegate OnEnemyBarsSwitched;
 
 private:
 	UPROPERTY(Config)
