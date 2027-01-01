@@ -3,9 +3,34 @@
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "Misc/DataValidation.h"
+#include "Net/UnrealNetwork.h"
 #include "Push/Push.h"
 #include "Push/PushMovement.h"
 #include "Push/PushSettings.h"
+
+UPushableComponent::UPushableComponent()
+{
+	SetIsReplicatedByDefault(true);
+}
+
+void UPushableComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UPushableComponent, HudStun);
+}
+
+void UPushableComponent::TellHud()
+{
+	StunMeter.Tell(HudStun, Settings);
+	HudStunChanged.Broadcast();
+}
+
+void UPushableComponent::ResetStun()
+{
+	StunMeter = FStunMeter();
+	HudStun = FHudStun();
+	TellHud();
+}
 
 bool UPushableComponent::IsClosed() const
 {
@@ -30,7 +55,11 @@ void UPushableComponent::Take(const FPush& Push)
 	const double Now = GetWorld()->GetTimeSeconds();
 	const FPushAnswer Answer = PushMeter.Add(Push.Strength, Now, Settings, Rules);
 	const FPushableSettings StunSettings = GetSettingsNow();
-	if (StunMeter.Add(Push.Stun + Answer.ToStun, Now, StunSettings, Rules))
+	const bool bStuns = StunMeter.Add(Push.Stun + Answer.ToStun, Now, StunSettings, Rules);
+	HudStun.TouchTime = Now;
+	HudStun.ResistTime = Push.Strength > 0.f && Answer.Accepted + Answer.ToStun <= 0.f ? Now : HudStun.ResistTime;
+	TellHud();
+	if (bStuns)
 	{
 		// Before the push moves it: an attack that breaks off may stop the character.
 		StunnedDelegate.Broadcast(StunSettings.StunDuration);
@@ -51,6 +80,8 @@ bool UPushableComponent::StunAtOnce()
 	}
 	const FPushableSettings StunSettings = GetSettingsNow();
 	StunMeter.Start(Now, StunSettings, GetDefault<UPushSettings>()->Rules);
+	HudStun.TouchTime = Now;
+	TellHud();
 	StunnedDelegate.Broadcast(StunSettings.StunDuration);
 	return true;
 }

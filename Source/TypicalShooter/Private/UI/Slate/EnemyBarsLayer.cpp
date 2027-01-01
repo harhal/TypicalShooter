@@ -1,10 +1,9 @@
 #include "UI/Slate/EnemyBarsLayer.h"
 
 #include "GameFramework/Actor.h"
-#include "Rendering/DrawElements.h"
 #include "UI/CombatHud/CombatHudSettings.h"
 #include "UI/Slate/EnemyBarsShape.h"
-#include "UI/Style/HudStyle.h"
+#include "UI/Slate/HudPaint.h"
 
 void SEnemyBars::Construct(const FArguments& InArgs)
 {
@@ -50,12 +49,8 @@ int32 SEnemyBars::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeometry, 
 		{
 			continue;
 		}
-		for (const FHudPaintRect& Each : EnemyBarsShape::Make(Enemy.Bars, Now.Get(), Place->Position * Scale, Place->Distance, UCombatHudSettings::Get().EnemyBars))
-		{
-			FSlateDrawElement::MakeBox(OutDrawElements, LayerId,
-				AllottedGeometry.ToPaintGeometry(Each.Rect.GetSize2f() / Scale, FSlateLayoutTransform(Each.Rect.GetTopLeft2f() / Scale)),
-				HudStyle::WhiteBrush(), ESlateDrawEffect::None, Each.Color * InWidgetStyle.GetColorAndOpacityTint());
-		}
+		HudPaint::AddRects(EnemyBarsShape::Make(Enemy.Bars, Now.Get(), Place->Position * Scale, Place->Distance, UCombatHudSettings::Get().EnemyBars),
+			AllottedGeometry, OutDrawElements, LayerId, InWidgetStyle);
 	}
 	return LayerId;
 }

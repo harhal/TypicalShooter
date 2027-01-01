@@ -23,7 +23,7 @@ void FEnemyBars::SetHealth(const FHudHealth& Health, const double Now, const FEn
 	{
 		TrailShare = GetTrail(Now, Look);
 		TrailTime = Now;
-		Touch(Now);
+		HurtTime = Now;
 	}
 	HealthShare = Share;
 	MaxHealth = Health.Max;
@@ -31,7 +31,8 @@ void FEnemyBars::SetHealth(const FHudHealth& Health, const double Now, const FEn
 
 float FEnemyBars::GetOpacity(const double Now, const FEnemyBarsLook& Look) const
 {
-	return HealthShare > 0.f ? EnemyBarsPrivate::FadeFrom(TouchTime + Look.ShownTime, Look.FadeTime, Now) : 0.f;
+	const double LastSeen = FMath::Max3(HurtTime + Look.ShownTime, Stun.TouchTime + Look.ShownTime, Stun.GuardEnd);
+	return HealthShare > 0.f ? EnemyBarsPrivate::FadeFrom(LastSeen, Look.FadeTime, Now) : 0.f;
 }
 
 float FEnemyBars::GetTrail(const double Now, const FEnemyBarsLook& Look) const

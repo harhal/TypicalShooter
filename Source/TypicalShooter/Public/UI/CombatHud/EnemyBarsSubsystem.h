@@ -1,5 +1,5 @@
 // The enemies of the world for the bars over them (push and stun R19), on every machine: an enemy reports itself, its health is
-// followed by its own model (IHealth_Model). Knows nothing about enemies: one is any actor. A boss has a bar of his own instead.
+// followed by its own model (IHealth_Model), its stun by another (IStun_Model), if it has one. Knows nothing about enemies: one is any actor. A boss has a bar of his own instead.
 
 #pragma once
 
@@ -22,6 +22,7 @@ public:
 
 private:
 	void HandleHealthChanged(TWeakObjectPtr<const AActor> Enemy);
+	void HandleStunChanged(TWeakObjectPtr<const AActor> Enemy);
 	FHudEnemy* Find(const AActor* Enemy);
 
 	TArray<FHudEnemy> Enemies;

@@ -167,6 +167,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))
 	FVector2D BossBarSize = FVector2D::ZeroVector;
 
+	/** Of his stun bar under it, as wide; the rest of its look is of the bars over the enemies. */
+	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))
+	float BossStunThickness = 0.f;
+
 	/** The notch where a phase begins, as high as the bar. */
 	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))
 	float BossNotchWidth = 0.f;

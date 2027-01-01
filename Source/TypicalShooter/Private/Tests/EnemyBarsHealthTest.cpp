@@ -86,7 +86,7 @@ bool FEnemyBarsSizeTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Nothing is painted over an untouched one"), EnemyBarsShape::Make(Bars, 0.0, FVector2D(100.0, 100.0), 500.f, Look).IsEmpty());
 	Bars.SetHealth({ 33.f, 100.f }, 0.0, Look);
 	const TArray<FHudPaintRect> Rects = EnemyBarsShape::Make(Bars, 0.0, FVector2D(300.4, 200.7), 1.7f * Look.FullSizeDistance, Look);
-	TestTrue(TEXT("The frame, the back, the trail and the health"), Rects.Num() == 4);
+	TestTrue(TEXT("The frame and the back of both, the trail and the health"), Rects.Num() == 6);
 	for (const FHudPaintRect& Each : Rects)
 	{
 		const FVector4f Edges(Each.Rect.Left, Each.Rect.Top, Each.Rect.Right, Each.Rect.Bottom);

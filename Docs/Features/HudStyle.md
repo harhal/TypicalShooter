@@ -111,6 +111,7 @@
     фаз. Размеры и цвета — `UCombatHudSettings`, категория Boss. Кто сообщает о боссе — [BossCentaur](BossCentaur.md).
   - Полосы над врагами: `IEnemyBars_Model` (подсистема мира `UEnemyBarsSubsystem`), `UEnemyBars_Presenter`, вид `SEnemyBars` на весь экран
     (`EnemyBars` в `BP_HUD`, под остальными виджетами), категория настроек Enemy Bars — [PushAndStun](PushAndStun.md) R19–R20f.
+    Шкала оглушения — `IStun_Model` (`UPushableComponent`); та же шкала стоит под здоровьем босса (`SStunBar`). Цвет палитры `Stunned` значит только «оглушён».
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).

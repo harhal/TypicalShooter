@@ -9,6 +9,7 @@
 #include "Push/PushMeter.h"
 #include "Push/PushRules.h"
 #include "Push/StunMeter.h"
+#include "UI/CombatHud/Stun_Model.h"
 #include "PushableComponent.generated.h"
 
 struct FPush;
@@ -22,11 +23,13 @@ DECLARE_DELEGATE_RetVal(float, FStunTimeScale);
 DECLARE_MULTICAST_DELEGATE_OneParam(FPushStunned, float);
 
 UCLASS(ClassGroup = (Push), meta = (BlueprintSpawnableComponent))
-class TYPICALSHOOTER_API UPushableComponent : public UActorComponent
+class TYPICALSHOOTER_API UPushableComponent : public UActorComponent, public IStun_Model
 {
 	GENERATED_BODY()
 
 public:
+	UPushableComponent();
+
 	/** Per type, set in its blueprint. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Push and Stun")
 	FPushableSettings Settings;
@@ -45,13 +48,19 @@ public:
 	FStunTimeScale StunTimeScale;
 
 	/** Server: what has built up, the stun and its guard are over (R12). */
-	void ResetStun() { StunMeter = FStunMeter(); }
+	void ResetStun();
 
 	/** Server. */
 	FPushStunned& GetStunnedDelegate() { return StunnedDelegate; }
 
 	/** The owner's say; always, if not bound. */
 	FCanBePushed CanBePushed;
+
+	/** Every machine, also who joins later (R22). */
+	virtual const FHudStun& GetHudStun() const override { return HudStun; }
+	virtual FHudStunChangedDelegate& GetHudStunChangedDelegate() override { return HudStunChanged; }
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 #if WITH_EDITOR
 	/** Resistances are shares; who can be pushed or stunned has a limit, a threshold and a duration. */
@@ -63,6 +72,16 @@ private:
 	bool IsClosed() const;
 	/** The numbers of the type with the stun as long as it is now. */
 	FPushableSettings GetSettingsNow() const;
+
+	/** Server: what has built up and how long it is stunned, for every machine. */
+	void TellHud();
+
+	UFUNCTION()
+	void OnRep_HudStun() { HudStunChanged.Broadcast(); }
+
+	UPROPERTY(ReplicatedUsing = OnRep_HudStun)
+	FHudStun HudStun;
+	FHudStunChangedDelegate HudStunChanged;
 
 	FPushMeter PushMeter;
 	FStunMeter StunMeter;

@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 
+struct FHudStun;
 struct FPushableSettings;
 struct FPushRules;
 
@@ -24,11 +25,15 @@ struct TYPICALSHOOTER_API FStunMeter
 	/** The stun is over, but nothing builds up yet. */
 	bool IsGuarded(const double Now) const { return !IsStunned(Now) && Now < GuardEnd; }
 
+	/** For the HUD; the last touch and the last resisted push are not its business. */
+	void Tell(FHudStun& Hud, const FPushableSettings& Settings) const;
+
 private:
 	/** Built up at Time, loses FadeSpeed per second since. */
 	float Buildup = 0.f;
 	float FadeSpeed = 0.f;
 	double Time = 0.0;
+	double StunStart = -UE_BIG_NUMBER;
 	double StunEnd = -UE_BIG_NUMBER;
 	double GuardEnd = -UE_BIG_NUMBER;
 };
