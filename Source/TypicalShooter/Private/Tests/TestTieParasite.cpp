@@ -41,6 +41,7 @@ ATestEnemyTieParasite::ATestEnemyTieParasite(const FObjectInitializer& ObjectIni
 	SeekRange = 1500.f;
 	TiredTime = 0.5f;
 	StimulationTime = 1.f;
+	KnockOffDamage = 60.f;
 	HostGait.Speed = 150.f;
 	HostGait.TurnSpeed = 180.f;
 	HostGait.StopWithin = 200.f;

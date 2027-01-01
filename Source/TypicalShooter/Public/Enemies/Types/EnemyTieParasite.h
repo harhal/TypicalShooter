@@ -9,6 +9,9 @@
 #include "EnemyTieParasite.generated.h"
 
 class AOfficeWorker;
+struct FPush;
+struct FShotDamage;
+class UTieHostComponent;
 class UEnemyTelegraphComponent;
 class UOfficeWorkerDriveComponent;
 class UTieStingComponent;
@@ -53,6 +56,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie")
 	FOfficeWorkerGait HostGait;
 
+	/** So much damage to the worker knocks it off, at level 1: it grows with the level as its health does. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie", meta = (ClampMin = "0"))
+	float KnockOffDamage = 0.f;
+
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 	UTieStingComponent* GetSting() const { return Sting; }
 
@@ -88,6 +95,7 @@ public:
 #endif
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	/** On every machine: the worker it sits on got to Stage; None: it sits on nobody any more. */
@@ -96,6 +104,14 @@ protected:
 
 private:
 	void SetHostStage(ETieHostStage Stage);
+
+	/** The worker was hit by a player: enough of it throws the parasite down stunned. */
+	void TakeForHost(const FShotDamage& Damage);
+
+	/** The worker was pushed: they stand, so all of it turns into the parasite's stun. */
+	void TakeForHost(const FPush& Push);
+
+	void HandleStunned(float Duration);
 
 	/** The worker is their own again. */
 	void LetGo(AOfficeWorker& Worker);
@@ -129,5 +145,11 @@ private:
 
 	/** Server: its hold on the worker. */
 	TWeakObjectPtr<UOfficeWorkerDriveComponent> Drive;
+
+	/** Server: hears what reaches the worker. */
+	TWeakObjectPtr<UTieHostComponent> Ears;
+
+	/** Server: the worker has taken so much since it sat down. */
+	float HostDamage = 0.f;
 	TArray<TWeakObjectPtr<const AActor>> Skipped;
 };

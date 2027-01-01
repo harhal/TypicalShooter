@@ -2,7 +2,9 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "Enemies/Types/TieHostComponent.h"
 #include "Enemies/Types/TieHosts.h"
 #include "Enemies/Types/TieStingComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -11,6 +13,10 @@
 #include "OfficeWorkers/OfficeWorker.h"
 #include "OfficeWorkers/OfficeWorkerDriveComponent.h"
 #include "OfficeWorkers/OfficeWorkerKit.h"
+#include "Push/Push.h"
+#include "Push/PushSettings.h"
+#include "Push/PushableComponent.h"
+#include "Shooting/ShotDamage.h"
 
 AEnemyTieParasite::AEnemyTieParasite(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.DoNotCreateDefaultSubobject(TEXT("Head Weak Spot")))
@@ -27,6 +33,15 @@ void AEnemyTieParasite::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AEnemyTieParasite, Host);
 	DOREPLIFETIME(AEnemyTieParasite, HostStage);
+}
+
+void AEnemyTieParasite::BeginPlay()
+{
+	Super::BeginPlay();
+	if (HasAuthority())
+	{
+		GetPushable()->GetStunnedDelegate().AddUObject(this, &AEnemyTieParasite::HandleStunned);
+	}
 }
 
 AActor* AEnemyTieParasite::ChooseTarget() const
@@ -66,15 +81,51 @@ bool AEnemyTieParasite::ClimbOn(AOfficeWorker& Worker)
 	SetActorRelativeLocation(HostOffset.GetLocation());
 	SetActorRelativeRotation(HostOffset.GetRotation());
 	Worker.SetNeckGlowing(true);
+	UTieHostComponent& Listening = UTieHostComponent::PutOn(Worker);
+	Listening.Hurt.BindUObject(this, &AEnemyTieParasite::TakeForHost);
+	Listening.Pushed.BindUObject(this, &AEnemyTieParasite::TakeForHost);
+	Ears = &Listening;
+	HostDamage = 0.f;
 	Worker.OnEndPlay.AddUniqueDynamic(this, &AEnemyTieParasite::HandleHostGone);
 	SetHostStage(ETieHostStage::Tired);
 	return true;
+}
+
+void AEnemyTieParasite::TakeForHost(const FShotDamage& Damage)
+{
+	if (!Host || Cast<AEnemyCharacter>(Damage.Instigator.Get()))
+	{
+		return;
+	}
+	HostDamage += Damage.GetTotal();
+	if (HostDamage >= KnockOffDamage * GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(GetEnemyLevel()))
+	{
+		ClimbOff();
+		GetPushable()->StunAtOnce();
+	}
+}
+
+void AEnemyTieParasite::TakeForHost(const FPush& Push)
+{
+	FPush Felt;
+	Felt.Direction = Push.Direction;
+	Felt.Stun = Push.Stun + Push.Strength * GetDefault<UPushSettings>()->Rules.ExcessToStun;
+	GetPushable()->Take(Felt);
+}
+
+void AEnemyTieParasite::HandleStunned(float)
+{
+	ClimbOff();
 }
 
 void AEnemyTieParasite::LetGo(AOfficeWorker& Worker)
 {
 	Worker.OnEndPlay.RemoveDynamic(this, &AEnemyTieParasite::HandleHostGone);
 	Worker.SetNeckGlowing(false);
+	if (Ears.IsValid())
+	{
+		Ears->DestroyComponent();
+	}
 	if (Drive.IsValid())
 	{
 		Drive->DestroyComponent();
@@ -188,6 +239,10 @@ EDataValidationResult AEnemyTieParasite::IsDataValid(FDataValidationContext& Con
 	if (Sting->RestLength <= 0.f)
 	{
 		Context.AddError(INVTEXT("It is not said how long the tie is: Sting -> Rest Length."));
+	}
+	if (KnockOffDamage <= 0.f)
+	{
+		Context.AddError(INVTEXT("Any scratch of the worker knocks it off: Knock Off Damage."));
 	}
 	if (TiredTime <= 0.f || StimulationTime <= 0.f || !HostGait.IsSet())
 	{
