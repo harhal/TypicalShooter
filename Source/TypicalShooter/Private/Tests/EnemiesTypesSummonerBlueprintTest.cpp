@@ -8,6 +8,7 @@
 
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
+#include "Tests/DemonMaskLook.h"
 #include "Tests/EnemyBodyBlueprint.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesSummonerBlueprintPartsTest, "TypicalShooter.Enemies.Types.SummonerBody.Parts", ShootingTest::Flags)
@@ -21,7 +22,8 @@ bool FEnemiesTypesSummonerBlueprintPartsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestParts(*this, *Summoner, 2); // the coat and the megaphone
+	TestParts(*this, *Summoner, 3); // the coat, the megaphone and the mask
+	DemonMaskLook::TestMask(*this, *Summoner);
 	TestColliders(*this, *Summoner,
 		{TEXT("head"), TEXT("spine_02"), TEXT("pelvis"), TEXT("upperarm_l"), TEXT("lowerarm_r"), TEXT("thigh_r"), TEXT("calf_l")},
 		{TEXT("coat_l_b_01"), TEXT("tail_03"), TEXT("ear_l"), TEXT("megaphone"), TEXT("badge_02")});
