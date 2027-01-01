@@ -1,5 +1,6 @@
 #include "Enemies/EnemyDeathComponent.h"
 
+#include "Algo/Transform.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "Floor/FloorSearch.h"
@@ -8,6 +9,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Scrap/ScrapPileSubsystem.h"
 #include "Scrap/ScrapSettings.h"
+#include "TimerManager.h"
 
 UEnemyDeathComponent::UEnemyDeathComponent()
 {
@@ -18,7 +20,9 @@ UEnemyDeathComponent::UEnemyDeathComponent()
 void UEnemyDeathComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UEnemyDeathComponent, bFell);
 	DOREPLIFETIME(UEnemyDeathComponent, bDown);
+	DOREPLIFETIME(UEnemyDeathComponent, bRemainsLeft);
 	DOREPLIFETIME(UEnemyDeathComponent, FallShift);
 }
 
@@ -42,10 +46,13 @@ float UEnemyDeathComponent::Begin(const bool bFalls)
 		LieDown();
 		return 0.f;
 	}
+	bFell = true;
 	RemoveCollision();
 	Body.LandedDelegate.AddUniqueDynamic(this, &UEnemyDeathComponent::HandleLanded);
 	Movement.bRunPhysicsWithNoController = true;
 	Movement.SetMovementMode(MOVE_Falling);
+	OnFall.Broadcast();
+	Body.ForceNetUpdate();
 	return EstimateFallTime();
 }
 
@@ -71,24 +78,36 @@ void UEnemyDeathComponent::HandleLanded(const FHitResult& Floor)
 void UEnemyDeathComponent::LieDown()
 {
 	GetOwner<ACharacter>()->GetCharacterMovement()->DisableMovement();
-	FallShift = FindFallShift();
+	FallShift = FindShift(FallsTo, GetDefault<UScrapSettings>()->Room, HeapsAside);
 	bDown = true;
 	RemoveCollision();
 	OnDown.Broadcast(false);
 	GetOwner()->ForceNetUpdate();
 }
 
-FVector UEnemyDeathComponent::GetFall() const
+FVector UEnemyDeathComponent::TurnToWorld(const FVector2D& To) const
 {
-	return FRotator(0.0, GetOwner()->GetActorRotation().Yaw, 0.0).RotateVector(FVector(FallsTo, 0.0));
+	return FRotator(0.0, GetOwner()->GetActorRotation().Yaw, 0.0).RotateVector(FVector(To, 0.0));
 }
 
-FVector UEnemyDeathComponent::FindFallShift() const
+FVector UEnemyDeathComponent::FindShift(const FVector2D& To, const double Room, const TConstArrayView<FVector2D> Beside) const
 {
-	const FVector Fall = GetFall();
+	const FVector Fall = TurnToWorld(To);
 	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
+	TArray<FVector> Others;
+	Algo::Transform(Beside, Others, [this](const FVector2D& Other) { return TurnToWorld(Other); });
 	return Fall.IsZero() ? FVector::ZeroVector
-		: FloorSearch::FindRoomAside(*GetWorld(), GetOwner()->GetActorLocation(), Fall, Settings.FloorReach, {Settings.Room, Settings.StepHeight, Settings.RoomTries}) - Fall;
+		: FloorSearch::FindRoomAside(*GetWorld(), GetOwner()->GetActorLocation(), Fall, Settings.FloorReach, {Room, Settings.StepHeight, Settings.RoomTries}, Others) - Fall;
+}
+
+void UEnemyDeathComponent::OnRep_Fell()
+{
+	// Before BeginPlay: who listens asks IsFalling then.
+	if (HasBegunPlay())
+	{
+		RemoveCollision();
+		OnFall.Broadcast();
+	}
 }
 
 void UEnemyDeathComponent::OnRep_Down()
@@ -98,6 +117,15 @@ void UEnemyDeathComponent::OnRep_Down()
 	{
 		RemoveCollision();
 		OnDown.Broadcast(false);
+	}
+}
+
+void UEnemyDeathComponent::OnRep_RemainsLeft()
+{
+	// Before BeginPlay: who shows the body asks AreRemainsLeft then.
+	if (HasBegunPlay())
+	{
+		OnRemainsLeft.Broadcast();
 	}
 }
 
@@ -119,6 +147,29 @@ void UEnemyDeathComponent::LeaveRemains() const
 	UScrapPileSubsystem* Piles = GetWorld()->GetSubsystem<UScrapPileSubsystem>();
 	if (Composition == EEnemyComposition::Robot && Piles)
 	{
-		Piles->Leave(Scrap, GetOwner()->GetActorLocation() + GetFall() + FallShift, GetOwner()->GetActorRotation().Yaw);
+		const FVector First = GetOwner()->GetActorLocation() + TurnToWorld(FallsTo) + FallShift;
+		TArray<FVector> Places = {First};
+		for (const FVector2D& Aside : HeapsAside)
+		{
+			// Behind a wall: where the first one lies, the piles find room around it.
+			FHitResult Floor;
+			const FVector Way = TurnToWorld(Aside);
+			Places.Add(FloorSearch::FindAside(*GetWorld(), First, Way, GetDefault<UScrapSettings>()->FloorReach, Floor) ? First + Way : First);
+		}
+		Piles->LeaveHeaps(Scrap, Places, GetOwner()->GetActorRotation().Yaw);
 	}
+}
+
+void UEnemyDeathComponent::LeaveRemainsIn(const float Time)
+{
+	FTimerHandle Timer;
+	GetWorld()->GetTimerManager().SetTimer(Timer, this, &UEnemyDeathComponent::LeaveBesideBody, Time);
+}
+
+void UEnemyDeathComponent::LeaveBesideBody()
+{
+	LeaveRemains();
+	bRemainsLeft = true;
+	OnRemainsLeft.Broadcast();
+	GetOwner()->ForceNetUpdate();
 }

@@ -25,6 +25,7 @@ namespace FloorSearch
 		int32 Tries = 0;
 	};
 
-	/** The part of Aside something can go from From and still find Room on the same floor: all of it, less, or nothing. */
-	TYPICALSHOOTER_API FVector FindRoomAside(const UWorld& World, const FVector& From, const FVector& Aside, double Reach, const FRoom& Room);
+	/** The part of Aside something can go from From and still find Room on the same floor: all of it, less, or nothing.
+	 *  Beside: what lies with it, from where it lies; that needs Room too. */
+	TYPICALSHOOTER_API FVector FindRoomAside(const UWorld& World, const FVector& From, const FVector& Aside, double Reach, const FRoom& Room, TConstArrayView<FVector> Beside = {});
 }
