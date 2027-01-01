@@ -76,11 +76,19 @@ bool FPushStunBuildupTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("The guard is over"), Meter.IsGuarded(15.6));
 	TestTrue(TEXT("... and it can be stunned again"), Meter.Add(900.f, 15.6, Settings(), Rules()));
 
+	FPushRules NoGuard = Rules();
+	NoGuard.StunGuardTime = 0.f;
+	FStunMeter Unguarded;
+	TestTrue(TEXT("Without a guard: stunned"), Unguarded.Add(900.f, 10.0, Settings(), NoGuard));
+	TestFalse(TEXT("... nothing builds up during the stun all the same"), Unguarded.Add(900.f, 12.9, Settings(), NoGuard));
+	TestFalse(TEXT("... no guard after it"), Unguarded.IsGuarded(13.0));
+	TestTrue(TEXT("... and it can be stunned again at once"), Unguarded.Add(900.f, 13.0, Settings(), NoGuard));
+
 	FStunMeter Resisting;
 	TestFalse(TEXT("Resistance takes its share"), Resisting.Add(1000.f, 10.0, Settings(0.5f), Rules()));
 	TestEqual(TEXT("... half of it"), Resisting.GetBuildup(10.0), 500.f, 0.1f);
-	FStunMeter Boss;
-	TestFalse(TEXT("Full resistance: never stunned"), Boss.Add(100000.f, 10.0, Settings(1.f), Rules()));
+	FStunMeter Immune;
+	TestFalse(TEXT("Full resistance: never stunned"), Immune.Add(100000.f, 10.0, Settings(1.f), Rules()));
 	TestFalse(TEXT("Without a threshold: never stunned"), FStunMeter().Add(100.f, 10.0, FPushableSettings(), Rules()));
 
 	// The draft numbers of the design: a push of 900 against a limit of 350 and a threshold of 900.

@@ -22,6 +22,9 @@ struct TYPICALSHOOTER_API FStunMeter
 	bool IsGuarded(const double Now) const { return !IsStunned(Now) && Now < GuardEnd; }
 
 private:
+	/** Stunned from Now on, whatever has built up. */
+	void Start(double Now, float Duration, const FPushRules& Rules);
+
 	/** Built up at Time, loses FadeSpeed per second since. */
 	float Buildup = 0.f;
 	float FadeSpeed = 0.f;

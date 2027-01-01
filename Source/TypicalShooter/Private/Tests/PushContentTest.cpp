@@ -1,4 +1,4 @@
-// Every enemy blueprint has its numbers for pushes and stuns (push and stun R3), the bosses resist both (R11), and the
+// Every enemy blueprint has its numbers for pushes and stuns (push and stun R3), the bosses resist pushes only (R11), and the
 // validation catches what is missing.
 
 #include "Misc/AutomationTest.h"
@@ -59,12 +59,17 @@ bool FPushEnemiesHaveLimitsTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A resistance over 1: an error"), IsValid(Settings));
 	FPushableSettings Immovable;
 	Immovable.PushResistance = 1.f;
+	TestFalse(TEXT("Who cannot be pushed can still be stunned: without the numbers for it an error"), IsValid(Immovable));
+	Immovable.StunThreshold = 100.f;
+	Immovable.StunDuration = 1.f;
+	TestTrue(TEXT("... but it needs no push limit"), IsValid(Immovable));
+	Immovable.StunThreshold = 0.f;
 	Immovable.StunResistance = 1.f;
-	TestTrue(TEXT("Full resistance needs no other numbers"), IsValid(Immovable));
+	TestTrue(TEXT("Full resistance to both needs no other numbers"), IsValid(Immovable));
 
 	const FPushRules& Rules = GetDefault<UPushSettings>()->Rules;
 	TestTrue(TEXT("The project's rules are set"), Rules.PushDuration > 0.f && Rules.ExcessToStun > 0.f && Rules.StunFadeTime > 0.f
-		&& Rules.StunGuardTime > 0.f);
+		&& Rules.StunGuardTime >= 0.f); // 0 = no guard
 
 	const TArray<const AEnemyCharacter*> Enemies = LoadEnemies();
 	TestTrue(TEXT("There are enemies"), Enemies.Num() > 0);
@@ -77,7 +82,7 @@ bool FPushEnemiesHaveLimitsTest::RunTest(const FString& Parameters)
 		if (Name.StartsWith(TEXT("BP_Boss")))
 		{
 			++Bosses;
-			TestTrue(Name + TEXT(": a boss is neither pushed nor stunned"), Type.PushResistance == 1.f && Type.StunResistance == 1.f);
+			TestTrue(Name + TEXT(": a boss is not pushed, but can be stunned"), Type.PushResistance == 1.f && Type.StunResistance < 1.f);
 		}
 		else
 		{

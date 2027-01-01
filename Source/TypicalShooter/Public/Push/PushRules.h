@@ -51,7 +51,7 @@ struct TYPICALSHOOTER_API FPushRules
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stun", meta = (ClampMin = "0", Units = "s"))
 	float StunFadeTime = 0.f;
 
-	/** After a stun ends, nothing builds up for this long. */
+	/** After a stun ends, nothing builds up for this long; 0 = no guard. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stun", meta = (ClampMin = "0", Units = "s"))
 	float StunGuardTime = 0.f;
 };
