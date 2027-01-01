@@ -82,8 +82,8 @@ For each unchecked plan item:
    New assets go where `Docs/ContentLayout.md` says and are made by hand in the editor (or via Unreal MCP): no
    committed generator commandlets / scripts, no C++ tables mirroring assets (`Docs/Conventions.md`). Names follow the
    design doc's terms; a renamed term is renamed in code with `[CoreRedirects]`.
-3. **Verify**: build (or Live Coding; no new `warning C`), run the whole `TypicalShooter.` + `HarhalHexagonalGrid.`
-   suites under `-NullRHI`. Never weaken a failing test.
+3. **Verify**: build (or Live Coding; no new `warning C`), run the suites of what the step changes under `-NullRHI`; the
+   whole `TypicalShooter.` + `HarhalHexagonalGrid.` suites run once, at the last step of the task. Never weaken a failing test.
 4. **Update the technical docs in the same commit** (`Docs/Technical/`, rules in its README): a new algorithm → `Algorithms.md`
    with a link to an article you opened and checked; a new pattern → `Patterns.md`; a new or changed tool, console command,
    setting → `Tools.md`; a new public entry point → `Api.md`. If the agreed pattern does not fit, go back to the user.
