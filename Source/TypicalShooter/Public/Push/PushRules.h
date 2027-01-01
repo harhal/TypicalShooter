@@ -19,6 +19,18 @@ struct TYPICALSHOOTER_API FPushableSettings
 	/** The most it is pushed at once, all pushes together; the excess turns into stun. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Push", meta = (ClampMin = "0", Units = "cm/s"))
 	float PushLimit = 0.f;
+
+	/** Share of every stun that disappears: 0 takes it all, 1 is never stunned. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stun", meta = (ClampMin = "0", ClampMax = "1"))
+	float StunResistance = 0.f;
+
+	/** The stun built up that stuns it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stun", meta = (ClampMin = "0"))
+	float StunThreshold = 0.f;
+
+	/** How long it stays stunned. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stun", meta = (ClampMin = "0", Units = "s"))
+	float StunDuration = 0.f;
 };
 
 /** The same for everyone. */
@@ -34,4 +46,12 @@ struct TYPICALSHOOTER_API FPushRules
 	/** Stun made of every 1 cm/s of push that was not accepted. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Push", meta = (ClampMin = "0"))
 	float ExcessToStun = 0.f;
+
+	/** A full buildup fades evenly to nothing within this time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stun", meta = (ClampMin = "0", Units = "s"))
+	float StunFadeTime = 0.f;
+
+	/** After a stun ends, nothing builds up for this long. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stun", meta = (ClampMin = "0", Units = "s"))
+	float StunGuardTime = 0.f;
 };
