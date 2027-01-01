@@ -1,5 +1,6 @@
 // The materialization circle (Materialization): its actor appears, or vanishes from the world, while a circle rises from the floor to
-// its top. The server starts a pass; every machine is told when it starts and when the circle is at the top, and a blueprint shows it.
+// its top. The server starts a pass; every machine puts the circle's blueprint (UMaterializationSettings::CircleClass) by the actor, which
+// shows the pass, and is told when it starts and when the circle is at the top.
 
 #pragma once
 
@@ -114,6 +115,7 @@ private:
 	float GetElapsed() const;
 	bool Begin(EMaterializationPass Pass);
 	void Follow();
+	void ShowCircle();
 	void Finish();
 	void RemoveOwner();
 
@@ -124,6 +126,9 @@ private:
 	FMaterializationStart Start;
 
 	EMaterializationPass Going = EMaterializationPass::None;
+	/** This machine's own. */
+	TWeakObjectPtr<AActor> Circle;
+
 	FTimerHandle DoneTimer;
 	FTimerHandle RemoveTimer;
 };

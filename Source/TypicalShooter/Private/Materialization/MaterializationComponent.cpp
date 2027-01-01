@@ -134,8 +134,25 @@ void UMaterializationComponent::Follow()
 	{
 		Timers.SetTimer(RemoveTimer, this, &UMaterializationComponent::RemoveOwner, Times.GetPassTime() - Elapsed);
 	}
+	ShowCircle();
 	HandleStarted(Start.Pass);
 	OnStarted.Broadcast(Start.Pass, Elapsed);
+}
+
+void UMaterializationComponent::ShowCircle()
+{
+	if (Circle.IsValid())
+	{
+		Circle->Destroy();
+	}
+	UClass* Class = GetNetMode() == NM_DedicatedServer ? nullptr : GetDefault<UMaterializationSettings>()->CircleClass.LoadSynchronous();
+	if (Class)
+	{
+		FActorSpawnParameters Params;
+		Params.Owner = GetOwner();
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		Circle = GetWorld()->SpawnActor<AActor>(Class, GetOwner()->GetActorLocation(), FRotator::ZeroRotator, Params);
+	}
 }
 
 void UMaterializationComponent::Finish()

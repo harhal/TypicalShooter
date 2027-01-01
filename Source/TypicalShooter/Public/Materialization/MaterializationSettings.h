@@ -1,4 +1,5 @@
-// How long the materialization circle takes: Project Settings -> Game -> Materialization. The same for whoever appears or vanishes.
+// How long the materialization circle takes and what shows it: Project Settings -> Game -> Materialization. The same for whoever appears
+// or vanishes.
 
 #pragma once
 
@@ -25,6 +26,10 @@ public:
 	/** It goes out above the body. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Pass", meta = (ClampMin = "0", Units = "s"))
 	float FadeTime = 0.f;
+
+	/** What every machine puts by the actor to show its pass; the actor owns it and it removes itself. None: passes are not seen. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TSoftClassPtr<AActor> CircleClass;
 
 	/** From the start until the circle is at the top: the body is whole, or gone. */
 	float GetBodyTime() const { return DrawTime + RiseTime; }
