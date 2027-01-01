@@ -26,6 +26,7 @@ namespace ShotVolley
 			Params.MaxTravelDistance = Stats.FireEndDistance - Stats.FireStartDistance;
 			Params.DamageLossPerHit = Stats.DamageLoss;
 			Params.Curse = Volley.Curse; // R21, R22
+			Params.Push = Volley.Push;
 			Params.Explosion = Volley.Explosion;
 			Params.FuseTime = Volley.FuseTime;
 			return Params;

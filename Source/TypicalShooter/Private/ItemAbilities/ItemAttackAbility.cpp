@@ -115,6 +115,7 @@ FShotVolley UItemAttackAbility::MakeVolley(const FItemBuildValues& Values) const
 	Volley.Pattern = Pattern;
 	const FItemProjectile* Replacement = Values.FindReplacement<FItemProjectile>();
 	Volley.ProjectileClass = Replacement && Replacement->ProjectileClass ? Replacement->ProjectileClass : ProjectileClass;
+	Volley.Push = ItemAttackStats::ResolvePush(Values);
 	Volley.Explosion = ItemAttackStats::ResolveExplosion(Values, Explosion);
 	Volley.FuseTime = Values.Get(ItemBuildTags::Item_Property_FuseTime);
 	if (const FItemCurse* Curse = Values.FindReplacement<FItemCurse>())

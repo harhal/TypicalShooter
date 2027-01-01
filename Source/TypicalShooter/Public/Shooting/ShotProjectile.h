@@ -38,6 +38,10 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, ClampMax = 1))
 	float DamageLossPerHit = 1.f;
 
+	/** Given to everybody it hits, in the direction it flies. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot")
+	FHitPush Push;
+
 	/** Every hit explodes; a grenade does when its fuse ends (ItemUpgrades R4, R11). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot")
 	FShotExplosion Explosion;

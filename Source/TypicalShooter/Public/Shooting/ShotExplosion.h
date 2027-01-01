@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Curses/CurseBehavior.h"
+#include "Push/HitPush.h"
 #include "Shooting/ShotDamage.h"
 #include "StructUtils/InstancedStruct.h"
 #include "ShotExplosion.generated.h"
@@ -63,6 +64,10 @@ struct TYPICALSHOOTER_API FShotExplosion
 	/** 0 = does not explode. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion", meta = (ClampMin = 0, Units = "cm"))
 	float Radius = 0.f;
+
+	/** In the centre, before the same falloff. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion")
+	FHitPush Push;
 
 	/** Empty = does not explode. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion", meta = (ExcludeBaseStruct))

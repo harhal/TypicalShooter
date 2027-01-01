@@ -5,36 +5,14 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "AssetRegistry/IAssetRegistry.h"
-#include "Enemies/EnemyCharacter.h"
-#include "Engine/Blueprint.h"
 #include "Misc/DataValidation.h"
 #include "Push/PushSettings.h"
 #include "Push/PushableComponent.h"
+#include "Tests/PushEnemyTypes.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace PushContentTest
 {
-	TArray<const AEnemyCharacter*> LoadEnemies()
-	{
-		FARFilter Filter;
-		Filter.ClassPaths = {UBlueprint::StaticClass()->GetClassPathName()};
-		Filter.PackagePaths = {TEXT("/Game/Enemies/Blueprints")};
-		Filter.bRecursivePaths = true;
-		TArray<FAssetData> Assets;
-		IAssetRegistry::GetChecked().GetAssets(Filter, Assets);
-		TArray<const AEnemyCharacter*> Enemies;
-		for (const FAssetData& Asset : Assets)
-		{
-			const UBlueprint* Blueprint = Cast<UBlueprint>(Asset.GetAsset());
-			if (Blueprint && Blueprint->GeneratedClass && Blueprint->GeneratedClass->IsChildOf<AEnemyCharacter>())
-			{
-				Enemies.Add(Blueprint->GeneratedClass->GetDefaultObject<AEnemyCharacter>());
-			}
-		}
-		return Enemies;
-	}
-
 	bool IsValid(const FPushableSettings& Settings)
 	{
 		UPushableComponent* Component = NewObject<UPushableComponent>();
@@ -71,7 +49,7 @@ bool FPushEnemiesHaveLimitsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The project's rules are set"), Rules.PushDuration > 0.f && Rules.ExcessToStun > 0.f && Rules.StunFadeTime > 0.f
 		&& Rules.StunGuardTime >= 0.f); // 0 = no guard
 
-	const TArray<const AEnemyCharacter*> Enemies = LoadEnemies();
+	const TArray<const AEnemyCharacter*> Enemies = PushTest::LoadEnemies();
 	TestTrue(TEXT("There are enemies"), Enemies.Num() > 0);
 	int32 Bosses = 0;
 	for (const AEnemyCharacter* Enemy : Enemies)
