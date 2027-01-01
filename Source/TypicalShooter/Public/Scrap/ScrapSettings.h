@@ -32,7 +32,11 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
 	float MergeDistance = 0.f;
 
-	/** What does not fit the piles there makes a new one this far away. */
+	/** What does not fit the piles there makes a new one: where it fell if no pile lies closer than this. */
+	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
+	float FreeDistance = 0.f;
+
+	/** Otherwise it goes this far aside. */
 	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
 	float ScatterDistance = 0.f;
 

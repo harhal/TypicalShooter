@@ -27,10 +27,13 @@ public:
 
 private:
 	/** Fills the piles close to Source; returns what is left. */
-	float FillPiles(float Amount, FScrapSource& Source, bool& bOutPileNear) const;
+	float FillPiles(float Amount, FScrapSource& Source) const;
 
-	/** The floor around From that is farthest from the other piles, not behind a wall; Under if there is none. */
-	FHitResult FindFloorAside(const FVector& From, double Yaw, const FHitResult& Under) const;
+	/** How far the nearest pile is from Place. */
+	double FindRoom(const FVector& Place) const;
+
+	/** Under if no pile is in the way there; else the floor around From that is farthest from the other piles, not behind a wall. */
+	FHitResult FindFreeFloor(const FVector& From, double Yaw, const FHitResult& Under) const;
 
 	void AddPile(UClass* Class, const FHitResult& Floor, double Yaw, float Amount, const FScrapSource& Source);
 	void RemoveOldest(int32 MaxPiles);

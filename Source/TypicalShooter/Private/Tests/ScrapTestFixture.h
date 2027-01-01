@@ -35,6 +35,7 @@ namespace ScrapTest
 			Settings.MaxPiles = 5;
 			Settings.FloorReach = 500.f;
 			Settings.MergeDistance = 100.f;
+			Settings.FreeDistance = 50.f;
 			Settings.ScatterDistance = 80.f;
 			Settings.ScatterTries = 6;
 		}

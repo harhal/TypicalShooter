@@ -36,13 +36,11 @@ bool UScrapPileSubsystem::Leave(const float Amount, const FVector& From, const d
 	Source.Location = Under.ImpactPoint;
 	Source.Rotation = ScrapPileSubsystemPrivate::LieOn(Under, Yaw);
 	Source.Time = ServerClock::Now(&World);
-	bool bPileNear = false;
-	float Left = FillPiles(Amount, Source, bPileNear);
+	float Left = FillPiles(Amount, Source);
 	while (Left > UE_KINDA_SMALL_NUMBER)
 	{
 		const float Part = FMath::Min(Left, 1.f);
-		AddPile(Class, bPileNear ? FindFloorAside(From, Yaw, Under) : Under, Yaw, Part, Source);
-		bPileNear = true;
+		AddPile(Class, FindFreeFloor(From, Yaw, Under), Yaw, Part, Source);
 		Source.Skipped += Part;
 		Left -= Part;
 	}
@@ -63,7 +61,7 @@ TArray<AScrapPile*> UScrapPileSubsystem::GetPiles() const
 	return Lying;
 }
 
-float UScrapPileSubsystem::FillPiles(const float Amount, FScrapSource& Source, bool& bOutPileNear) const
+float UScrapPileSubsystem::FillPiles(const float Amount, FScrapSource& Source) const
 {
 	const TArray<AScrapPile*> Lying = GetPiles();
 	TArray<FloorPouring::FLying> Known;
@@ -80,14 +78,26 @@ float UScrapPileSubsystem::FillPiles(const float Amount, FScrapSource& Source, b
 			Source.Skipped += Poured.Added[Index];
 		}
 	}
-	bOutPileNear = Poured.bSomeNear;
 	return Poured.Left;
 }
 
-FHitResult UScrapPileSubsystem::FindFloorAside(const FVector& From, const double Yaw, const FHitResult& Under) const
+double UScrapPileSubsystem::FindRoom(const FVector& Place) const
+{
+	double Room = TNumericLimits<double>::Max();
+	for (const AScrapPile* Pile : GetPiles())
+	{
+		Room = FMath::Min(Room, FVector::Dist(Pile->GetActorLocation(), Place));
+	}
+	return Room;
+}
+
+FHitResult UScrapPileSubsystem::FindFreeFloor(const FVector& From, const double Yaw, const FHitResult& Under) const
 {
 	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
-	const TArray<AScrapPile*> Lying = GetPiles();
+	if (FindRoom(Under.ImpactPoint) >= Settings.FreeDistance)
+	{
+		return Under;
+	}
 	FHitResult Best = Under;
 	double BestRoom = 0.0;
 	for (int32 Try = 0; Try < Settings.ScatterTries; ++Try)
@@ -98,11 +108,7 @@ FHitResult UScrapPileSubsystem::FindFloorAside(const FVector& From, const double
 		{
 			continue;
 		}
-		double Room = TNumericLimits<double>::Max();
-		for (const AScrapPile* Pile : Lying)
-		{
-			Room = FMath::Min(Room, FVector::Dist(Pile->GetActorLocation(), Floor.ImpactPoint));
-		}
+		const double Room = FindRoom(Floor.ImpactPoint);
 		if (Room > BestRoom + UE_KINDA_SMALL_NUMBER)
 		{
 			BestRoom = Room;

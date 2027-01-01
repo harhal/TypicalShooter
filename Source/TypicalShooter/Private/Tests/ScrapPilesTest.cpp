@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Misc/DataValidation.h"
+#include "StaticMeshResources.h"
 #include "Tests/ScrapTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScrapPilesMergeTest, "TypicalShooter.Scrap.Piles.MergeUpToAFullOne", ShootingTest::Flags)
@@ -19,7 +20,7 @@ bool FScrapPilesMergeTest::RunTest(const FString& Parameters)
 	S.Leave(0.5f, FVector(50.0, 0.0, 0.0));
 	TestEqual(TEXT("It fills up, the rest makes a second one"), S.Amounts(), TArray<float>({1.f, 0.25f}));
 	const TArray<AScrapPile*> Two = S.Scrap().GetPiles();
-	TestTrue(TEXT("... aside of it"), FVector::Dist2D(Two[0]->GetActorLocation(), Two[1]->GetActorLocation()) > ScrapTest::FSettingsScope::Get().ScatterDistance);
+	TestTrue(TEXT("... aside of it"), FVector::Dist2D(Two[0]->GetActorLocation(), Two[1]->GetActorLocation()) >= ScrapTest::FSettingsScope::Get().FreeDistance);
 	S.Leave(0.5f, FVector(1000.0, 0.0, 0.0));
 	TestEqual(TEXT("Far away there is a new one"), S.Amounts(), TArray<float>({1.f, 0.25f, 0.5f}));
 	return true;
@@ -32,6 +33,22 @@ bool FScrapPilesLargeTest::RunTest(const FString& Parameters)
 	S.Leave(2.5f);
 	TestEqual(TEXT("Several piles"), S.Amounts(), TArray<float>({1.f, 1.f, 0.5f}));
 	TestEqual(TEXT("Nothing is lost"), S.Total(), 2.5f, 0.001f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScrapPilesFreePlaceTest, "TypicalShooter.Scrap.Piles.RestStaysOnAFreePlace", ShootingTest::Flags)
+bool FScrapPilesFreePlaceTest::RunTest(const FString& Parameters)
+{
+	const ScrapTest::FScene S;
+	S.Leave(1.f);
+	S.Leave(1.f, FVector(70.0, 0.0, 0.0));
+	S.Leave(0.5f, FVector(0.0, -20.0, 0.0));
+	const TArray<AScrapPile*> Piles = S.Scrap().GetPiles();
+	if (TestEqual(TEXT("Full piles take nothing more"), Piles.Num(), 3))
+	{
+		TestEqual(TEXT("On a free place the scrap stays where it fell"), Piles[1]->GetActorLocation().X, 70.0, 1.0);
+		TestTrue(TEXT("On another pile it does not"), FVector::Dist(Piles[2]->GetActorLocation(), Piles[0]->GetActorLocation()) > 50.0);
+	}
 	return true;
 }
 
@@ -132,6 +149,21 @@ bool FScrapPilesSlideTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+namespace ScrapPilesTest
+{
+	/** What is seen of Mesh from close by, as it lies: a turned box of the whole mesh is larger. */
+	static FBox SeenBox(const UStaticMesh& Mesh, const FTransform& Lies)
+	{
+		FBox Box(ForceInit);
+		const FPositionVertexBuffer& Points = Mesh.GetRenderData()->LODResources[0].VertexBuffers.PositionVertexBuffer;
+		for (uint32 Index = 0; Index < Points.GetNumVertices(); ++Index)
+		{
+			Box += Lies.TransformPosition(FVector(Points.VertexPosition(Index)));
+		}
+		return Box;
+	}
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScrapPilesProjectTest, "TypicalShooter.Scrap.Piles.ProjectPileIsValid", ShootingTest::Flags)
 bool FScrapPilesProjectTest::RunTest(const FString& Parameters)
 {
@@ -154,9 +186,9 @@ bool FScrapPilesProjectTest::RunTest(const FString& Parameters)
 		FBox Size(ForceInit);
 		for (int32 Index = 0; Index < Shape->CountPieces(Amount); ++Index)
 		{
-			Size += Shape->Pieces[Index].Mesh->GetBoundingBox().TransformBy(Shape->Pieces[Index].Lies);
+			Size += ScrapPilesTest::SeenBox(*Shape->Pieces[Index].Mesh, Shape->Pieces[Index].Lies);
 		}
-		TestTrue(FString::Printf(TEXT("It lies on the floor, %.1f cm"), Size.Min.Z), FMath::Abs(Size.Min.Z) < 3.0);
+		TestTrue(FString::Printf(TEXT("It lies on the floor, %.1f cm"), Size.Min.Z), FMath::Abs(Size.Min.Z) < 1.0);
 		TestTrue(FString::Printf(TEXT("%.2f of a pile is larger than less of it"), Amount), !Before.IsValid || (Size.GetSize().Z > Before.GetSize().Z && Size.GetSize().Size2D() > Before.GetSize().Size2D()));
 		Before = Size;
 	}
