@@ -6,15 +6,33 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Animation/DeathRagdollComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyDeathComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Materials/MaterialInterface.h"
 #include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapPileSubsystem.h"
 #include "Tests/EnemiesDeathPartsLook.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
+#include "Tests/ScrapTestFixture.h"
+
+namespace EnemiesDeathPartsTest
+{
+	/** The longest way from one of Points to the nearest of Others, cm. */
+	static double FarthestFromAny(const TArray<FVector>& Points, const TArray<FVector>& Others)
+	{
+		double Farthest = 0.0;
+		for (const FVector& Point : Points)
+		{
+			double Nearest = UE_BIG_NUMBER;
+			for (const FVector& Other : Others)
+			{
+				Nearest = FMath::Min(Nearest, FVector::Dist(Point, Other));
+			}
+			Farthest = FMath::Max(Farthest, Nearest);
+		}
+		return Farthest;
+	}
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPartsTest, "TypicalShooter.Enemies.Death.RobotFallsApart", ShootingTest::Flags)
 bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
@@ -51,16 +69,19 @@ bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 		F.Tick(0.7f);
 		TestEqual(FString::Printf(TEXT("%s: the plating is gone"), Name), PlatingBurnt(*Robot), 1.f);
 		TestTrue(FString::Printf(TEXT("%s: the pieces fell, top %.0f cm of %.0f"), Name, TopOfPieces(*Robot), Top), ShowsParts(*Robot) && TopOfPieces(*Robot) < 0.5 * Top);
-		TArray<UMaterialInterface*> Materials = FindParts(*Robot)->GetMaterials();
+		F.Tick(Robot->GetLifeSpan() - 0.1f);
+		const TArray<FVector> Fell = PlacesOfPieces(*Robot);
+		const float Scrap = Robot->GetDeath()->Scrap;
 		const TWeakObjectPtr<AEnemyCharacter> Body = Robot;
-		F.Tick(Robot->GetLifeSpan() + 0.2f);
+		F.Tick(0.3f);
 		TestFalse(FString::Printf(TEXT("%s: the body is gone"), Name), Body.IsValid());
 		const TArray<AScrapPile*> Piles = F.World->GetSubsystem<UScrapPileSubsystem>()->GetPiles();
 		if (TestEqual(FString::Printf(TEXT("%s: its pile lies"), Name), Piles.Num(), 1))
 		{
-			const UStaticMeshComponent* Seen = Piles[0]->FindComponentByClass<UStaticMeshComponent>();
-			TestTrue(FString::Printf(TEXT("%s: the pile is seen"), Name), Seen && Seen->GetStaticMesh());
-			TestTrue(FString::Printf(TEXT("%s: the pile is made of the same pieces"), Name), Seen && Seen->GetMaterials() == Materials);
+			TestEqual(FString::Printf(TEXT("%s: the pile holds its scrap"), Name), Piles[0]->GetAmount(), Scrap);
+			const TArray<FVector> Lie = ScrapTest::SeenPieces(*Piles[0]);
+			TestEqual(FString::Printf(TEXT("%s: as many pieces lie as fell"), Name), Lie.Num(), Fell.Num());
+			TestTrue(FString::Printf(TEXT("%s: every piece lies where it fell, %.1f cm off"), Name, FarthestFromAny(Fell, Lie)), FarthestFromAny(Fell, Lie) < 1.0);
 		}
 	}
 	return true;

@@ -1,5 +1,5 @@
 // How an enemy dies (DeathEffects): killed in the air it falls to the floor first, then every machine is told that it is down, and
-// its blueprint shows the rest (a demon burns, a robot falls apart). When the body goes away, a robot leaves its pile of scrap.
+// its blueprint shows the rest (a demon burns, a robot falls apart). When the body goes away, a robot leaves its scrap.
 
 #pragma once
 
@@ -7,7 +7,6 @@
 #include "Enemies/EnemyComposition.h"
 #include "EnemyDeathComponent.generated.h"
 
-class AScrapPile;
 struct FHitResult;
 
 /** bInstant: it was down before this machine saw it, skip how it fell. */
@@ -24,9 +23,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death")
 	EEnemyComposition Composition = EEnemyComposition::None;
 
-	/** What a robot leaves; its blueprint may change it by how it died (the head is gone). */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Death", meta = (EditCondition = "Composition == EEnemyComposition::Robot"))
-	TSubclassOf<AScrapPile> Pile;
+	/** How much scrap a robot leaves, 1 is a full pile. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death", meta = (ClampMin = "0", EditCondition = "Composition == EEnemyComposition::Robot"))
+	float Scrap = 0.f;
 
 	/** Every machine: the dead body lies on the floor. */
 	UPROPERTY(BlueprintAssignable, Category = "Death")

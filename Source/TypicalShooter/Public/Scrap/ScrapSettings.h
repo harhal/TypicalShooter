@@ -1,10 +1,12 @@
-// How much scrap may lie on a level: Project Settings -> Game -> Scrap.
+// The pile of scrap every robot leaves, and how many may lie on a level: Project Settings -> Game -> Scrap.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
 #include "ScrapSettings.generated.h"
+
+class AScrapPile;
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Scrap"))
 class TYPICALSHOOTER_API UScrapSettings : public UDeveloperSettings
@@ -14,6 +16,10 @@ class TYPICALSHOOTER_API UScrapSettings : public UDeveloperSettings
 public:
 	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
+	/** The same for every robot. */
+	UPROPERTY(Config, EditAnywhere, Category = "Scrap")
+	TSoftClassPtr<AScrapPile> PileClass;
+
 	/** One more, and the oldest pile goes away. */
 	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0"))
 	int32 MaxPiles = 0;
@@ -21,4 +27,16 @@ public:
 	/** No floor this far under the robot: it leaves nothing. */
 	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
 	float FloorReach = 0.f;
+
+	/** Scrap that falls this close to a pile goes into it. */
+	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
+	float MergeDistance = 0.f;
+
+	/** What does not fit the piles there makes a new one this far away. */
+	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
+	float ScatterDistance = 0.f;
+
+	/** In how many directions around a place for it is looked for. */
+	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "1"))
+	int32 ScatterTries = 0;
 };
