@@ -1,5 +1,6 @@
 #include "Enemies/Types/EnemyCyberDog.h"
 
+#include "Animation/DeathRagdollComponent.h"
 #include "Engine/World.h"
 #include "Net/UnrealNetwork.h"
 #include "Enemies/Types/EnemyLookComponent.h"
@@ -9,6 +10,7 @@
 AEnemyCyberDog::AEnemyCyberDog()
 {
 	GetLook()->bTintBodyMesh = false; // the mesh keeps its own palette texture
+	GetDeathRagdoll()->bRagdollOnDeath = true; // until its new body comes with a death of its own
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	CombatOrientation = EEnemyOrientationMode::OrientToMovement; // a dog runs where it goes
 	AllowedRoles = {EEnemyRole::Pressure, EEnemyRole::Flank};

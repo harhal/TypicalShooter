@@ -275,7 +275,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
 
-	/** Ragdoll of the body on death, pushed along the killing hit (locomotion R20). */
+	/** Off: a type dies by its own clip (DeathEffects R1); only those that still wait for a body of their own ragdoll (locomotion R20). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
 

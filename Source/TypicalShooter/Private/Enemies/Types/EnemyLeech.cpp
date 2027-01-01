@@ -3,6 +3,7 @@
 #include "Blood/BloodPuddle.h"
 #include "Blood/BloodPuddleSubsystem.h"
 #include "Blood/BloodTankComponent.h"
+#include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyPrey.h"
@@ -20,6 +21,7 @@ AEnemyLeech::AEnemyLeech(const FObjectInitializer& ObjectInitializer)
 {
 	bFightsInGroup = false;
 	bCanRetreat = false;
+	GetDeathRagdoll()->bRagdollOnDeath = true; // until its new body comes with a death of its own
 	CombatOrientation = EEnemyOrientationMode::OrientToMovement;
 	Tank = CreateDefaultSubobject<UBloodTankComponent>(TEXT("Tank"));
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));

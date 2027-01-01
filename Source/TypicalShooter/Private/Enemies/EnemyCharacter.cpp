@@ -58,6 +58,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
+	DeathRagdoll->bRagdollOnDeath = false; // each type has its own death
 	Death = CreateDefaultSubobject<UEnemyDeathComponent>(TEXT("Death"));
 	Materialization = CreateDefaultSubobject<UEnemyMaterializationComponent>(TEXT("Materialization"));
 	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
