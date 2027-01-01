@@ -1,0 +1,96 @@
+// The real scavenger and the real station, BP_Enemy_Scavenger with its tree and BP_RecyclingStation_Scrap (ServiceRobots R1-R3, R15):
+// rules only, no numbers of the assets.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Misc/DataValidation.h"
+#include "Tests/EnemyTypesTestContent.h"
+#include "Tests/ScavengerTestFixture.h"
+
+namespace ScavengerFlowTest
+{
+	UClass* StationClass()
+	{
+		return LoadClass<ARecyclingStation>(nullptr, TEXT("/Game/Recycling/Blueprints/Common/Common/Common/BP_RecyclingStation_Scrap.BP_RecyclingStation_Scrap_C"));
+	}
+
+	bool InState(const AEnemyScavenger& Robot, const TCHAR* State)
+	{
+		const AEnemyAIController* Controller = Cast<AEnemyAIController>(Robot.GetController());
+		return Controller && Controller->GetActiveStateNames().Contains(FName(State));
+	}
+
+	/** The clip that is played over its walking. */
+	FString PlayedClip(const AEnemyScavenger& Robot)
+	{
+		const UAnimInstance* Anim = Robot.GetMesh()->GetAnimInstance();
+		const UAnimMontage* Montage = Anim ? Anim->GetCurrentActiveMontage() : nullptr;
+		const UAnimSequenceBase* Clip = Montage ? Montage->GetFirstAnimReference() : nullptr;
+		return Clip ? Clip->GetName() : FString();
+	}
+
+#if WITH_EDITOR
+	void CheckValid(FAutomationTestBase& Test, const UObject* Object)
+	{
+		FDataValidationContext Context;
+		if (!Test.TestNotNull(TEXT("Asset"), Object) || Object->IsDataValid(Context) != EDataValidationResult::Invalid)
+		{
+			return;
+		}
+		for (const FDataValidationContext::FIssue& Issue : Context.GetIssues())
+		{
+			Test.AddError(FString::Printf(TEXT("%s: %s"), *Object->GetName(), *Issue.Message.ToString()));
+		}
+	}
+#endif
+}
+
+#if WITH_EDITOR
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerContentTest, "TypicalShooter.ServiceRobots.Scavenger.Content.Valid", ShootingTest::Flags)
+bool FScavengerContentTest::RunTest(const FString& Parameters)
+{
+	const UClass* Robot = EnemyTypesTestContent::LoadTypeClass(TEXT("Scavenger"));
+	const UClass* Station = ScavengerFlowTest::StationClass();
+	if (!TestNotNull(TEXT("BP_Enemy_Scavenger"), Robot) || !TestNotNull(TEXT("BP_RecyclingStation_Scrap"), Station))
+	{
+		return false;
+	}
+	ScavengerFlowTest::CheckValid(*this, Robot->GetDefaultObject());
+	ScavengerFlowTest::CheckValid(*this, Station->GetDefaultObject());
+	ScavengerFlowTest::CheckValid(*this, Station->GetDefaultObject<ARecyclingStation>()->Type);
+	return true;
+}
+#endif
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerDeliversTest, "TypicalShooter.ServiceRobots.Scavenger.Flow.BringsCargo", ShootingTest::Flags)
+bool FScavengerDeliversTest::RunTest(const FString& Parameters)
+{
+	using namespace ScavengerFlowTest;
+	UClass* Class = EnemyTypesTestContent::LoadTypeClass(TEXT("Scavenger"));
+	UClass* Stations = StationClass();
+	if (!TestNotNull(TEXT("BP_Enemy_Scavenger"), Class) || !TestNotNull(TEXT("BP_RecyclingStation_Scrap"), Stations))
+	{
+		return false;
+	}
+	const ScavengerTest::FScene S;
+	AEnemyScavenger& Robot = S.AddScavenger(FVector::ZeroVector, 0.f, Class);
+	const TWeakObjectPtr<AEnemyScavenger> Alive = &Robot;
+	ARecyclingStation* Station = S.F.World->SpawnActor<ARecyclingStation>(Stations, FVector(900.0, 0.0, 0.0), FRotator(0.0, 180.0, 0.0));
+	TestTrue(TEXT("Empty: wanders"), S.Until([&Robot] { return InState(Robot, TEXT("Wander")); }, 1.f));
+	Robot.GetCargo()->Add(RecyclingTags::Cargo_Scrap, 2.f);
+	TestTrue(TEXT("With cargo: goes to the station"), S.Until([&Robot] { return InState(Robot, TEXT("Approach")); }, 1.f));
+	TestTrue(TEXT("Goes in"), S.Until([&Robot] { return InState(Robot, TEXT("Dock")); }, 15.f));
+	TestTrue(TEXT("The clip of going in"), S.Until([&Robot] { return PlayedClip(Robot) == TEXT("A_Scavenger_DockIn"); }, 2.f));
+	TestTrue(TEXT("Inside"), S.Until([Station] { return !Station->IsFree(); }, 3.f));
+	TestTrue(TEXT("The clip of standing there"), S.Until([&Robot] { return PlayedClip(Robot) == TEXT("A_Scavenger_Docked"); }, 0.5f));
+	TestTrue(TEXT("Later it is gone"), S.Until([&Alive, Station] { return !Alive.IsValid() && Station->IsFree(); }, 20.f));
+	TestFalse(TEXT("The tray is not empty"), Station->GetTray()->GetPlacedItems().IsEmpty());
+	return true;
+}
+
+#endif

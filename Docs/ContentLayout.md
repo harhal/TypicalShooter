@@ -12,7 +12,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 ```
 
 - **Домен** — крупная область игры: `Levels`, `Enemies`, `Items`, `UI`, `Characters`, `Weapons`, `Input`, `Framework`,
-  `Prototyping`, `Balance`, `Story`, `NeoPlasma`, `Blood`, `Scrap`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
+  `Prototyping`, `Balance`, `Story`, `NeoPlasma`, `Blood`, `Scrap`, `Recycling`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
 - **Тип** — вид ассета. В `Levels` его задаёт префикс имени (таблица ниже), в остальных доменах — таблицы ниже.
 - Ассет вне комнат и биомов лежит в `Common/Common/Common`; уровни
   ниже типа сохранены, чтобы ассет, который станет своим для яруса или биома (лут биома, враг яруса), просто сменил место.
@@ -73,6 +73,14 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Data` | `DA_ScrapPileShape`: какие детали и где лежат в полной груде |
 | `Meshes` | `SM_ScrapPiece_*`: 7 деталей набора |
 | `Materials` / `Textures` | `MI_ScrapKit` от `M_EnemyPBR` с `T_ScrapKit_*`, общие для всех деталей (исходник набора — `SourceArt/Scrap/ScrapKit.blend`) |
+
+## Recycling
+Станции переработки ([ServiceRobots](Features/ServiceRobots.md)).
+
+| Папка | Что лежит |
+|---|---|
+| `Blueprints` | `BP_RecyclingStation_Scrap` от `ARecyclingStation` — станция «Мусор», пока серая заготовка; `BP_RecyclingTray` — лоток, от `BP_ItemsContainer` |
+| `Data` | `DA_RecyclingStation_Scrap` — что станция принимает и выдаёт; `DA_RecyclingBay` — место в отсеке для SmartObjects, одно на все станции |
 
 ## Остальные домены
 

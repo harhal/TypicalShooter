@@ -42,6 +42,7 @@ public:
 	bool IsFull() const { return GetRoom() <= UE_KINDA_SMALL_NUMBER; }
 
 	/** Server: as much as fits; returns how much that was. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Cargo")
 	float Add(const FGameplayTag& Kind, float Amount);
 
 	/** Server: takes everything out. */

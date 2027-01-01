@@ -61,7 +61,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Lunge")
 	void Bite();
 
-	/** Range is horizontal, and the way to the target has to be free. */
+	/** Range is horizontal, and the way to the target has to be free; things (a station, a pile) are not bitten. */
 	virtual bool CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const override;
 
 #if WITH_EDITOR
