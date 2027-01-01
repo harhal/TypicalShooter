@@ -1,5 +1,5 @@
 // How an enemy dies (DeathEffects): killed in the air it falls to the floor first, then every machine is told that it is down, and
-// its blueprint shows the rest (a demon burns, a robot falls apart). When the body goes away, a robot leaves its pile of scrap.
+// its blueprint shows the rest (a demon burns, a robot falls apart). When the body goes away, a robot leaves its scrap.
 
 #pragma once
 
@@ -7,7 +7,6 @@
 #include "Enemies/EnemyComposition.h"
 #include "EnemyDeathComponent.generated.h"
 
-class AScrapPile;
 struct FHitResult;
 
 /** bInstant: it was down before this machine saw it, skip how it fell. */
@@ -24,9 +23,17 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death")
 	EEnemyComposition Composition = EEnemyComposition::None;
 
-	/** What a robot leaves; its blueprint may change it by how it died (the head is gone). */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Death", meta = (EditCondition = "Composition == EEnemyComposition::Robot"))
-	TSubclassOf<AScrapPile> Pile;
+	/** How much scrap a robot leaves, 1 is a full pile. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death", meta = (ClampMin = "0", EditCondition = "Composition == EEnemyComposition::Robot"))
+	float Scrap = 0.f;
+
+	/** Where the remains of the body lie once its fall is over, from where it stood, in its own axes, cm. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death", meta = (EditCondition = "Composition == EEnemyComposition::Robot"))
+	FVector2D FallsTo = FVector2D::ZeroVector;
+
+	/** Every machine, from OnDown on: a wall or an edge is where it would fall, so its body has to go this much aside while it falls, cm. */
+	UFUNCTION(BlueprintPure, Category = "Death")
+	FVector GetFallShift() const { return FallShift; }
 
 	/** Every machine: the dead body lies on the floor. */
 	UPROPERTY(BlueprintAssignable, Category = "Death")
@@ -55,10 +62,16 @@ private:
 
 	float EstimateFallTime() const;
 	void LieDown();
+	/** FallsTo in the world. */
+	FVector GetFall() const;
+	FVector FindFallShift() const;
 
 	UFUNCTION()
 	void OnRep_Down();
 
 	UPROPERTY(ReplicatedUsing = OnRep_Down)
 	bool bDown = false;
+
+	UPROPERTY(Replicated)
+	FVector_NetQuantize10 FallShift = FVector::ZeroVector;
 };
