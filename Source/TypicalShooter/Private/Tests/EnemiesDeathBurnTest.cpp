@@ -1,4 +1,4 @@
-// Demons burn away after their death clip (Docs/Features/DeathEffects.md R4, R5), in the hand-edited blueprints.
+// Demons burn away while they fall (Docs/Features/DeathEffects.md R4, R5), in the hand-edited blueprints.
 
 #include "Misc/AutomationTest.h"
 
@@ -47,6 +47,28 @@ namespace EnemiesDeathBurnTest
 		return Flames;
 	}
 
+	/** The longest way from a tongue of flame to the nearest bone of the body, cm. */
+	double FarthestFlame(const AEnemyCharacter& Enemy)
+	{
+		const USkeletalMeshComponent& Body = *Enemy.GetMesh();
+		double Farthest = 0.0;
+		for (const UInstancedStaticMeshComponent* Part : TInlineComponentArray<UInstancedStaticMeshComponent*>(&Enemy))
+		{
+			for (int32 Index = 0; Index < Part->GetInstanceCount(); ++Index)
+			{
+				FTransform Flame;
+				Part->GetInstanceTransform(Index, Flame, true);
+				double Nearest = UE_BIG_NUMBER;
+				for (int32 Bone = 0; Bone < Body.GetNumBones(); ++Bone)
+				{
+					Nearest = FMath::Min(Nearest, FVector::Dist(Flame.GetLocation(), Body.GetBoneLocation(Body.GetBoneName(Bone))));
+				}
+				Farthest = FMath::Max(Farthest, Nearest);
+			}
+		}
+		return Farthest;
+	}
+
 	AEnemyCharacter* Spawn(const ShootingTest::FWorldFixture& F, UClass* Class)
 	{
 		FActorSpawnParameters Params;
@@ -72,12 +94,18 @@ bool FEnemiesDeathBurnTest::RunTest(const FString& Parameters)
 		F.Tick(0.5f);
 		TestEqual(FString::Printf(TEXT("%s: alive nothing of it burns"), Name), LeastBurnt(*Demon), 0.f);
 		EnemiesTest::Hit(Demon, 100000.f);
-		F.Tick(0.2f);
-		TestEqual(FString::Printf(TEXT("%s: it falls first"), Name), LeastBurnt(*Demon), 0.f);
-		TestEqual(FString::Printf(TEXT("%s: no flames on it yet"), Name), CountFlames(*Demon), 0);
+		const float Lives = Demon->GetLifeSpan();
 		const double Height = Demon->GetMesh()->GetComponentLocation().Z;
+		const double Stood = Demon->GetMesh()->GetBoneLocation(TEXT("head")).Z;
+		F.Tick(0.4f);
+		TestTrue(FString::Printf(TEXT("%s: it burns as soon as it falls"), Name), LeastBurnt(*Demon) > 0.f && CountFlames(*Demon) > 0);
+		TestTrue(FString::Printf(TEXT("%s: ... and still stands"), Name), Demon->GetMesh()->GetBoneLocation(TEXT("head")).Z > 0.7 * Stood);
+		F.Tick(0.8f);
+		TestTrue(FString::Printf(TEXT("%s: the flames fall with the body, one is %.0f cm away from it"), Name, FarthestFlame(*Demon)), FarthestFlame(*Demon) < 20.0);
+		TestTrue(FString::Printf(TEXT("%s: it reaches the floor before the fire is through with it (%.2f)"), Name, LeastBurnt(*Demon)),
+			Demon->GetMesh()->GetBoneLocation(TEXT("head")).Z < 0.5 * Stood && LeastBurnt(*Demon) < 0.65f);
 		const TWeakObjectPtr<AEnemyCharacter> Body = Demon;
-		F.Tick(Demon->GetLifeSpan() - 0.15f);
+		F.Tick(Lives - 1.2f - 0.1f);
 		if (TestTrue(FString::Printf(TEXT("%s: the body is still there"), Name), Body.IsValid()))
 		{
 			TestTrue(FString::Printf(TEXT("%s: flames stand on it"), Name), CountFlames(*Demon) > 0);
