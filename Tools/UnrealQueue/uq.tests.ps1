@@ -55,6 +55,11 @@ function Get-State([string]$Id) {
 }
 function Wait-State([string]$Id, [string]$State) { for ($Try = 0; $Try -lt 100 -and (Get-State $Id).state -ne $State; $Try++) { Start-Sleep -Milliseconds 100 }; (Get-State $Id).state -eq $State }
 function Get-Id([string]$Text) { if ($Text -match '\[([\d-]+)\]') { $Matches[1] } else { throw "No job id in: $Text" } }
+# A killed process nobody has collected is still listed on Linux.
+function Test-Running([int]$Id) {
+    if ($OnWindows) { return [bool](Get-Process -Id $Id -ErrorAction SilentlyContinue) }
+    return [string](ps -o stat= -p $Id) -match '^[^Z]'
+}
 function Assert([string]$What, [bool]$Good) { if ($Good) { "ok    $What" } else { $Script:Failures++; "FAIL  $What" } }
 
 try {
@@ -116,7 +121,7 @@ try {
         $Reused.processStarted -= 1000
         [IO.File]::WriteAllText($StatusFile, ($Reused | ConvertTo-Json))
         Invoke-Queue done $Id name=One force=yes | Out-Null
-        Assert 'a program that got the PID of a closed editor is left alone' ([bool](Get-Process -Id $Reused.editor -ErrorAction SilentlyContinue))
+        Assert 'a program that got the PID of a closed editor is left alone' (Test-Running $Reused.editor)
         [IO.File]::WriteAllText($StatusFile, $Before)
         Remove-Item (Join-Path $env:UQ_DIR "jobs/$Id/ended") -ErrorAction SilentlyContinue
         Invoke-Queue done $Id name=One | Out-Null
