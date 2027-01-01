@@ -181,7 +181,9 @@ C++ хранит состояние и правила, поведение пиш
 - `UGasDamageReceiverComponent::GetProtection()` — кто отвечает «выстрелы сейчас ничего не делают», на каждой машине; `IShotDamageReceiver::IsProtected()` — спросить. Такое попадание приходит в `GetHitBlockedDelegate()`.
 - Для вида: `GetProgress()` — насколько круг прочерчен, поднялся и погас (0…1); `GetBodySize()` — середина пола, радиус и высота актора: цилиндр корня, если он сталкивается, иначе габариты того, что сталкивается или видно. Сообщить о попадании в любого актора — `MulticastHitBlocked` (сервер).
 - Кто создаёт врага посреди боя, зовёт `GetMaterialization()->Appear()` до `FinishSpawning`.
-- Времена общие: Project Settings → Game → Materialization.
+- Времена и класс круга (`Circle Class`) общие: Project Settings → Game → Materialization. Круг компонент ставит сам, у актора для вида нужна только `MF_Materialize` в материалах.
+- Прикреплённые акторы (`GetAttachedActors`, на любую глубину) проходят круг вместе с хозяином. Удаляется после `Vanish` только хозяин: прикреплённый открепляется и остаётся в мире невидимым.
+  Убрать его или оставить решает его владелец — по `OnDone(Vanish)` или `OnDestroyed` хозяина.
 - [Materialization.md](../Features/Materialization.md)
 
 ## Сотрудники офиса — `OfficeWorkers/`
