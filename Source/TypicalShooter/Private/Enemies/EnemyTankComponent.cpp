@@ -2,6 +2,7 @@
 
 #include "Components/SphereComponent.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyDeathComponent.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/EnemyPhasesComponent.h"
 #include "Misc/DataValidation.h"
@@ -28,6 +29,7 @@ void UEnemyTankComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UEnemyTankComponent, Battery);
+	DOREPLIFETIME(UEnemyTankComponent, FallShift);
 }
 
 float UEnemyTankComponent::GetHealthLeft() const
@@ -123,6 +125,10 @@ void UEnemyTankComponent::Changed()
 
 void UEnemyTankComponent::HandleOwnerDied()
 {
+	if (GetOwner()->HasAuthority())
+	{
+		FallShift = CastChecked<AEnemyCharacter>(GetOwner())->GetDeath()->FindShift(LiesAt, TakeRadius);
+	}
 	if (HasExploded())
 	{
 		Super::HandleOwnerDied();
@@ -138,6 +144,20 @@ void UEnemyTankComponent::HandleOwnerDied()
 		Reach->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
 		Reach->SetupAttachment(this);
 		Reach->RegisterComponent();
+	}
+}
+
+void UEnemyTankComponent::SlideAside(const float Share)
+{
+	const USceneComponent* Body = GetAttachParent();
+	const FVector Way = Share * (FallShift - CastChecked<AEnemyCharacter>(GetOwner())->GetDeath()->GetFallShift());
+	const FVector Aside = Body->GetSocketTransform(GetAttachSocketName()).InverseTransformVector(Way);
+	for (USceneComponent* Part : Body->GetAttachChildren())
+	{
+		if (Part && Part->GetAttachSocketName() == GetAttachSocketName())
+		{
+			Part->SetRelativeLocation(CastChecked<USceneComponent>(Part->GetArchetype())->GetRelativeLocation() + Aside);
+		}
 	}
 }
 

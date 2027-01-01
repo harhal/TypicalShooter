@@ -48,15 +48,26 @@ namespace EnemiesCentaurTankCoresTest
 			F.Tick(0.2f);
 		}
 
+		/** On the floor by Tank, on its side of Boss. */
+		FVector GetPlaceBeside(const UEnemyTankComponent& Tank) const
+		{
+			const FVector Place = Tank.GetComponentLocation() + 90.0 * CentaurTest::SideOf(*Boss, Tank);
+			return FVector(Place.X, Place.Y, 100.0);
+		}
+
+		void PlaceBeside(ACharacter& Player, const UEnemyTankComponent& Tank) const
+		{
+			Player.SetActorLocation(GetPlaceBeside(Tank));
+			F.Tick(0.3f);
+		}
+
 		/** The player as authored, on the floor beside Tank. */
 		ACharacter* SpawnPlayerBeside(const UEnemyTankComponent& Tank) const
 		{
 			UClass* Class = LoadClass<ACharacter>(nullptr, TEXT("/Game/Characters/Blueprints/Common/Common/Common/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C"));
-			const FVector Side = CentaurTest::SideOf(*Boss, Tank);
-			const FVector Place = Tank.GetComponentLocation() + 90.0 * Side;
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			ACharacter* Player = F.World->SpawnActor<ACharacter>(Class, FTransform(FVector(Place.X, Place.Y, 100.0)), Params);
+			ACharacter* Player = F.World->SpawnActor<ACharacter>(Class, FTransform(GetPlaceBeside(Tank)), Params);
 			Player->SpawnDefaultController();
 			F.Tick(0.3f);
 			return Player;
@@ -138,9 +149,11 @@ bool FEnemiesCentaurTankGiveTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	const ACharacter* Player = Scene.SpawnPlayerBeside(*Scene.Left);
+	ACharacter* Player = Scene.SpawnPlayerBeside(*Scene.Left);
 	TestFalse(TEXT("Nothing to take from the living"), Scene.IsOffered(*Player) || TakeOne(Scene, *Player));
 	Scene.Beat();
+	Scene.F.Tick(Scene.Boss->DeathLifeSpan); // the containers come off and lie down
+	Scene.PlaceBeside(*Player, *Scene.Left);
 	TestEqual(TEXT("Beaten, it keeps its cores"), NeoPlasmaTest::FindAll<ANeoPlasmaCore>(Scene.F).Num(), 0);
 	TestTrue(TEXT("Offered to who stands by a tank"), Scene.IsOffered(*Player));
 	TestFalse(TEXT("... under a name"), IPlayerInteractive::Execute_GetInteractionName(Scene.Boss).IsEmpty());

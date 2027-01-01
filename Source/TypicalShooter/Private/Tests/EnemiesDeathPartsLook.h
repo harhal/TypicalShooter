@@ -37,7 +37,8 @@ namespace EnemiesDeathPartsTest
 		for (const UMeshComponent* Mesh : TInlineComponentArray<UMeshComponent*>(&Enemy))
 		{
 			const bool bFlames = Mesh->IsA<UInstancedStaticMeshComponent>();
-			if (Mesh == FindParts(Enemy) || bFlames || !Mesh->IsVisible() || Mesh->bHiddenInGame || !Mesh->GetMaterial(0))
+			const bool bFireproof = Mesh->ComponentHasTag(TEXT("Fireproof")); // outlives the body by design
+			if (Mesh == FindParts(Enemy) || bFlames || bFireproof || !Mesh->IsVisible() || Mesh->bHiddenInGame || !Mesh->GetMaterial(0))
 			{
 				continue;
 			}
