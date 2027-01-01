@@ -1,6 +1,6 @@
 # Смерть врагов: демоны сгорают, роботы рассыпаются
 
-**Статус:** 🟡 требования и план согласованы 2027-01-01, код начат. Общая часть [корпоративной экосистемы](CorporateEcosystem.md): труп демона
+**Статус:** 🟡 демоны и стрелок HR-ENF/07 готовы и одобрены 2027-01-01, остальные роботы в работе. Общая часть [корпоративной экосистемы](CorporateEcosystem.md): труп демона
 ([IchorAndBomb](IchorAndBomb.md) R6) и груды хлама ([ServiceRobots](ServiceRobots.md) R13, R14).
 
 ## Что это
@@ -83,9 +83,9 @@
 - [x] 5в. Груда как лужа: количество, слияние, размер, одна на всех (R7, R8) — тест: `TypicalShooter.Scrap.Piles.*` (слияние до полной, остаток рядом, предел, размер по количеству), `.PileReplicates`
 - [x] 5д. Демоны загораются вместе с началом падения (R4) — тест: `TypicalShooter.Enemies.Death.DemonBurnsAway`; вид одобрен 2027-01-01
 - [x] 5г. Проба: HR-ENF/07 падает с отказом приводов, одновременно сгорает обшивка и отвлечённые детали осыпаются в общую груду (R6) — тест: `TypicalShooter.Enemies.Death.RobotFallsApart`, `.RobotFallsFromItsPose`; вид одобрен 2027-01-01
-- [ ] 6. Имп-дрон, клещ, серые враги (R6, R8) — тест: `TypicalShooter.Enemies.Death.PartsAreWhole`
+- [ ] 6. Имп-дрон, серые враги (R6, R8); клеща делает задача его новой модели DM-LA — тест: `TypicalShooter.Enemies.Death.PartsAreWhole`
 - [ ] 7. EX-17: разрез, клип, серия взрывов, груда, контейнеры рядом, ядра достаются (R9, R9a) — тест: `TypicalShooter.Enemies.Centaur.Mesh.FallsApart` (вместо `.FallsDead`), `.ContainersLieBesideThePile`
-- [ ] 8. Рэгдолл убран у врагов, кроме гончей до её замены, и остаётся игроку; сквозной сценарий (R1, R3) — тест: `TypicalShooter.Enemies.Death.NobodyRagdolls`, `.Flow` (PIE, слушающий сервер и клиент)
+- [ ] 8. Рэгдолл убран у врагов, кроме гончей и клеща до их новых моделей, и остаётся игроку; сквозной сценарий (R1, R3) — тест: `TypicalShooter.Enemies.Death.NobodyRagdolls`, `.Flow` (PIE, слушающий сервер и клиент)
 
 ## Как устроено
 - **Смерть** — [`UEnemyDeathComponent`](../../Source/TypicalShooter/Public/Enemies/EnemyDeathComponent.h), компонент `Death` каждого врага: состав (`Composition`) и сколько в роботе хлама (`Scrap`, в полных грудах). `AEnemyCharacter::Die`
