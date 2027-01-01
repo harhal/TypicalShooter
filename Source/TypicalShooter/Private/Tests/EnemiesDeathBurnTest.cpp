@@ -4,7 +4,8 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "Components/MeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Enemies/EnemyDeathComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "Tests/EnemiesTestFixture.h"
@@ -35,6 +36,17 @@ namespace EnemiesDeathBurnTest
 		return Least;
 	}
 
+	/** Tongues of flame that stand on the body. */
+	int32 CountFlames(const AEnemyCharacter& Enemy)
+	{
+		int32 Flames = 0;
+		for (const UInstancedStaticMeshComponent* Part : TInlineComponentArray<UInstancedStaticMeshComponent*>(&Enemy))
+		{
+			Flames += Part->IsVisible() && Part->GetStaticMesh() ? Part->GetInstanceCount() : 0;
+		}
+		return Flames;
+	}
+
 	AEnemyCharacter* Spawn(const ShootingTest::FWorldFixture& F, UClass* Class)
 	{
 		FActorSpawnParameters Params;
@@ -62,10 +74,14 @@ bool FEnemiesDeathBurnTest::RunTest(const FString& Parameters)
 		EnemiesTest::Hit(Demon, 100000.f);
 		F.Tick(0.2f);
 		TestEqual(FString::Printf(TEXT("%s: it falls first"), Name), LeastBurnt(*Demon), 0.f);
+		TestEqual(FString::Printf(TEXT("%s: no flames on it yet"), Name), CountFlames(*Demon), 0);
+		const double Height = Demon->GetMesh()->GetComponentLocation().Z;
 		const TWeakObjectPtr<AEnemyCharacter> Body = Demon;
 		F.Tick(Demon->GetLifeSpan() - 0.15f);
 		if (TestTrue(FString::Printf(TEXT("%s: the body is still there"), Name), Body.IsValid()))
 		{
+			TestTrue(FString::Printf(TEXT("%s: flames stand on it"), Name), CountFlames(*Demon) > 0);
+			TestTrue(FString::Printf(TEXT("%s: it settles into the fire"), Name), Demon->GetMesh()->GetComponentLocation().Z < Height - 1.0);
 			TestEqual(FString::Printf(TEXT("%s: every part is burnt away before the body goes"), Name), LeastBurnt(*Demon), 1.f);
 		}
 	}
