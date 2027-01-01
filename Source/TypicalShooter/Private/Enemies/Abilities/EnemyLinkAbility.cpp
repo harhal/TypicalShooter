@@ -94,7 +94,7 @@ AEnemyCharacter* UEnemyLinkAbility::ChooseAlly(const AEnemyCharacter& Enemy) con
 	for (TActorIterator<AEnemyCharacter> It(Enemy.GetWorld()); It; ++It)
 	{
 		AEnemyCharacter* Ally = *It;
-		if (Ally == &Enemy || !IsNear(Enemy, *Ally) || Ally->GetAbilities()->Find(EnemyTags::Ability_Link))
+		if (Ally == &Enemy || !Ally->bFightsInGroup || !IsNear(Enemy, *Ally) || Ally->GetAbilities()->Find(EnemyTags::Ability_Link))
 		{
 			continue;
 		}

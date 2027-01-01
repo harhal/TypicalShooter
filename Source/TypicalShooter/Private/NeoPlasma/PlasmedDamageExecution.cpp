@@ -4,6 +4,7 @@
 #include "Engine/HitResult.h"
 #include "NeoPlasma/PlasmedEffect.h"
 #include "Shooting/HealthComponent.h"
+#include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamageReceiver.h"
 
 void UPlasmedDamageExecution::Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams,
@@ -20,6 +21,7 @@ void UPlasmedDamageExecution::Execute_Implementation(const FGameplayEffectCustom
 		return;
 	}
 	FShotDamage Damage = Status->GetPeriodDamage();
+	Damage.Tags.AddTag(ShootingTags::Damage_Trait_Burning);
 	Damage.Instigator = Spec.GetEffectContext().GetOriginalInstigator();
 	Receiver->ReceiveShotDamage(Damage, FHitResult(Victim, nullptr, Victim->GetActorLocation(), FVector::UpVector));
 }

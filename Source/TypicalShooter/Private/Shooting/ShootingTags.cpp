@@ -13,6 +13,7 @@ namespace ShootingTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Trait_Piercing, "Damage.Trait.Piercing", "Shots go through targets, losing Damage Loss in each");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Trait_Sticky, "Damage.Trait.Sticky", "Shots stay in the first thing they hit, whatever they pierce");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Trait_HurtsShooter, "Damage.Trait.HurtsShooter", "The explosion hurts the one who shot as well");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Trait_Burning, "Damage.Trait.Burning", "Fire: its wound does not bleed");
 
 	TConstArrayView<FGameplayTag> GetDamageTypes()
 	{

@@ -31,7 +31,14 @@ void UHealthAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 	SetIncomingDamage(0.f);
 	if (Damage > 0.f)
 	{
+		const float Lost = FMath::Min(Damage, GetHealth());
 		SetHealth(FMath::Clamp(GetHealth() - Damage, 0.f, GetMaxHealth()));
+		if (Lost > 0.f)
+		{
+			FGameplayTagContainer Tags;
+			Data.EffectSpec.GetAllAssetTags(Tags);
+			HurtDelegate.Broadcast(Lost, Tags);
+		}
 	}
 }
 
