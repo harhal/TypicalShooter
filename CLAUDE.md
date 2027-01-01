@@ -36,7 +36,8 @@ Communicate with the user in Russian; code, identifiers and commit messages in E
 - Saving: `AssetTools.save_assets` with package paths. Level-placed actors (One File Per Actor) only
   save via `save_assets` with an empty list (= all dirty packages) — check `git status` afterwards.
 - Runtime check: `EditorAppToolset.StartPIE/StopPIE` + `LogsToolset.GetLogEntries`;
-  C++ changes while the editor is open: `LiveCodingToolset.CompileLiveCoding`.
+  C++ changes while the editor is open: `LiveCodingToolset.CompileLiveCoding`, in a queue editor only with `livecoding=yes`
+  (it makes every build of the other sessions wait).
 
 **Several Claude sessions share this computer.** Start every build, headless run and editor through the queue
 `%LOCALAPPDATA%\UnrealQueue\uq.ps1` (`status` / `build` / `test` / `editor` / `run` / `wait`; manual: "Очередь за Unreal" in
@@ -45,7 +46,8 @@ The raw commands below are what it runs.
 
 **Save usage limits.** Everything printed into the context is paid for again and again: search first (`grep -n`), then read only the
 needed lines; no whole-file `cat`, cut long output and logs (`head`, `tail`, a filter). One session does one task: do not
-repeat the reading or checks another session already did for it. This never means fewer tests or checks.
+repeat the reading or checks another session already did for it. This never means skipping checks; when to run which
+tests is said in "Testing (TDD)".
 
 Build editor target from the command line (close the editor first or use Live Coding instead):
 
@@ -150,7 +152,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   without a world. Gameplay / UI flow: PIE tests like `TypicalShooter.Inventory.UIFlow` (start PIE,
   feed keys via `UGameViewportClient::InputKey`); keep these for end-to-end scenarios.
 - Run via Unreal MCP `AutomationTestToolset` (`DiscoverTests` → `RunTests` → `GetTestResults`);
-  the whole `TypicalShooter.` + `HarhalHexagonalGrid.` suites must pass before a commit.
+  While working, run only the suites of what you change. The whole `TypicalShooter.` + `HarhalHexagonalGrid.` suites run
+  once at the end, before the last commit of the task, and must pass there (they take 8-9 minutes and hold the queue).
   Each feature doc lists its suites and shared fixtures ("Тесты"). Bare-world fixtures: `FWorldFixture(true)` marks the
   world as playing and `Tick` steps it (bumps `GFrameCounter`, since tick functions run once per engine frame).
   `TypicalShooter.Replication.*` (reflection guard: nothing replicated — incl. `FInstancedStruct` contents such as
@@ -172,7 +175,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   is the tests' copy, `Lvl_FirstPerson` is free for hand editing) and never restores one; UI logic is event-driven so it
   runs under `-NullRHI`.
 - Building while *any* editor with Live Coding runs fails ("Unable to build while Live Coding is
-  active"), even for another checkout/worktree. Copying a file back with `Copy-Item` keeps its old
+  active"), even for another checkout/worktree; queue editors are opened without it. Copying a file back with `Copy-Item` keeps its old
   timestamp, so UBT may skip it — touch it first.
 - New test files / UFUNCTIONs need a full build with the editor closed; edits to existing test
   bodies can go through `LiveCodingToolset.CompileLiveCoding`.
