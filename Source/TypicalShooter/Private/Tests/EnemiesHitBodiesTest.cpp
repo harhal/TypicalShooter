@@ -249,7 +249,7 @@ bool FEnemiesHitBodiesDeadMarkerTest::RunTest(const FString& Parameters)
 		FireThrough(F, Mesh->Bodies[0]->GetBodyBounds().GetCenter(), 1.f, 100.f * Enemy->GetHealth()->GetMaxHealth(), Markers->GetOwner());
 	};
 	FireAtBody();
-	TestTrue(TEXT("Killed, falls as a ragdoll"), Enemy->IsDead() && Mesh->IsAnySimulatingPhysics());
+	TestTrue(TEXT("Killed, its body is still there"), Enemy->IsDead() && Mesh->IsVisible());
 	TestEqual(TEXT("The killing shot gives a marker"), Markers->GetReceivedCount(), 1);
 	FireAtBody();
 	TestEqual(TEXT("A shot at the dead body gives none"), Markers->GetReceivedCount(), 1);

@@ -20,11 +20,17 @@ namespace EnemiesDeathPartsTest
 	/** A robot with spare parts, and how high its bone Top still is halfway through its fall, cm. */
 	struct FRobotType
 	{
-		const TCHAR* Name;
+		const TCHAR* Name; // of its type, or the path of a grey one's class
 		const TCHAR* Top;
 		double StillUp;
 	};
-	const FRobotType RobotTypes[] = {{EnemyTypesTestContent::Enforcer, TEXT("head"), 45.0}, {EnemyTypesTestContent::ImpDrone, TEXT("body"), 15.0}};
+	const FRobotType RobotTypes[] = {{EnemyTypesTestContent::Enforcer, TEXT("head"), 45.0}, {EnemyTypesTestContent::ImpDrone, TEXT("body"), 15.0},
+		{EnemyTypesTestContent::ShooterPath, TEXT("head"), 45.0}, {EnemyTypesTestContent::GreyBossPath, TEXT("head"), 60.0}};
+
+	static UClass* LoadRobot(const TCHAR* Name)
+	{
+		return *Name == TEXT('/') ? LoadClass<AEnemyCharacter>(nullptr, Name) : EnemyTypesTestContent::LoadTypeClass(Name);
+	}
 
 	/** The longest way from one of Points to the nearest of Others, cm. */
 	static double FarthestFromAny(const TArray<FVector>& Points, const TArray<FVector>& Others)
@@ -61,7 +67,7 @@ bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 	for (const FRobotType& Type : RobotTypes)
 	{
 		const TCHAR* Name = Type.Name;
-		UClass* Class = EnemyTypesTestContent::LoadTypeClass(Name);
+		UClass* Class = LoadRobot(Name);
 		if (!TestNotNull(Name, Class))
 		{
 			continue;
