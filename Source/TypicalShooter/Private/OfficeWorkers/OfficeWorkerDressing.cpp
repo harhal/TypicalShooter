@@ -80,10 +80,11 @@ void OfficeWorkerDressing::Dress(const AOfficeWorker& Worker, const UOfficeWorke
 		if (Mesh != Body)
 		{
 			Mesh->SetLeaderPoseComponent(Body);
-			for (const FName Morph : Morphs)
-			{
-				Mesh->SetMorphTarget(Morph, 1.f);
-			}
+		}
+		// The body takes them too: its hand goes inside a mechanical one, its sleeve is rolled up.
+		for (const FName Morph : Morphs)
+		{
+			Mesh->SetMorphTarget(Morph, 1.f);
 		}
 		Paint(*Mesh, Colors);
 	}
@@ -91,4 +92,9 @@ void OfficeWorkerDressing::Dress(const AOfficeWorker& Worker, const UOfficeWorke
 	{
 		Body->SetRelativeScale3D(FVector(Part->Scale));
 	}
+}
+
+void OfficeWorkerDressing::LightNeck(const AOfficeWorker& Worker, const UOfficeWorkerKit& Kit, bool bGlows)
+{
+	Worker.GetPartMesh(EOfficeWorkerSlot::NeckImplant)->SetScalarParameterValueOnMaterials(Kit.Neck.GlowParameter, bGlows ? Kit.Neck.Glow : 0.f);
 }
