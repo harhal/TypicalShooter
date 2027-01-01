@@ -83,6 +83,17 @@ namespace LevelArenaWavesPrivate
 		}
 		return Wave;
 	}
+
+	void AddCompanions(FEnemyWave& Wave, const ULevelEncounter& Encounter, const int32 Level)
+	{
+		for (const FLevelEncounterCompanion& Companion : Encounter.Companions)
+		{
+			if (Companion.EnemyClass && Companion.MinLevel <= Level)
+			{
+				Wave.Enemies.Add({Companion.EnemyClass, Companion.Count, Companion.MaxAlive});
+			}
+		}
+	}
 }
 
 TArray<FEnemyWave> LevelArenaWaves::Roll(const ULevelEncounter& Encounter, const int32 Level, FRandomStream& Stream)
@@ -100,6 +111,7 @@ TArray<FEnemyWave> LevelArenaWaves::Roll(const ULevelEncounter& Encounter, const
 	for (int32 Index = 0; Index < WaveCount; ++Index)
 	{
 		Waves.Add(RollWave(Pool, Budget, FMath::Max(1, Encounter.MaxEnemiesPerWave), Stream));
+		AddCompanions(Waves.Last(), Encounter, Level);
 	}
 	return Waves;
 }
