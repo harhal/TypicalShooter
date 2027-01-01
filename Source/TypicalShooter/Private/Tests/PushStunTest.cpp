@@ -7,6 +7,7 @@
 
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Push/PushSettings.h"
 #include "Tests/EnemyTypeTreeFixture.h"
 #include "Tests/LeechTestFixture.h"
@@ -87,6 +88,34 @@ bool FPushStunLeechTest::RunTest(const FString& Parameters)
 	S.F.Tick(S.Leech->GetPushable()->Settings.StunDuration - 1.5f);
 	TestTrue(TEXT("It lies there without a bite"), PushStunTest::IsStunned(*S.Leech) && FVector::Dist(Lies, S.Leech->GetActorLocation()) < 1.0 && S.InTank() == 0.f);
 	TestTrue(TEXT("Then it moves again"), S.Until([&] { return FVector::Dist2D(Lies, S.Leech->GetActorLocation()) > 30.0; }, 15.f));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPushLeechJumpTest, "TypicalShooter.Push.MovesTheLeapingLeech", ShootingTest::Flags)
+bool FPushLeechJumpTest::RunTest(const FString& Parameters)
+{
+	LeechTest::FScene S;
+	S.SpawnPlayer(FVector(550.0, 0.0, 0.0));
+	S.Leech->GetPushable()->Settings.PushLimit = 800.f;
+	S.F.Tick(0.5f);
+	S.Shoot(1.f);
+	S.Use(EnemyTags::Ability_LeechBite);
+	if (!TestTrue(TEXT("It leaps"), S.Until([&S] { return S.Leech->GetCharacterMovement()->IsFlying(); }, 2.f)))
+	{
+		return false;
+	}
+	const double Before = S.Leech->GetActorLocation().Y;
+	FPush Push;
+	Push.Direction = FVector::RightVector;
+	Push.Strength = 800.f;
+	Push.ApplyTo(*S.Leech);
+	S.F.Tick(0.15f);
+	const double InFlight = S.Leech->GetActorLocation().Y - Before;
+	TestTrue(FString::Printf(TEXT("Pushed aside in the leap (%.0f cm)"), InFlight), InFlight > 60.0);
+	S.Leech->GetAbilities()->Cancel(EnemyTags::Ability_LeechBite);
+	S.F.Tick(0.15f);
+	const double After = S.Leech->GetActorLocation().Y - Before;
+	TestTrue(FString::Printf(TEXT("... and further when the leap breaks off (%.0f cm)"), After), After > InFlight + 20.0);
 	return true;
 }
 

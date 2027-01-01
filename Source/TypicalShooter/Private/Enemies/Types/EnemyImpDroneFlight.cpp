@@ -3,6 +3,7 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyAIController.h"
+#include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Engine/World.h"
 #include "Movement/TSCharacterMovementComponent.h"
@@ -23,8 +24,17 @@ void AEnemyImpDrone::Tick(const float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (HasAuthority() && !IsDead() && Mode == EImpDroneMode::Active)
 	{
-		FollowAITarget();
-		Fly(DeltaSeconds);
+		// Stunned it falls and lies there (push and stun R10); awake it goes up again, also after a push threw it out of its flight.
+		const bool bFalls = GetStagger()->IsStunned();
+		if (GetCharacterMovement()->IsFlying() == bFalls)
+		{
+			GetCharacterMovement()->SetMovementMode(bFalls ? MOVE_Falling : MOVE_Flying);
+		}
+		if (!bFalls)
+		{
+			FollowAITarget();
+			Fly(DeltaSeconds);
+		}
 	}
 }
 
