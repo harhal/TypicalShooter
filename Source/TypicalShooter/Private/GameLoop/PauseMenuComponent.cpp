@@ -6,6 +6,7 @@
 #include "GameLoop/ComicScreenComponent.h"
 #include "GameLoop/LobbyStationScreenComponent.h"
 #include "GameLoop/SurrenderComponent.h"
+#include "PlayerOptions/PlayerOptions.h"
 #include "GameLoop/ModalScreenInput.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "TypicalShooter.h"
@@ -142,6 +143,10 @@ void UPauseMenuComponent::Run(const EPauseMenuAction Action)
 		{
 			Controller->OpenKeyBindings();
 		}
+		break;
+	case EPauseMenuAction::SwitchEnemyBars:
+		UPlayerOptions::Get().SetShowsEnemyBars(!UPlayerOptions::Get().ShowsEnemyBars());
+		Refresh();
 		break;
 	case EPauseMenuAction::ClockOut:
 		Close();

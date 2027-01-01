@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UI/CombatHud/Health_Model.h"
+#include "UI/CombatHud/Stun_Model.h"
 #include "UObject/Interface.h"
 #include "BossHealth_Model.generated.h"
 
@@ -12,6 +13,7 @@ struct FHudBoss
 {
 	FText Name;
 	FHudHealth Health;
+	FHudStun Stun;
 	/** Shares of the full health at which its next phases begin, in order. */
 	TArray<float> PhaseMarks;
 	/** How many of them are behind. */

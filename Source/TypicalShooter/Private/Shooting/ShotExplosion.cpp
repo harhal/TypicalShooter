@@ -67,6 +67,9 @@ TArray<AActor*> FRadialDamageExplosion::Explode(const FShotExplosionContext& Con
 		{
 			Killed.Add(Target);
 		}
+		FHitPush Push = Context.Explosion.Push;
+		Push.Scale(Share);
+		Push.ApplyTo(*Target, Hit.ImpactNormal);
 		if (Context.Curse)
 		{
 			Context.Curse->OnExplosionHit({ Target, Hit.ImpactNormal, Damage.Instigator.Get() }); // R21

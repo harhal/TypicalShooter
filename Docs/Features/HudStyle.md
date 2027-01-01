@@ -109,6 +109,9 @@
   - Босс: модель `IBossHealth_Model` — подсистема мира `UBossStatusSubsystem` (босс один на команду, не на пешке), вид
     [`SBossHealthBar`](../../Source/TypicalShooter/Public/UI/Slate/BossHealthBar.h) вверху `BP_HUD` по центру (`BossHealth`): имя, полоса, засечки
     фаз. Размеры и цвета — `UCombatHudSettings`, категория Boss. Кто сообщает о боссе — [BossCentaur](BossCentaur.md).
+  - Полосы над врагами: `IEnemyBars_Model` (подсистема мира `UEnemyBarsSubsystem`), `UEnemyBars_Presenter`, вид `SEnemyBars` на весь экран
+    (`EnemyBars` в `BP_HUD`, под остальными виджетами), категория настроек Enemy Bars — [PushAndStun](PushAndStun.md) R19–R20f.
+    Шкала оглушения — `IStun_Model` (`UPushableComponent`); та же шкала стоит под здоровьем босса (`SStunBar`). Цвет палитры `Stunned` значит только «оглушён».
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).
@@ -215,4 +218,4 @@
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---
-_Сверено с кодом: 2026-12-31 (настройки), шрифт — 2026-12-17, остальное — 2026-12-10; имена тестов — 2026-12-31_
+_Сверено с кодом: 2027-01-01 (настройки, полосы над врагами), шрифт — 2026-12-17, остальное — 2026-12-10; имена тестов — 2026-12-31_

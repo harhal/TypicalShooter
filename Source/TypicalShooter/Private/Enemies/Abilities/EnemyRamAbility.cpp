@@ -1,12 +1,12 @@
 #include "Enemies/Abilities/EnemyRamAbility.h"
 
-#include "Carry/HandsComponent.h"
 #include "Enemies/Abilities/EnemyRamPath.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/EnemyTankComponent.h"
 #include "Enemies/Types/EnemyCentaur.h"
-#include "GameFramework/Character.h"
 #include "Misc/DataValidation.h"
+#include "Push/Push.h"
+#include "Push/PushableComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
@@ -115,7 +115,7 @@ void UEnemyRamAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds)
 	}
 	if (TankDamage >= TankBreakShare * Enemy.GetHealth()->GetMaxHealth())
 	{
-		Centaur->Stun(); // ends this use
+		BreakRam(Enemy);
 	}
 	else if (Step == EStep::Pawing)
 	{
@@ -124,6 +124,15 @@ void UEnemyRamAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds)
 	else
 	{
 		RunInto(*Centaur, DeltaSeconds);
+	}
+}
+
+void UEnemyRamAbility::BreakRam(const AEnemyCharacter& Enemy)
+{
+	// The stun ends this use; who cannot be stunned now just stops.
+	if (!Enemy.GetPushable()->StunAtOnce())
+	{
+		Break();
 	}
 }
 
@@ -146,7 +155,7 @@ void UEnemyRamAbility::RunInto(AEnemyCentaur& Centaur, const float DeltaSeconds)
 	}
 	if (Path.bWall)
 	{
-		Centaur.Stun(); // ends this use
+		BreakRam(Centaur);
 	}
 	else if (Path.Player)
 	{
@@ -171,14 +180,11 @@ void UEnemyRamAbility::HitPlayer(const AEnemyCentaur& Centaur, APawn& Player)
 		Damage.Instigator = GetEnemy();
 		Receiver->ReceiveShotDamage(Damage, FHitResult(&Player, nullptr, Player.GetActorLocation(), Direction));
 	}
-	if (ACharacter* Character = Cast<ACharacter>(&Player))
-	{
-		if (UHandsComponent* Hands = UHandsComponent::Find(Character))
-		{
-			Hands->Drop();
-		}
-		Character->LaunchCharacter(Direction * ThrowSpeed.X + FVector(0.0, 0.0, ThrowSpeed.Y), true, true);
-	}
+	FPush Throw;
+	Throw.Direction = Direction;
+	Throw.Strength = ThrowSpeed.X;
+	Throw.Lift = ThrowSpeed.Y;
+	Throw.ApplyTo(Player);
 }
 
 #if WITH_EDITOR

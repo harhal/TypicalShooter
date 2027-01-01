@@ -24,6 +24,10 @@ namespace ItemBuildTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionDamage, "Item.Property.ExplosionDamage", "Damage in the centre of the explosion of a shot");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionRadius, "Item.Property.ExplosionRadius", "Radius of the explosion of a shot; without it shots do not explode");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_FuseTime, "Item.Property.FuseTime", "Time from the shot to the explosion of a grenade");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Push, "Item.Property.Push", "Speed a hit wants to push its target with, cm/s");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Stun, "Item.Property.Stun", "Stun a hit builds up");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionPush, "Item.Property.ExplosionPush", "Speed the explosion of a shot pushes with in its centre, cm/s");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionStun, "Item.Property.ExplosionStun", "Stun the explosion of a shot builds up in its centre");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Armor, "Item.Property.Armor", "Points of armor a shield gives: Armor / (Armor + 100) less damage");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Jumps, "Item.Property.Jumps", "Jumps till landing, the first one included");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_JumpSpeed, "Item.Property.JumpSpeed", "Upward speed a jump starts with");

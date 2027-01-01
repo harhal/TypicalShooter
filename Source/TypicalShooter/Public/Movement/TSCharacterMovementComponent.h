@@ -57,6 +57,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement States|Sprint", meta = (ClampMin = "0", ClampMax = "180"))
 	float SprintMaxInputAngle = 0.f;
 
+	/** The velocity without the pushes still going (additive root motion): what the character does itself. */
+	FVector GetOwnVelocity() const;
+
+	/** Code that sets the velocity itself (a dash, a flight) sets it here: the pushes still going stay on top. */
+	void SetOwnVelocity(const FVector& NewVelocity);
+
+	/** Stops what the character does itself, also when the engine calls it (a path ends or is broken off): the pushes still going and a
+	 *  fall or a throw go on. Without a movement mode everything stops. */
+	virtual void StopMovementImmediately() override;
+
 	virtual float GetMaxSpeed() const override;
 	virtual float GetMaxAcceleration() const override;
 	virtual FNetworkPredictionData_Client* GetPredictionData_Client() const override;

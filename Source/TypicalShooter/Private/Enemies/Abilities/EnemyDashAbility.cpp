@@ -1,8 +1,8 @@
 #include "Enemies/Abilities/EnemyDashAbility.h"
 
 #include "Enemies/Types/EnemyImpDrone.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
+#include "Movement/TSCharacterMovementComponent.h"
 
 AEnemyImpDrone* UEnemyDashAbility::GetDrone() const
 {
@@ -66,7 +66,7 @@ void UEnemyDashAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds
 {
 	if (!bDashing)
 	{
-		Enemy.GetCharacterMovement()->Velocity = FVector::ZeroVector; // hangs in the air: hovering, or the fuse burns
+		Enemy.GetCharacterMovement<UTSCharacterMovementComponent>()->SetOwnVelocity(FVector::ZeroVector); // hangs in the air: hovering, or the fuse burns
 	}
 }
 

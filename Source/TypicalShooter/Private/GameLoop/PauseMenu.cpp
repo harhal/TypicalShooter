@@ -1,11 +1,12 @@
 #include "GameLoop/PauseMenu.h"
 
 #include "GameLoop/GameLoopSettings.h"
+#include "PlayerOptions/PlayerOptions.h"
 
 FPauseMenuState FPauseMenuState::Make(const bool bCanClockOut)
 {
 	FPauseMenuState State;
-	State.Items = {EPauseMenuItem::Resume, EPauseMenuItem::KeyBindings};
+	State.Items = {EPauseMenuItem::Resume, EPauseMenuItem::KeyBindings, EPauseMenuItem::EnemyBars};
 	if (bCanClockOut)
 	{
 		State.Items.Add(EPauseMenuItem::ClockOut);
@@ -45,6 +46,7 @@ EPauseMenuAction FPauseMenuState::Confirm()
 	{
 	case EPauseMenuItem::Resume: return EPauseMenuAction::Close;
 	case EPauseMenuItem::KeyBindings: return EPauseMenuAction::OpenKeyBindings;
+	case EPauseMenuItem::EnemyBars: return EPauseMenuAction::SwitchEnemyBars;
 	case EPauseMenuItem::ClockOut:
 		Page = EPauseMenuPage::ConfirmClockOut;
 		return EPauseMenuAction::None;
@@ -70,7 +72,10 @@ FText PauseMenuTexts::Title()
 
 FText PauseMenuTexts::Label(const EPauseMenuItem Item)
 {
-	return GetDefault<UGameLoopSettings>()->PauseMenuItems.FindRef(Item);
+	const UGameLoopSettings& Settings = *GetDefault<UGameLoopSettings>();
+	const FText& Name = Settings.PauseMenuItems.FindRef(Item);
+	return Item == EPauseMenuItem::EnemyBars
+		? FText::Format(Name, UPlayerOptions::Get().ShowsEnemyBars() ? Settings.SwitchOnText : Settings.SwitchOffText) : Name;
 }
 
 FText PauseMenuTexts::ItemsHints()

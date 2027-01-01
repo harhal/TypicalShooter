@@ -28,12 +28,18 @@ namespace ItemAttackStats
 		return Values.Get(ItemBuildTags::Item_Property_Power) >= Values.Get(ItemBuildTags::Item_Property_RequiredPower);
 	}
 
+	FHitPush ResolvePush(const FItemBuildValues& Values)
+	{
+		return { Values.Get(ItemBuildTags::Item_Property_Push), Values.Get(ItemBuildTags::Item_Property_Stun) };
+	}
+
 	FShotExplosion ResolveExplosion(const FItemBuildValues& Values, const TInstancedStruct<FExplosionBehavior>& Own)
 	{
 		const FItemExplosion* Replacement = Values.FindReplacement<FItemExplosion>();
 		FShotExplosion Explosion;
 		Explosion.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Values.Get(ItemBuildTags::Item_Property_ExplosionDamage));
 		Explosion.Damage.Tags = Values.Traits;
+		Explosion.Push = { Values.Get(ItemBuildTags::Item_Property_ExplosionPush), Values.Get(ItemBuildTags::Item_Property_ExplosionStun) };
 		Explosion.Radius = Values.Get(ItemBuildTags::Item_Property_ExplosionRadius);
 		Explosion.Behavior = Replacement && Replacement->Behavior.IsValid() ? Replacement->Behavior : Own;
 		return Explosion;

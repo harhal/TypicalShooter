@@ -25,6 +25,8 @@ class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
 class UHealthComponent;
 class UPlasmedLookComponent;
+class UPushableComponent;
+class UStunOutlineComponent;
 class AEnemyCharacter;
 
 /** How an enemy turns while moving (locomotion R14). */
@@ -195,6 +197,9 @@ public:
 	/** What it is made of and what is left of it (death effects). */
 	UEnemyDeathComponent* GetDeath() const { return Death; }
 
+	/** What it takes of pushes; its numbers are per enemy class (push and stun R3). */
+	UPushableComponent* GetPushable() const { return Pushable; }
+
 	UDeathRagdollComponent* GetDeathRagdoll() const { return DeathRagdoll; }
 
 	/** Tells every machine the hits it takes, so its animation can show them (enemy hit reactions R3). A type whose body
@@ -275,6 +280,13 @@ private:
 	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyStaggerComponent> Stagger;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UPushableComponent> Pushable;
+
+	/** The outline of a stunned body (push and stun R20). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UStunOutlineComponent> StunOutline;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UEnemyBodyHitsComponent> BodyHits;

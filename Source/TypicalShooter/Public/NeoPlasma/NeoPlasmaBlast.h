@@ -4,6 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Push/HitPush.h"
 #include "Templates/SubclassOf.h"
 #include "NeoPlasmaBlast.generated.h"
 
@@ -21,7 +22,11 @@ struct TYPICALSHOOTER_API FNeoPlasmaBlast
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blast", meta = (ClampMin = "0"))
 	float Damage = 0.f;
 
-	/** Share of it at the edge. */
+	/** In the middle too, and it falls off the same way. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blast")
+	FHitPush Push;
+
+	/** Share of the damage and the push at the edge. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blast", meta = (ClampMin = "0", ClampMax = "1"))
 	float EdgeShare = 0.f;
 

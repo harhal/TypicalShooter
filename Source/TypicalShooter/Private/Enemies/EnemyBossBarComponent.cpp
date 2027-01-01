@@ -21,6 +21,10 @@ void UEnemyBossBarComponent::BeginPlay()
 	{
 		Health->GetHudHealthChangedDelegate().AddUObject(this, &UEnemyBossBarComponent::Report);
 	}
+	if (IStun_Model* Stun = Cast<IStun_Model>(GetOwner()->FindComponentByInterface(UStun_Model::StaticClass())))
+	{
+		Stun->GetHudStunChangedDelegate().AddUObject(this, &UEnemyBossBarComponent::Report);
+	}
 	if (UEnemyPhasesComponent* Phases = GetOwner()->FindComponentByClass<UEnemyPhasesComponent>())
 	{
 		Phases->GetChangedDelegate().AddWeakLambda(this, [this](int32, bool) { Report(); });
@@ -48,6 +52,10 @@ void UEnemyBossBarComponent::Report() const
 	FHudBoss Boss;
 	Boss.Name = Name;
 	Boss.Health = Health->GetHudHealth();
+	if (const IStun_Model* Stun = Cast<IStun_Model>(GetOwner()->FindComponentByInterface(UStun_Model::StaticClass())))
+	{
+		Boss.Stun = Stun->GetHudStun();
+	}
 	if (const UEnemyPhasesComponent* Phases = GetOwner()->FindComponentByClass<UEnemyPhasesComponent>())
 	{
 		Algo::Transform(Phases->Later, Boss.PhaseMarks, &FEnemyPhase::HealthShare);

@@ -19,6 +19,7 @@ enum class EHudColor : uint8
 	Interactive, // things to press / choose: selection, interaction targets, key hints
 	Danger,      // low health, empty, cooldown
 	Hell,        // dark crimson accent
+	Stunned,     // near white: a stunned enemy, his bar and his outline
 };
 
 /** Text roles; each has its own size and typeface. */
@@ -78,6 +79,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Interactive = FLinearColor::Black;
 	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Danger = FLinearColor::Black;
 	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Hell = FLinearColor::Black;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Stunned = FLinearColor::Black;
 
 	/** Health at or below this fraction of max is shown in the danger colour. */
 	UPROPERTY(Config, EditAnywhere, Category = "Thresholds", meta = (ClampMin = "0", ClampMax = "1"))

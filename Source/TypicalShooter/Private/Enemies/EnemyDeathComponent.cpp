@@ -35,6 +35,7 @@ float UEnemyDeathComponent::Begin(const bool bFalls)
 	ACharacter& Body = *GetOwner<ACharacter>();
 	UCharacterMovementComponent& Movement = *Body.GetCharacterMovement();
 	Movement.StopMovementImmediately();
+	Movement.CurrentRootMotion.Clear(); // a push still going does not carry the dead
 	if (!bFalls)
 	{
 		LieDown();
