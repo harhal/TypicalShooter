@@ -104,7 +104,8 @@ public:
 	/** Server: there is no way to the target it chose; a type that chooses for itself may look for another one. */
 	virtual void SkipTarget(const AActor& Unreachable) {}
 
-	/** One of the group that fights the player: it has a role and waits for the attack token, a buffer may link it. */
+	/** One of the group that fights the player: it has a role and waits for the attack token, a buffer may link it, a wave
+	 *  is over only with its death. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
 	bool bFightsInGroup = true;
 

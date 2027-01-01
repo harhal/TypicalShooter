@@ -1,5 +1,6 @@
 #include "LevelGen/Rooms/LevelArena.h"
 
+#include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/States/LevelStateSettings.h"
@@ -112,6 +113,7 @@ void ALevelArena::FinishFight()
 {
 	if (IsValid(Spawner))
 	{
+		Companions.Append(Spawner->TakeCompanions());
 		Spawner->Destroy();
 	}
 	Spawner = nullptr;
@@ -209,6 +211,13 @@ void ALevelArena::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	if (IsValid(Spawner))
 	{
 		Spawner->Destroy();
+	}
+	for (const TWeakObjectPtr<AEnemyCharacter>& Companion : Companions)
+	{
+		if (Companion.IsValid())
+		{
+			Companion->Destroy();
+		}
 	}
 	for (AItemsContainer* Container : RewardContainers)
 	{
