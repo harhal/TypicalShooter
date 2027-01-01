@@ -126,6 +126,24 @@ try {
         Remove-Item (Join-Path $env:UQ_DIR "jobs/$Id/ended") -ErrorAction SilentlyContinue
         Invoke-Queue done $Id name=One | Out-Null
         Assert 'the owner closes its editor' ((Get-State $Id).state -eq 'closed' -and (Invoke-Queue status) -match 'is free')
+
+        if ($OnWindows) {
+            # A fake Build.bat: the build verb itself runs, without UnrealBuildTool.
+            $Batches = Join-Path $Base 'Engine/Build/BatchFiles'
+            New-Item -ItemType Directory -Force -Path $Batches | Out-Null
+            [IO.File]::WriteAllText((Join-Path $Batches 'Build.bat'), '@exit /b 0')
+            $Id = Get-Id (Invoke-Queue editor (Join-Path $Base 'One') name=One)
+            $Text = Invoke-Queue build (Join-Path $Base 'Two') name=Two max=9 need=1 queue=0.05
+            Assert 'a build passes an editor without Live Coding' ($Script:Code -eq 0 -and (Get-State $Id).state -eq 'running')
+            $Words = Get-Work Two build 1
+            $Text = Invoke-Queue @Words need=1 queue=0.05
+            Assert 'a build command that may hot reload waits for any editor' ($Script:Code -eq 1 -and $Text -match 'open editor blocks')
+            Invoke-Queue done $Id name=One | Out-Null
+            $Id = Get-Id (Invoke-Queue editor (Join-Path $Base 'One') name=One livecoding=yes)
+            $Text = Invoke-Queue build (Join-Path $Base 'Two') name=Two need=1 queue=0.05
+            Assert 'a build waits for an editor with Live Coding' ($Script:Code -eq 1 -and $Text -match 'open editor blocks')
+            Invoke-Queue done $Id name=One | Out-Null
+        }
     }
 } finally {
     Start-Sleep 1

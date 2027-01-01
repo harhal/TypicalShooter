@@ -35,7 +35,8 @@ $Usage = @'
 uq.ps1 status                                       who holds Unreal, who is next
 uq.ps1 build  <worktree> name=<thread> [target=]    build the editor target
 uq.ps1 test   <worktree> name=<thread> [filter=]    headless tests (default: both full suites)
-uq.ps1 editor <worktree> name=<thread> [minutes=]   editor with Unreal MCP; end it with "done <id>"
+uq.ps1 editor <worktree> name=<thread> [minutes=] [livecoding=yes]   editor with Unreal MCP; end it with "done <id>"
+                                                    livecoding=yes: hot compile inside it, but every build waits for it
 uq.ps1 run    <worktree> name=<thread> command="<command line>" [kind=build|test]   anything else that starts Unreal
 uq.ps1 wait   <id>                                  go on after exit code 75: same place in the queue
 uq.ps1 done   <id> name=<thread> [force=yes]        close your editor (force: lose what is not saved)
@@ -192,7 +193,14 @@ function Get-Conflict($Job, $Other) {
     if ($Job.worktree -eq $Other.worktree) { return 'same worktree' }
     if ($Job.kind -eq $Other.kind -and $Job.kind -ne 'test') { return "one $($Job.kind) at a time" }
     # UnrealBuildTool looks for the Live Coding mutex of UnrealEditor.exe, which all projects share; headless runs create none.
-    if ($Kinds -contains 'build' -and $Kinds -contains 'editor') { return 'Live Coding of an open editor blocks builds' }
+    # An editor opened without Live Coding creates none either. A build beside it must not hot reload: UnrealBuildTool would see
+    # a running UnrealEditor.exe and write suffixed modules. Commands without the switches wait as before.
+    if ($Kinds -contains 'build' -and $Kinds -contains 'editor') {
+        $Build, $Editor = if ($Job.kind -eq 'build') { $Job, $Other } else { $Other, $Job }
+        if ($Editor.command -notmatch '(^|\s)-LiveCoding=0(\s|$)' -or $Build.command -notmatch '(^|\s)-NoHotReload(\s|$)') {
+            return 'an open editor blocks builds: Live Coding or hot reload'
+        }
+    }
 }
 
 function Get-OutsiderConflict($Job, $Outsider) {
@@ -427,9 +435,12 @@ function Get-CommandLine([string]$Verb, [string]$Project, [string]$Log, $Options
     $Batch = Join-Path $Settings.Engine 'Engine/Build/BatchFiles/Build.bat'
     $Binaries = Join-Path $Settings.Engine 'Engine/Binaries/Win64'
     switch ($Verb) {
-        'build' { return "`"$Batch`" $($Options.target) Win64 Development `"-Project=$Project`" -WaitMutex $Extra" }
+        'build' { return "`"$Batch`" $($Options.target) Win64 Development `"-Project=$Project`" -WaitMutex -NoHotReload $Extra" }
         'test' { return "`"$(Join-Path $Binaries 'UnrealEditor-Cmd.exe')`" `"$Project`" `"-ExecCmds=Automation RunTests $($Options.filter);Quit`" -unattended -nopause -NullRHI `"$NoMcp`" `"-abslog=$Log`" $Extra" }
-        'editor' { return "`"$Project`" `"-abslog=$Log`" $Extra" }
+        'editor' {
+            $LiveCoding = if ($Options.livecoding -eq 'yes') { '' } else { '-LiveCoding=0' }
+            return "`"$Project`" `"-abslog=$Log`" $LiveCoding $Extra"
+        }
         'run' { return [string]$Options.command }
     }
 }
@@ -562,7 +573,7 @@ function Set-JobFlag([string]$Flag, [string]$Id, $Options) {
 $Options = @{}
 $Plain = @()
 foreach ($Word in $Words) {
-    if ([string]$Word -match '(?s)^(name|target|filter|minutes|need|idle|queue|max|extra|command|kind|log|force)=(.*)$') { $Options[$Matches[1]] = $Matches[2] } else { $Plain += [string]$Word }
+    if ([string]$Word -match '(?s)^(name|target|filter|minutes|need|idle|queue|max|extra|command|kind|log|force|livecoding)=(.*)$') { $Options[$Matches[1]] = $Matches[2] } else { $Plain += [string]$Word }
 }
 $Verb = [string]$Plain[0]
 $Subject = [string]$Plain[1]
