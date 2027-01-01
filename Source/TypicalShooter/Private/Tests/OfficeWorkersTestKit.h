@@ -86,6 +86,7 @@ namespace OfficeWorkersTest
 		Kit->SkinTones = {FLinearColor::White, FLinearColor::Gray, FLinearColor::Black};
 		Kit->Clothes.SetNum(2);
 		Kit->ColorParameters = {TEXT("Hair"), TEXT("Skin"), TEXT("Shirt"), TEXT("Trousers"), TEXT("SecondLayer")};
+		Kit->Neck = {TEXT("Port"), TEXT("Glow"), 1.f};
 		return Kit;
 	}
 }

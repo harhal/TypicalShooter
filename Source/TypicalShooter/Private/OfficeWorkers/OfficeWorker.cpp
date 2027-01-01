@@ -49,6 +49,7 @@ void AOfficeWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AOfficeWorker, Look);
 	DOREPLIFETIME(AOfficeWorker, Activity);
+	DOREPLIFETIME(AOfficeWorker, bNeckGlowing);
 }
 
 void AOfficeWorker::BeginPlay()
@@ -77,6 +78,15 @@ void AOfficeWorker::SetActivity(UOfficeWorkerActivity* NewActivity)
 	}
 }
 
+void AOfficeWorker::SetNeckGlowing(bool bGlowing)
+{
+	if (HasAuthority() && bNeckGlowing != bGlowing)
+	{
+		bNeckGlowing = bGlowing;
+		OnRep_NeckGlowing();
+	}
+}
+
 USkeletalMeshComponent* AOfficeWorker::GetPartMesh(EOfficeWorkerSlot Slot) const
 {
 	switch (Slot)
@@ -100,6 +110,16 @@ void AOfficeWorker::OnRep_Look()
 	if (Kit && Look.IsPicked())
 	{
 		OfficeWorkerDressing::Dress(*this, *Kit, Look);
+		// Dressing brings new materials, and the light may have come over the network before the look.
+		OnRep_NeckGlowing();
+	}
+}
+
+void AOfficeWorker::OnRep_NeckGlowing()
+{
+	if (Kit && Look.IsPicked())
+	{
+		OfficeWorkerDressing::LightNeck(*this, *Kit, bNeckGlowing);
 	}
 }
 

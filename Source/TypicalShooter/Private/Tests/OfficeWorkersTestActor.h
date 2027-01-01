@@ -6,7 +6,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
+#include "Materials/MaterialInterface.h"
 #include "OfficeWorkers/OfficeWorker.h"
 #include "OfficeWorkers/OfficeWorkerKit.h"
 
@@ -34,6 +36,14 @@ namespace OfficeWorkersTest
 			Worker->FinishSpawning(FTransform(Location));
 		}
 		return Worker;
+	}
+
+	/** How strongly the inserts of the neck implant glow on this machine; -1 = the material has no such parameter. */
+	inline float NeckGlow(const AOfficeWorker& Worker)
+	{
+		float Glow = -1.f;
+		const UMaterialInterface* Material = Worker.GetPartMesh(EOfficeWorkerSlot::NeckImplant)->GetMaterial(0);
+		return Material && Material->GetScalarParameterValue(Worker.GetKit()->Neck.GlowParameter, Glow) ? Glow : -1.f;
 	}
 }
 

@@ -93,3 +93,8 @@ void OfficeWorkerDressing::Dress(const AOfficeWorker& Worker, const UOfficeWorke
 		Body->SetRelativeScale3D(FVector(Part->Scale));
 	}
 }
+
+void OfficeWorkerDressing::LightNeck(const AOfficeWorker& Worker, const UOfficeWorkerKit& Kit, bool bGlows)
+{
+	Worker.GetPartMesh(EOfficeWorkerSlot::NeckImplant)->SetScalarParameterValueOnMaterials(Kit.Neck.GlowParameter, bGlows ? Kit.Neck.Glow : 0.f);
+}

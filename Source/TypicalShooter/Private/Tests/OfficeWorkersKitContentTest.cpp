@@ -89,6 +89,8 @@ bool FOfficeWorkersKitContentTest::RunTest(const FString& Parameters)
 	for (const FOfficeWorkerBody& Body : Kit->Bodies)
 	{
 		TestMesh(*this, Body, Skeleton);
+		const USkeletalMesh* BodyMesh = Body.Mesh.Get();
+		TestTrue(Body.Name.ToString() + TEXT(": a socket at the front of its neck implant"), BodyMesh && BodyMesh->FindSocket(Kit->Neck.PortSocket));
 	}
 	for (const EOfficeWorkerSlot Slot : OfficeWorkersTest::Slots)
 	{

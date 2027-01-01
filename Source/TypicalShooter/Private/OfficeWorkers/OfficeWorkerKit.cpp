@@ -156,6 +156,14 @@ TArray<FString> UOfficeWorkerKit::FindProblems() const
 			Problems.Add(PROBLEM_TEXT(TEXT("A colour has no material parameter")));
 		}
 	}
+	if (Neck.PortSocket.IsNone())
+	{
+		Problems.Add(PROBLEM_TEXT(TEXT("The neck has no socket")));
+	}
+	if (Neck.GlowParameter.IsNone() || Neck.Glow <= 0.f)
+	{
+		Problems.Add(PROBLEM_TEXT(TEXT("The neck implant cannot glow")));
+	}
 	return Problems;
 }
 

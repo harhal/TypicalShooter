@@ -120,6 +120,25 @@ struct TYPICALSHOOTER_API FOfficeWorkerColorParameters
 	FName SecondLayer;
 };
 
+/** What something put on the neck implant needs (R20, R25). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerNeck
+{
+	GENERATED_BODY()
+
+	/** The socket of every body at the front of the neck implant: X away from the neck, Z up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Neck")
+	FName PortSocket;
+
+	/** The scalar parameter of the implant's material that lights its inserts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Neck")
+	FName GlowParameter;
+
+	/** How strongly the inserts glow when they do. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Neck", meta = (ClampMin = "0"))
+	float Glow = 0.f;
+};
+
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API UOfficeWorkerKit : public UPrimaryDataAsset
 {
@@ -159,6 +178,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants", meta = (TitleProperty = "Name"))
 	TArray<FOfficeWorkerWearable> LegImplants;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants")
+	FOfficeWorkerNeck Neck;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules")
 	TArray<FOfficeWorkerForbiddenPair> ForbiddenPairs;

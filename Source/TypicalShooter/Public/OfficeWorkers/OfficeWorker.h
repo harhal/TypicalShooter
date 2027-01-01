@@ -31,6 +31,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Office Worker")
 	const FOfficeWorkerLook& GetLook() const { return Look; }
 
+	/** The inserts of the neck implant glow on every machine; matt by default (R25). */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Office Worker")
+	void SetNeckGlowing(bool bGlowing);
+
+	UFUNCTION(BlueprintPure, Category = "Office Worker")
+	bool IsNeckGlowing() const { return bNeckGlowing; }
+
 	/** What the worker does now; the animation blueprint asks. */
 	UFUNCTION(BlueprintPure, Category = "Office Worker")
 	UOfficeWorkerActivity* GetActivity() const { return Activity; }
@@ -53,6 +60,9 @@ protected:
 private:
 	UFUNCTION()
 	void OnRep_Look();
+
+	UFUNCTION()
+	void OnRep_NeckGlowing();
 
 	/** What stops everybody. */
 	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
@@ -108,4 +118,7 @@ private:
 
 	UPROPERTY(VisibleInstanceOnly, ReplicatedUsing = OnRep_Look, Category = "Office Worker")
 	FOfficeWorkerLook Look;
+
+	UPROPERTY(VisibleInstanceOnly, ReplicatedUsing = OnRep_NeckGlowing, Category = "Office Worker")
+	bool bNeckGlowing = false;
 };

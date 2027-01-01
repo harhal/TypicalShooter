@@ -61,6 +61,26 @@ bool FOfficeWorkersActorPartsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOfficeWorkersActorNeckGlowsTest, "TypicalShooter.OfficeWorkers.Actor.NeckGlows", OfficeWorkersTest::Flags)
+bool FOfficeWorkersActorNeckGlowsTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	AOfficeWorker* Worker = OfficeWorkersTest::Spawn(*F.World, FVector::ZeroVector);
+	if (!TestNotNull(TEXT("A worker with a kit"), Worker ? Worker->GetKit() : nullptr))
+	{
+		return false;
+	}
+	const float Glow = Worker->GetKit()->Neck.Glow;
+	TestEqual(TEXT("Matt at first"), OfficeWorkersTest::NeckGlow(*Worker), 0.f);
+	Worker->SetNeckGlowing(true);
+	TestEqual(TEXT("Glows as the kit says"), OfficeWorkersTest::NeckGlow(*Worker), Glow);
+	Worker->PickLook(2);
+	TestEqual(TEXT("... in a new look too"), OfficeWorkersTest::NeckGlow(*Worker), Glow);
+	Worker->SetNeckGlowing(false);
+	TestEqual(TEXT("Matt again"), OfficeWorkersTest::NeckGlow(*Worker), 0.f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOfficeWorkersActorStopsShotsTest, "TypicalShooter.OfficeWorkers.Actor.StopsShots", OfficeWorkersTest::Flags)
 bool FOfficeWorkersActorStopsShotsTest::RunTest(const FString& Parameters)
 {

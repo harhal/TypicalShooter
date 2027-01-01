@@ -134,6 +134,8 @@ bool FOfficeWorkersKitProblemsTest::RunTest(const FString& Parameters)
 	TestOneProblem(TEXT("An implant without a mesh"), [](UOfficeWorkerKit& Kit) { Kit.ArmImplants[0].Mesh.Reset(); });
 	TestOneProblem(TEXT("An empty palette"), [](UOfficeWorkerKit& Kit) { Kit.SkinTones.Empty(); });
 	TestOneProblem(TEXT("A colour without a parameter"), [](UOfficeWorkerKit& Kit) { Kit.ColorParameters.Skin = NAME_None; });
+	TestOneProblem(TEXT("A neck without a socket"), [](UOfficeWorkerKit& Kit) { Kit.Neck.PortSocket = NAME_None; });
+	TestOneProblem(TEXT("A neck implant that cannot glow"), [](UOfficeWorkerKit& Kit) { Kit.Neck.Glow = 0.f; });
 	UOfficeWorkerKit* NoNeck = OfficeWorkersTest::MakeKit();
 	NoNeck->NeckImplants.Empty();
 	TestEqual(TEXT("A kit without a neck implant: a problem of every body"), NoNeck->FindProblems().Num(), NoNeck->Bodies.Num());

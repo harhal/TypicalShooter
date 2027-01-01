@@ -18,6 +18,7 @@ namespace OfficeWorkersReplicatesTest
 		const TActorIterator<AOfficeWorker> It(World);
 		return It && It->GetLook().IsPicked() && It->GetLook() == Original.GetLook() && It->GetActivity() == Original.GetActivity()
 			&& It->GetPartMesh(EOfficeWorkerSlot::Hair)->GetSkeletalMeshAsset() == Original.GetPartMesh(EOfficeWorkerSlot::Hair)->GetSkeletalMeshAsset()
+			&& It->IsNeckGlowing() == Original.IsNeckGlowing() && OfficeWorkersTest::NeckGlow(**It) == OfficeWorkersTest::NeckGlow(Original)
 			&& It->GetPartMesh(EOfficeWorkerSlot::Body)->GetSkeletalMeshAsset()
 			&& It->GetPartMesh(EOfficeWorkerSlot::NeckImplant)->GetSkeletalMeshAsset()
 			&& It->GetPartMesh(EOfficeWorkerSlot::NeckImplant)->GetSkeletalMeshAsset() == Original.GetPartMesh(EOfficeWorkerSlot::NeckImplant)->GetSkeletalMeshAsset();
@@ -41,13 +42,14 @@ bool FOfficeWorkersReplicatesTest::RunTest(const FString& Parameters)
 		return Worker->IsValid();
 	});
 	WaitUntil(this, Scene, TEXT("Both see the same person"), 10.0, AllSeeTheSame);
-	WaitUntil(this, Scene, TEXT("The look and the activity change"), 1.0, [this, Worker]()
+	WaitUntil(this, Scene, TEXT("The look, the activity and the light of the neck change"), 1.0, [this, Worker]()
 	{
 		// Nothing to do differs from the activity of the blueprint, which every machine has without the network.
 		TestNotNull(TEXT("The blueprint has an activity"), (*Worker)->GetActivity());
 		(*Worker)->SetActivity(nullptr);
 		const FOfficeWorkerLook Before = (*Worker)->GetLook();
 		(*Worker)->PickLook(2);
+		(*Worker)->SetNeckGlowing(true);
 		return !((*Worker)->GetLook() == Before);
 	});
 	WaitUntil(this, Scene, TEXT("Both see the new ones"), 10.0, AllSeeTheSame);
