@@ -68,10 +68,10 @@
 - Отвергнуто: разводить кости нынешних тел без разреза — мягкие части (ткань, шланги, хвост) натянутся между ними.
 
 ## План итераций
-- [ ] 1. Состав врага в блюпринтах, событие «лежит» различает «только что» и «уже давно» (R11) — тест: `TypicalShooter.Enemies.Death.EveryTypeHasItsComposition`, `.LateJoinerSeesItDone`
+- [x] 1. Состав врага в блюпринтах, событие «лежит» различает «только что» и «уже давно» (R11) — тест: `TypicalShooter.Enemies.Death.EveryTypeHasItsComposition`, `.LateJoinerSeesItDone`
 - [x] 2. Убитый в воздухе падает на пол (R2) — тест: `TypicalShooter.Enemies.Death.FallsToTheFloor`, `.NoFloorNoPile`
 - [x] 3. Демон сгорает: край огня в `M_EnemyPBR`, `M_HairStrands` и `M_Hologram`, три блюпринта (R3–R5) — тест: `TypicalShooter.Enemies.Death.DemonBurnsAway`; вид — снимки
-- [ ] 4. Груда хлама: остаётся от робота, предел, сеть (R7, R8, R10, R11) — тест: `TypicalShooter.Enemies.Death.RobotLeavesAPile`, `.DemonLeavesNothing`, `.OldestPileGoesFirst`, `.PileReplicates`
+- [x] 4. Груда хлама: остаётся от робота, предел, сеть (R7, R8, R10, R11) — тест: `TypicalShooter.Enemies.Death.RobotLeavesAPile`, `.DemonLeavesNothing`, `.OldestPileGoesFirst`, `.PileReplicates`
 - [x] 5. Проба на одном роботе, HR-ENF/07: разрез, клип, груда (R6) — тест: `TypicalShooter.Enemies.Death.RobotFallsApart`; снимки пользователю до остальных
 - [ ] 6. Имп-дрон, клещ, гончая, серые враги (R6, R8) — тест: `TypicalShooter.Enemies.Death.PartsAreWhole`
 - [ ] 7. EX-17: разрез, клип, груда, контейнеры рядом, ядра достаются (R9) — тест: `TypicalShooter.Enemies.Centaur.Mesh.FallsApart` (вместо `.FallsDead`), `.ContainersLieBesideThePile`
@@ -107,7 +107,7 @@
 
 ## Тесты
 `TypicalShooter.Enemies.Death.*` (`EnemiesDeathRemainsTest.cpp`): состав у всех типов, падение на пол, груда, предел, демон без остатков; `EnemiesDeathBurnTest.cpp` — демон сгорает; `EnemiesDeathPartsTest.cpp` — робот рассыпается (новый робот
-добавляется в его список). Груда без вида — `TestScrapPile.h`.
+добавляется в его список); `EnemiesDeathNetTest.cpp` — груда и части по сети, вошедший позже не видит падения. Груда без вида — `TestScrapPile.h`.
 
 ## Ограничения и грабли
 - Гончую DM-DH сменит мусорщик с новой моделью (CorporateEcosystem D15): её разрез и клип тогда выбрасываются, поэтому она в конце очереди.

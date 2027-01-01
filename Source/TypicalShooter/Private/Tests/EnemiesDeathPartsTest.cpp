@@ -6,29 +6,13 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Animation/DeathRagdollComponent.h"
-#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyDeathComponent.h"
 #include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapPileSubsystem.h"
+#include "Tests/EnemiesDeathPartsLook.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
-
-namespace EnemiesDeathPartsTest
-{
-	/** A second body is seen in the place of the whole one. A weapon hangs on a hand of either and is not a body. */
-	bool ShowsParts(const AEnemyCharacter& Enemy)
-	{
-		for (const USkeletalMeshComponent* Mesh : TInlineComponentArray<USkeletalMeshComponent*>(&Enemy))
-		{
-			if (Mesh != Enemy.GetMesh() && Mesh->GetAttachParent() == Enemy.GetMesh()->GetAttachParent() && Mesh->GetSkeletalMeshAsset() && Mesh->IsVisible() && !Mesh->bHiddenInGame)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPartsTest, "TypicalShooter.Enemies.Death.RobotFallsApart", ShootingTest::Flags)
 bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
