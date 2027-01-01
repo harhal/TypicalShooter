@@ -1,5 +1,6 @@
 #include "Materialization/MaterializationComponent.h"
 
+#include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Materialization/MaterializationSettings.h"
@@ -86,13 +87,21 @@ void UMaterializationComponent::GetBodySize(FVector& Floor, float& Radius, float
 {
 	const AActor& Body = *GetOwner();
 	float HalfHeight = 0.f;
-	Body.GetSimpleCollisionCylinder(Radius, HalfHeight);
 	FVector Centre = Body.GetActorLocation();
-	if (HalfHeight <= 0.f)
+	const UPrimitiveComponent* Root = Cast<UPrimitiveComponent>(Body.GetRootComponent());
+	if (Root && Root->IsCollisionEnabled())
 	{
-		// No collision of its own: what is seen of it.
+		Body.GetSimpleCollisionCylinder(Radius, HalfHeight);
+	}
+	else
+	{
+		// The origin says nothing about the middle of it: what collides of it, or else what is seen of it.
 		FVector Extent;
-		Body.GetActorBounds(false, Centre, Extent);
+		Body.GetActorBounds(true, Centre, Extent);
+		if (Extent.IsNearlyZero())
+		{
+			Body.GetActorBounds(false, Centre, Extent);
+		}
 		Radius = Extent.Size2D();
 		HalfHeight = Extent.Z;
 	}

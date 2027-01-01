@@ -88,6 +88,22 @@ bool FMaterializationProgressTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("It stands on its floor"), Floor.Equals(FVector(100.0, 0.0, 0.0), 0.1));
 	TestEqual(TEXT("All of it fits in the circle"), Radius, 50.f, 0.1f);
 	TestEqual(TEXT("As high as it is"), Height, 120.f, 0.1f);
+
+	// A prop: its origin lies on the floor and what it collides with hangs on a bare root.
+	UMaterializationComponent* Prop = S.Spawn();
+	USceneComponent* Root = NewObject<USceneComponent>(Prop->GetOwner());
+	Prop->GetOwner()->SetRootComponent(Root);
+	Root->RegisterComponent();
+	UBoxComponent* Body = NewObject<UBoxComponent>(Prop->GetOwner());
+	Body->SetBoxExtent(FVector(30.0, 40.0, 60.0));
+	Body->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+	Body->SetupAttachment(Root);
+	Body->SetRelativeLocation(FVector(0.0, 0.0, 60.0));
+	Body->RegisterComponent();
+	Prop->GetBodySize(Floor, Radius, Height);
+	TestTrue(TEXT("The prop stands on its floor"), Floor.Equals(FVector::ZeroVector, 0.1));
+	TestEqual(TEXT("The prop fits in the circle"), Radius, 50.f, 0.1f);
+	TestEqual(TEXT("The prop is as high as it is"), Height, 120.f, 0.1f);
 	return true;
 }
 
