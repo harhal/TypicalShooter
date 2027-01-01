@@ -11,6 +11,7 @@ struct FHitResult;
 
 /** bInstant: it was down before this machine saw it, skip how it fell. */
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnemyBodyDown, bool, bInstant);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEnemyBodyFall);
 
 UCLASS(ClassGroup = (Enemies))
 class TYPICALSHOOTER_API UEnemyDeathComponent : public UActorComponent
@@ -34,6 +35,14 @@ public:
 	/** Every machine, from OnDown on: a wall or an edge is where it would fall, so its body has to go this much aside while it falls, cm. */
 	UFUNCTION(BlueprintPure, Category = "Death")
 	FVector GetFallShift() const { return FallShift; }
+
+	/** Every machine: killed in the air it goes down, OnDown follows when it meets the floor. */
+	UPROPERTY(BlueprintAssignable, Category = "Death")
+	FEnemyBodyFall OnFall;
+
+	/** It is dead and has not met the floor yet. */
+	UFUNCTION(BlueprintPure, Category = "Death")
+	bool IsFalling() const { return bFell && !bDown; }
 
 	/** Every machine: the dead body lies on the floor. */
 	UPROPERTY(BlueprintAssignable, Category = "Death")
@@ -67,7 +76,14 @@ private:
 	FVector FindFallShift() const;
 
 	UFUNCTION()
+	void OnRep_Fell();
+
+	UFUNCTION()
 	void OnRep_Down();
+
+	/** It was killed in the air. Before bDown: a machine told both at once hears them in that order. */
+	UPROPERTY(ReplicatedUsing = OnRep_Fell)
+	bool bFell = false;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Down)
 	bool bDown = false;

@@ -404,12 +404,12 @@
 - **Тело имп-дрона** (`BP_Enemy_ImpDrone`): дрон-паук HELLCORP OR-13 Arachnomant (`SKM_Arachnomant`, 4 LOD, `MI_Arachnomant` от
   `M_EnemyPBR`): сфера с печатью в клетке — бак, восемь ног, четыре ротора. Сфера — отдельный
   меш (`Orb`, общее ядро `SM_NeoPlasmaCore`, 40 см, см. [NeoPlasma](NeoPlasma.md)) на кости `OrbBone` = `core`; её свечение плавно (`OrbGlowSpeed`) идёт к `StealthOrbGlow` /
-  `ActiveOrbGlow` / `DashOrbGlow` по режиму, у мёртвого до взрыва — как в рывке. Меш стоит на Z −30 (низ капсулы), поворот −90°, снаряды
+  `ActiveOrbGlow` / `DashOrbGlow` по режиму, у мёртвого до взрыва — как в рывке. Меш стоит на Z −32 (чуть ниже капсулы: движение держит её в 2 см над полом), поворот −90°, снаряды
   ловят его коллайдеры. Детали `Look` привязаны к костям: `Tank` — огонёк на лбу и низ сферы (`body`), `WingsFolded` / `WingsOpen` —
-  втулки роторов (`rotor_fl/fr/bl/br`), тёмные и светящиеся. Клип выбирает граф блюпринта на каждой машине (`Event Tick`, переменные
-  категории `Body Animation`): мёртв → `DeathClip`, Dash → `DashClip`, Active → `FlyClip`, Stealth → `WalkClip` быстрее
+  втулки роторов (`rotor_fl/fr/bl/br`), тёмные и светящиеся. Клип выбирает анимационный блюпринт `ABP_Arachnomant` на каждой машине
+  (переменные категории `Clips`): Dash → `DashClip`, Active → `FlyClip`, Stealth → `WalkClip` быстрее
   `WalkFromSpeed`, иначе `IdleClip`. Скорость шага = скорость дрона / `WalkClipSpeed` (99 см/с — скорость, при которой лапы не
-  скользят). Убитый падает рэгдоллом. Низ клетки — две челюсти на петлях у кольца (`cage_front`, `cage_back`): раскрываются в клипах `TakeCore` / `PutCore`
+  скользят). Как он умирает — [DeathEffects](DeathEffects.md). Низ клетки — две челюсти на петлях у кольца (`cage_front`, `cage_back`): раскрываются в клипах `TakeCore` / `PutCore`
   ([NeoPlasma](NeoPlasma.md) R17), в игре их пока никто не вызывает. Скелет (47 костей) и рисунок шага — по пауку
   Panther-One с OpenGameArt (CC-BY 3.0, автора указывать: `SourceArt/Characters/Arachnomant/CREDITS.md`).
 - **Луч** (`Enemies/Types/EnemyBeamComponent.h`, R22): тонкий светящийся брусок (цвет `Color`, свечение — Enemy Look → `BeamGlow` × `GlowScale`),
@@ -559,7 +559,6 @@
 - [ ] Уклонение, прыжки с балконов.
 - [ ] Звук попадания в уязвимую зону: слот `UEnemyWeakSpotComponent::HitSound` есть, звук не назначен.
 - [ ] Имп-дрон: клипы переключаются без перехода (граф зовёт `PlayAnimation`).
-- [ ] Имп-дрон: клиент не видит `DeathClip` — `bDead` не реплицируется, если смерть застала дрона с горящим фитилём, у него продолжает играть прежний клип.
 - [ ] Имп-дрон: брелоки и кольца под телом качаются только в клипах, без физики.
 - [ ] PIE по сети пишет `FNetGUIDCache::SupportsObject: StaticMeshComponent … NOT Supported` на врагах всех типов
   (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`): по сети уходит ссылка на компонент, созданный в рантайме. Найти, кто её шлёт.

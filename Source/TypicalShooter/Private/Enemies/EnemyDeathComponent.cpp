@@ -18,6 +18,7 @@ UEnemyDeathComponent::UEnemyDeathComponent()
 void UEnemyDeathComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UEnemyDeathComponent, bFell);
 	DOREPLIFETIME(UEnemyDeathComponent, bDown);
 	DOREPLIFETIME(UEnemyDeathComponent, FallShift);
 }
@@ -42,10 +43,13 @@ float UEnemyDeathComponent::Begin(const bool bFalls)
 		LieDown();
 		return 0.f;
 	}
+	bFell = true;
 	RemoveCollision();
 	Body.LandedDelegate.AddUniqueDynamic(this, &UEnemyDeathComponent::HandleLanded);
 	Movement.bRunPhysicsWithNoController = true;
 	Movement.SetMovementMode(MOVE_Falling);
+	OnFall.Broadcast();
+	Body.ForceNetUpdate();
 	return EstimateFallTime();
 }
 
@@ -89,6 +93,16 @@ FVector UEnemyDeathComponent::FindFallShift() const
 	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
 	return Fall.IsZero() ? FVector::ZeroVector
 		: FloorSearch::FindRoomAside(*GetWorld(), GetOwner()->GetActorLocation(), Fall, Settings.FloorReach, {Settings.Room, Settings.StepHeight, Settings.RoomTries}) - Fall;
+}
+
+void UEnemyDeathComponent::OnRep_Fell()
+{
+	// Before BeginPlay: who listens asks IsFalling then.
+	if (HasBegunPlay())
+	{
+		RemoveCollision();
+		OnFall.Broadcast();
+	}
 }
 
 void UEnemyDeathComponent::OnRep_Down()
