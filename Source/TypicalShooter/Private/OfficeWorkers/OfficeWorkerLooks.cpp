@@ -15,7 +15,10 @@ namespace OfficeWorkerLookPicking
 		Accessory,
 		HairColor,
 		SkinTone,
-		Clothes
+		Clothes,
+		// New ones go to the end: the place is a part of the seed of a decision.
+		NeckImplant,
+		ExtraImplants
 	};
 
 	struct FWearableDecision
@@ -64,6 +67,52 @@ namespace OfficeWorkerLookPicking
 		return Fitting.IsNone() ? PickPart(Kit, FOfficeWorkerLook(), EOfficeWorkerSlot::Body, Kit.Bodies, Stream) : Fitting;
 	}
 
+	/** One more implant in one of the free places, which is free no longer. */
+	void PickExtraImplant(const UOfficeWorkerKit& Kit, const TMap<EOfficeWorkerSlot, FName>& HandSet, TArray<EOfficeWorkerSlot>& Free, FRandomStream& Stream,
+		FOfficeWorkerLook& Look)
+	{
+		TArray<TPair<EOfficeWorkerSlot, FName>> Implants;
+		TArray<float> Weights;
+		for (const EOfficeWorkerSlot Slot : Free)
+		{
+			for (const FOfficeWorkerWearable& Implant : Kit.GetWearables(Slot))
+			{
+				Implants.Emplace(Slot, Implant.Name);
+				Weights.Add(Fits(Kit, Look, Slot, Implant.Name) ? Implant.Weight : 0.f);
+			}
+		}
+		const int32 Index = WeightedRandom::PickIndex(Stream, Weights);
+		if (!Implants.IsValidIndex(Index))
+		{
+			return;
+		}
+		const TPair<EOfficeWorkerSlot, FName>& Implant = Implants[Index];
+		Free.Remove(Implant.Key);
+		// A place decided by hand keeps its part, and the other places do not get an implant instead.
+		if (!HandSet.Contains(Implant.Key))
+		{
+			Look.SetPart(Implant.Key, Implant.Value);
+		}
+	}
+
+	/** The implants besides the one on the neck: none, one or two, each in a place of its own (R22). */
+	void PickExtraImplants(const UOfficeWorkerKit& Kit, const TMap<EOfficeWorkerSlot, FName>& HandSet, int32 Seed, FOfficeWorkerLook& Look)
+	{
+		FRandomStream Stream = MakeStream(Seed, EDecision::ExtraImplants);
+		if (Stream.FRand() < Kit.NoImplantChance)
+		{
+			return;
+		}
+		const bool bSecond = Stream.FRand() < Kit.SecondImplantChance;
+		TArray<EOfficeWorkerSlot> Free = {EOfficeWorkerSlot::HeadImplant, EOfficeWorkerSlot::EyeImplant, EOfficeWorkerSlot::JawImplant,
+			EOfficeWorkerSlot::ArmImplant, EOfficeWorkerSlot::LegImplant};
+		PickExtraImplant(Kit, HandSet, Free, Stream, Look);
+		if (bSecond)
+		{
+			PickExtraImplant(Kit, HandSet, Free, Stream, Look);
+		}
+	}
+
 	int32 PickColor(int32 Num, int32 Seed, EDecision Decision)
 	{
 		return Num > 0 ? MakeStream(Seed, Decision).RandHelper(Num) : INDEX_NONE;
@@ -86,7 +135,8 @@ FOfficeWorkerLook OfficeWorkerLooks::Pick(const UOfficeWorkerKit& Kit, const TMa
 		{EOfficeWorkerSlot::Hair, EDecision::Hair, 0.f},
 		{EOfficeWorkerSlot::Beard, EDecision::Beard, Kit.NoBeardChance},
 		{EOfficeWorkerSlot::Glasses, EDecision::Glasses, Kit.NoGlassesChance},
-		{EOfficeWorkerSlot::Accessory, EDecision::Accessory, Kit.NoAccessoryChance}};
+		{EOfficeWorkerSlot::Accessory, EDecision::Accessory, Kit.NoAccessoryChance},
+		{EOfficeWorkerSlot::NeckImplant, EDecision::NeckImplant, 0.f}};
 	for (const FWearableDecision& Each : Decisions)
 	{
 		if (HandSet.Contains(Each.Slot))
@@ -99,6 +149,7 @@ FOfficeWorkerLook OfficeWorkerLooks::Pick(const UOfficeWorkerKit& Kit, const TMa
 			Look.SetPart(Each.Slot, PickPart(Kit, Look, Each.Slot, Kit.GetWearables(Each.Slot), Stream));
 		}
 	}
+	PickExtraImplants(Kit, HandSet, Seed, Look);
 	Look.HairColor = PickColor(Kit.HairColors.Num(), Seed, EDecision::HairColor);
 	Look.SkinTone = PickColor(Kit.SkinTones.Num(), Seed, EDecision::SkinTone);
 	Look.Clothes = PickColor(Kit.Clothes.Num(), Seed, EDecision::Clothes);

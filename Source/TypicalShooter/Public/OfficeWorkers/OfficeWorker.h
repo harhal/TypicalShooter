@@ -31,6 +31,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Office Worker")
 	const FOfficeWorkerLook& GetLook() const { return Look; }
 
+	/** The inserts of the neck implant glow on every machine; matt by default (R25). */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Office Worker")
+	void SetNeckGlowing(bool bGlowing);
+
+	UFUNCTION(BlueprintPure, Category = "Office Worker")
+	bool IsNeckGlowing() const { return bNeckGlowing; }
+
 	/** What the worker does now; the animation blueprint asks. */
 	UFUNCTION(BlueprintPure, Category = "Office Worker")
 	UOfficeWorkerActivity* GetActivity() const { return Activity; }
@@ -54,6 +61,9 @@ private:
 	UFUNCTION()
 	void OnRep_Look();
 
+	UFUNCTION()
+	void OnRep_NeckGlowing();
+
 	/** What stops everybody. */
 	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
 	TObjectPtr<UCapsuleComponent> Obstacle;
@@ -73,6 +83,24 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
 	TObjectPtr<USkeletalMeshComponent> Accessory;
 
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> NeckImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> HeadImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> EyeImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> JawImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> ArmImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> LegImplant;
+
 	/** The parts to choose from; required. */
 	UPROPERTY(EditAnywhere, Category = "Office Worker")
 	TObjectPtr<UOfficeWorkerKit> Kit;
@@ -90,4 +118,7 @@ private:
 
 	UPROPERTY(VisibleInstanceOnly, ReplicatedUsing = OnRep_Look, Category = "Office Worker")
 	FOfficeWorkerLook Look;
+
+	UPROPERTY(VisibleInstanceOnly, ReplicatedUsing = OnRep_NeckGlowing, Category = "Office Worker")
+	bool bNeckGlowing = false;
 };

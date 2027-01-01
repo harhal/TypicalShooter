@@ -19,7 +19,13 @@ namespace OfficeWorkersTest
 	constexpr int32 Everybody = MaleOnes | FemaleOnes;
 
 	inline const TArray<EOfficeWorkerSlot> Slots = {EOfficeWorkerSlot::Body, EOfficeWorkerSlot::Hair, EOfficeWorkerSlot::Beard,
-		EOfficeWorkerSlot::Glasses, EOfficeWorkerSlot::Accessory};
+		EOfficeWorkerSlot::Glasses, EOfficeWorkerSlot::Accessory, EOfficeWorkerSlot::NeckImplant, EOfficeWorkerSlot::HeadImplant,
+		EOfficeWorkerSlot::EyeImplant, EOfficeWorkerSlot::JawImplant, EOfficeWorkerSlot::ArmImplant,
+		EOfficeWorkerSlot::LegImplant};
+
+	/** The places of the implants only some have. */
+	inline const TArray<EOfficeWorkerSlot> ExtraImplantSlots = {EOfficeWorkerSlot::HeadImplant, EOfficeWorkerSlot::EyeImplant,
+		EOfficeWorkerSlot::JawImplant, EOfficeWorkerSlot::ArmImplant, EOfficeWorkerSlot::LegImplant};
 
 	inline TSoftObjectPtr<USkeletalMesh> AnyMesh(FName Name)
 	{
@@ -55,15 +61,32 @@ namespace OfficeWorkersTest
 		Kit->Beards = {Wearable(TEXT("ShortBeard"), MaleOnes), Wearable(TEXT("LongBeard"), MaleOnes)};
 		Kit->Glasses = {Wearable(TEXT("RoundGlasses"), Everybody), Wearable(TEXT("SquareGlasses"), Everybody)};
 		Kit->Accessories = {Wearable(TEXT("Hat"), Everybody), Wearable(TEXT("Headphones"), Everybody)};
-		Kit->ForbiddenPairs.AddDefaulted_GetRef().First = TEXT("Hat");
-		Kit->ForbiddenPairs.Last().Second = TEXT("FemaleBun");
+		Kit->NeckImplants = {Wearable(TEXT("Neck"), Everybody)};
+		Kit->HeadImplants = {Wearable(TEXT("Temple"), Everybody), Wearable(TEXT("Skull"), Everybody)};
+		Kit->EyeImplants = {Wearable(TEXT("BlackEye"), Everybody)};
+		Kit->JawImplants = {Wearable(TEXT("Jaw"), Everybody)};
+		Kit->ArmImplants = {Wearable(TEXT("Hand"), Everybody), Wearable(TEXT("Forearm"), Everybody, {TEXT("Woman"), TEXT("Anybody")})};
+		Kit->LegImplants = {Wearable(TEXT("Shin"), Everybody)};
+		const auto Forbid = [Kit](FName First, FName Second)
+		{
+			FOfficeWorkerForbiddenPair& Pair = Kit->ForbiddenPairs.AddDefaulted_GetRef();
+			Pair.First = First;
+			Pair.Second = Second;
+		};
+		Forbid(TEXT("Hat"), TEXT("FemaleBun"));
+		Forbid(TEXT("Hat"), TEXT("Temple"));
+		Forbid(TEXT("Skull"), TEXT("CommonHair"));
+		Forbid(TEXT("Jaw"), TEXT("LongBeard"));
 		Kit->NoBeardChance = 0.5f;
 		Kit->NoGlassesChance = 0.5f;
 		Kit->NoAccessoryChance = 0.5f;
+		Kit->NoImplantChance = 0.5f;
+		Kit->SecondImplantChance = 0.2f;
 		Kit->HairColors = {FLinearColor::Black, FLinearColor::Gray};
 		Kit->SkinTones = {FLinearColor::White, FLinearColor::Gray, FLinearColor::Black};
 		Kit->Clothes.SetNum(2);
 		Kit->ColorParameters = {TEXT("Hair"), TEXT("Skin"), TEXT("Shirt"), TEXT("Trousers"), TEXT("SecondLayer")};
+		Kit->Neck = {TEXT("Port"), TEXT("Glow"), 1.f};
 		return Kit;
 	}
 }
