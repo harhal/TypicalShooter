@@ -116,7 +116,7 @@ bool FEnemiesDeathNoFloorTest::RunTest(const FString& Parameters)
 	AEnemyCharacter* Enemy = Spawn(F, EEnemyComposition::Robot);
 	KillInTheAir(F, *Enemy);
 	const TWeakObjectPtr<AEnemyCharacter> Body = Enemy;
-	F.Tick(1.f);
+	F.Tick(FMath::Sqrt(2.f * GetDefault<UScrapSettings>()->FloorReach / 980.f) + Body->DeathLifeSpan + 0.2f); // as long as a fall that ends on a floor
 	TestFalse(TEXT("It fell out of the level"), Body.IsValid());
 	TestEqual(TEXT("No pile hangs in the air"), Piles(F).Num(), 0);
 	return true;
