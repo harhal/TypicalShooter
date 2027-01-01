@@ -6,6 +6,7 @@
 #include "Enemies/Abilities/EnemyStaggerEffect.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyPhasesComponent.h"
 #include "Engine/World.h"
 #include "Push/PushableComponent.h"
 #include "Shooting/HealthAttributeSet.h"
@@ -39,6 +40,7 @@ void UEnemyStaggerComponent::BeginPlay()
 	if (AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner()))
 	{
 		Enemy->GetPushable()->GetStunnedDelegate().AddUObject(this, &UEnemyStaggerComponent::Stun);
+		Enemy->GetPushable()->StunTimeScale.BindWeakLambda(Enemy, [Enemy] { return UEnemyPhasesComponent::Of(Enemy).StunScale; });
 		Enemy->GetDiedDelegate().AddUObject(this, &UEnemyStaggerComponent::EndStun);
 	}
 }

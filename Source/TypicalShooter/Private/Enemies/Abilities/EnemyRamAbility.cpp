@@ -7,6 +7,7 @@
 #include "Enemies/Types/EnemyCentaur.h"
 #include "GameFramework/Character.h"
 #include "Misc/DataValidation.h"
+#include "Push/PushableComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
@@ -115,7 +116,7 @@ void UEnemyRamAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds)
 	}
 	if (TankDamage >= TankBreakShare * Enemy.GetHealth()->GetMaxHealth())
 	{
-		Centaur->Stun(); // ends this use
+		BreakRam(Enemy);
 	}
 	else if (Step == EStep::Pawing)
 	{
@@ -124,6 +125,15 @@ void UEnemyRamAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds)
 	else
 	{
 		RunInto(*Centaur, DeltaSeconds);
+	}
+}
+
+void UEnemyRamAbility::BreakRam(const AEnemyCharacter& Enemy)
+{
+	// The stun ends this use; who cannot be stunned now just stops.
+	if (!Enemy.GetPushable()->StunAtOnce())
+	{
+		Break();
 	}
 }
 
@@ -146,7 +156,7 @@ void UEnemyRamAbility::RunInto(AEnemyCentaur& Centaur, const float DeltaSeconds)
 	}
 	if (Path.bWall)
 	{
-		Centaur.Stun(); // ends this use
+		BreakRam(Centaur);
 	}
 	else if (Path.Player)
 	{

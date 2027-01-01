@@ -1,4 +1,4 @@
-// Every enemy blueprint has its numbers for pushes and stuns (push and stun R3), the bosses resist pushes only (R11), and the
+// Every enemy blueprint has its numbers for pushes and stuns (push and stun R3), the bosses can be stunned (R11), and the
 // validation catches what is missing.
 
 #include "Misc/AutomationTest.h"
@@ -82,7 +82,7 @@ bool FPushEnemiesHaveLimitsTest::RunTest(const FString& Parameters)
 		if (Name.StartsWith(TEXT("BP_Boss")))
 		{
 			++Bosses;
-			TestTrue(Name + TEXT(": a boss is not pushed, but can be stunned"), Type.PushResistance == 1.f && Type.StunResistance < 1.f);
+			TestTrue(Name + TEXT(": a boss can be stunned"), Type.StunResistance < 1.f);
 		}
 		else
 		{

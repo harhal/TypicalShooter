@@ -7,27 +7,52 @@
 #include "Push/PushMovement.h"
 #include "Push/PushSettings.h"
 
+bool UPushableComponent::IsClosed() const
+{
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	return !Character || !Character->HasAuthority() || Character->IsActorBeingDestroyed() || (CanBePushed.IsBound() && !CanBePushed.Execute());
+}
+
+FPushableSettings UPushableComponent::GetSettingsNow() const
+{
+	FPushableSettings Now = Settings;
+	Now.StunDuration *= StunTimeScale.IsBound() ? StunTimeScale.Execute() : 1.f;
+	return Now;
+}
+
 void UPushableComponent::Take(const FPush& Push)
 {
-	ACharacter* Character = Cast<ACharacter>(GetOwner());
-	if (!Character || !Character->HasAuthority() || Character->IsActorBeingDestroyed()
-		|| (CanBePushed.IsBound() && !CanBePushed.Execute()))
+	if (IsClosed())
 	{
 		return;
 	}
 	const FPushRules& Rules = GetDefault<UPushSettings>()->Rules;
 	const double Now = GetWorld()->GetTimeSeconds();
 	const FPushAnswer Answer = PushMeter.Add(Push.Strength, Now, Settings, Rules);
-	if (StunMeter.Add(Push.Stun + Answer.ToStun, Now, Settings, Rules))
+	const FPushableSettings StunSettings = GetSettingsNow();
+	if (StunMeter.Add(Push.Stun + Answer.ToStun, Now, StunSettings, Rules))
 	{
 		// Before the push moves it: an attack that breaks off may stop the character.
-		StunnedDelegate.Broadcast(Settings.StunDuration);
+		StunnedDelegate.Broadcast(StunSettings.StunDuration);
 	}
 	if (Answer.Accepted > 0.f)
 	{
-		PushMovement::Start(*Character, Push.Direction.GetSafeNormal2D() * Answer.Accepted, Push.Lift * Answer.Accepted / Push.Strength,
+		PushMovement::Start(*CastChecked<ACharacter>(GetOwner()), Push.Direction.GetSafeNormal2D() * Answer.Accepted, Push.Lift * Answer.Accepted / Push.Strength,
 			Rules.PushDuration);
 	}
+}
+
+bool UPushableComponent::StunAtOnce()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (IsClosed() || StunMeter.IsStunned(Now))
+	{
+		return false;
+	}
+	const FPushableSettings StunSettings = GetSettingsNow();
+	StunMeter.Start(Now, StunSettings, GetDefault<UPushSettings>()->Rules);
+	StunnedDelegate.Broadcast(StunSettings.StunDuration);
+	return true;
 }
 
 #if WITH_EDITOR

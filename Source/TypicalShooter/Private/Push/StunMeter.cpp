@@ -16,14 +16,14 @@ bool FStunMeter::Add(const float Stun, const double Now, const FPushableSettings
 	{
 		return false;
 	}
-	Start(Now, Settings.StunDuration, Rules);
+	Start(Now, Settings, Rules);
 	return true;
 }
 
-void FStunMeter::Start(const double Now, const float Duration, const FPushRules& Rules)
+void FStunMeter::Start(const double Now, const FPushableSettings& Settings, const FPushRules& Rules)
 {
 	Buildup = 0.f;
-	StunEnd = Now + Duration;
+	StunEnd = Now + Settings.StunDuration;
 	GuardEnd = StunEnd + Rules.StunGuardTime;
 }
 

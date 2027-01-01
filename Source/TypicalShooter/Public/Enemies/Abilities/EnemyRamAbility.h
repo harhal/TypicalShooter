@@ -106,6 +106,8 @@ private:
 	/** The boss's animation goes on to Act. */
 	void Show(EEnemyCentaurAct Act, float Duration = 0.f) const;
 	void TurnToTarget(AEnemyCharacter& Enemy, float DeltaSeconds) const;
+	/** A wall or too much damage to the tanks: it is stunned. */
+	void BreakRam(const AEnemyCharacter& Enemy);
 	void RunInto(AEnemyCentaur& Centaur, float DeltaSeconds);
 	void HitPlayer(const AEnemyCentaur& Centaur, APawn& Player);
 	void HandleTankDamaged(float Damage);
