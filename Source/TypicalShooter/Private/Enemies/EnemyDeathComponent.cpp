@@ -2,6 +2,7 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
+#include "Floor/FloorSearch.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
@@ -18,6 +19,7 @@ void UEnemyDeathComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UEnemyDeathComponent, bDown);
+	DOREPLIFETIME(UEnemyDeathComponent, FallShift);
 }
 
 void UEnemyDeathComponent::BeginPlay()
@@ -69,10 +71,24 @@ void UEnemyDeathComponent::HandleLanded(const FHitResult& Floor)
 void UEnemyDeathComponent::LieDown()
 {
 	GetOwner<ACharacter>()->GetCharacterMovement()->DisableMovement();
+	FallShift = FindFallShift();
 	bDown = true;
 	RemoveCollision();
 	OnDown.Broadcast(false);
 	GetOwner()->ForceNetUpdate();
+}
+
+FVector UEnemyDeathComponent::GetFall() const
+{
+	return FRotator(0.0, GetOwner()->GetActorRotation().Yaw, 0.0).RotateVector(FVector(FallsTo, 0.0));
+}
+
+FVector UEnemyDeathComponent::FindFallShift() const
+{
+	const FVector Fall = GetFall();
+	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
+	return Fall.IsZero() ? FVector::ZeroVector
+		: FloorSearch::FindRoomAside(*GetWorld(), GetOwner()->GetActorLocation(), Fall, Settings.FloorReach, {Settings.Room, Settings.StepHeight, Settings.RoomTries}) - Fall;
 }
 
 void UEnemyDeathComponent::OnRep_Down()
@@ -103,6 +119,6 @@ void UEnemyDeathComponent::LeaveRemains() const
 	UScrapPileSubsystem* Piles = GetWorld()->GetSubsystem<UScrapPileSubsystem>();
 	if (Composition == EEnemyComposition::Robot && Piles)
 	{
-		Piles->Leave(Scrap, GetOwner()->GetActorLocation(), GetOwner()->GetActorRotation().Yaw);
+		Piles->Leave(Scrap, GetOwner()->GetActorLocation() + GetFall() + FallShift, GetOwner()->GetActorRotation().Yaw);
 	}
 }

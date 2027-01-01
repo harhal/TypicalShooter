@@ -32,6 +32,17 @@ namespace EnemiesDeathPartsTest
 		}
 		return Farthest;
 	}
+
+	/** Pieces that lie while the rest is still in the body. */
+	static int32 CountOnFloor(const AEnemyCharacter& Robot)
+	{
+		int32 Count = 0;
+		for (const FVector& Place : PlacesOfPieces(Robot))
+		{
+			Count += Place.Z - Robot.GetMesh()->GetComponentLocation().Z < 15.0 ? 1 : 0;
+		}
+		return Count;
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPartsTest, "TypicalShooter.Enemies.Death.RobotFallsApart", ShootingTest::Flags)
@@ -59,17 +70,20 @@ bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
-		const float Burnt = PlatingBurnt(*Robot);
-		TestTrue(FString::Printf(TEXT("%s: the plating burns"), Name), Robot->GetMesh()->IsVisible() && Burnt > 0.f);
+		TestTrue(FString::Printf(TEXT("%s: the plating is still on it"), Name), Robot->GetMesh()->IsVisible() && PlatingBurnt(*Robot) < 0.2f);
 		const int32 Pieces = ListPieces(*Robot).Num();
 		TestTrue(FString::Printf(TEXT("%s: it is %d pieces, enough for a heap"), Name, Pieces), Pieces >= 25);
-		const double Top = TopOfPieces(*Robot);
-		F.Tick(0.2f);
-		TestTrue(FString::Printf(TEXT("%s: the plating goes on burning"), Name), PlatingBurnt(*Robot) > Burnt);
-		F.Tick(0.7f);
-		TestEqual(FString::Printf(TEXT("%s: the plating is gone"), Name), PlatingBurnt(*Robot), 1.f);
-		TestTrue(FString::Printf(TEXT("%s: the pieces fell, top %.0f cm of %.0f"), Name, TopOfPieces(*Robot), Top), ShowsParts(*Robot) && TopOfPieces(*Robot) < 0.5 * Top);
+		F.Tick(0.15f);
+		TestTrue(FString::Printf(TEXT("%s: it takes fire while it still falls"), Name), PlatingBurnt(*Robot) > 0.f);
+		F.Tick(0.35f);
+		const double Head = Robot->GetMesh()->GetBoneLocation(TEXT("head")).Z - Robot->GetMesh()->GetComponentLocation().Z;
+		const int32 Dropped = CountOnFloor(*Robot);
+		TestTrue(FString::Printf(TEXT("%s: pieces drop out while it falls, %d of %d lie, its head is %.0f cm high"), Name, Dropped, Pieces, Head),
+			Dropped >= Pieces / 8 && Dropped < Pieces / 2 && Head > 45.0);
+		F.Tick(1.1f);
+		TestTrue(FString::Printf(TEXT("%s: the pieces fell, top %.0f cm"), Name, TopOfPieces(*Robot)), ShowsParts(*Robot) && TopOfPieces(*Robot) < 50.0);
 		F.Tick(Robot->GetLifeSpan() - 0.1f);
+		TestEqual(FString::Printf(TEXT("%s: the plating is gone before the body is"), Name), PlatingBurnt(*Robot), 1.f);
 		const TArray<FVector> Fell = PlacesOfPieces(*Robot);
 		const float Scrap = Robot->GetDeath()->Scrap;
 		const TWeakObjectPtr<AEnemyCharacter> Body = Robot;

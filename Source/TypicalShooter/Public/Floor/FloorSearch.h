@@ -13,4 +13,18 @@ namespace FloorSearch
 
 	/** The floor under the place Aside of From, if no wall is between them. */
 	TYPICALSHOOTER_API bool FindAside(const UWorld& World, const FVector& From, const FVector& Aside, double Reach, FHitResult& OutFloor);
+
+	/** What a place needs for something wide to lie there. */
+	struct FRoom
+	{
+		/** This far around its middle there is floor and no wall, cm. */
+		double Radius = 0.0;
+		/** The floor there is no higher or lower than this, cm. */
+		double Step = 0.0;
+		/** How finely the way to the place is searched. */
+		int32 Tries = 0;
+	};
+
+	/** The part of Aside something can go from From and still find Room on the same floor: all of it, less, or nothing. */
+	TYPICALSHOOTER_API FVector FindRoomAside(const UWorld& World, const FVector& From, const FVector& Aside, double Reach, const FRoom& Room);
 }

@@ -27,6 +27,14 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death", meta = (ClampMin = "0", EditCondition = "Composition == EEnemyComposition::Robot"))
 	float Scrap = 0.f;
 
+	/** Where the remains of the body lie once its fall is over, from where it stood, in its own axes, cm. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death", meta = (EditCondition = "Composition == EEnemyComposition::Robot"))
+	FVector2D FallsTo = FVector2D::ZeroVector;
+
+	/** Every machine, from OnDown on: a wall or an edge is where it would fall, so its body has to go this much aside while it falls, cm. */
+	UFUNCTION(BlueprintPure, Category = "Death")
+	FVector GetFallShift() const { return FallShift; }
+
 	/** Every machine: the dead body lies on the floor. */
 	UPROPERTY(BlueprintAssignable, Category = "Death")
 	FEnemyBodyDown OnDown;
@@ -54,10 +62,16 @@ private:
 
 	float EstimateFallTime() const;
 	void LieDown();
+	/** FallsTo in the world. */
+	FVector GetFall() const;
+	FVector FindFallShift() const;
 
 	UFUNCTION()
 	void OnRep_Down();
 
 	UPROPERTY(ReplicatedUsing = OnRep_Down)
 	bool bDown = false;
+
+	UPROPERTY(Replicated)
+	FVector_NetQuantize10 FallShift = FVector::ZeroVector;
 };

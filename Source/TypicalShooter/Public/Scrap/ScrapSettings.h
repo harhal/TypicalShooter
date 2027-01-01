@@ -40,6 +40,18 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
 	float ScatterDistance = 0.f;
 
+	/** Where a robot falls over there must be this much floor without a wall around its pile, or it slides back towards where it stood. */
+	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
+	float Room = 0.f;
+
+	/** Floor higher or lower than this is another floor. */
+	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "0", Units = "cm"))
+	float StepHeight = 0.f;
+
+	/** At how many places between where it stood and where it falls room is looked for. */
+	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "1"))
+	int32 RoomTries = 0;
+
 	/** In how many directions around a place for it is looked for. */
 	UPROPERTY(Config, EditAnywhere, Category = "Scrap", meta = (ClampMin = "1"))
 	int32 ScatterTries = 0;

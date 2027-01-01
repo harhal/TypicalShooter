@@ -168,7 +168,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScrapPilesProjectTest, "TypicalShooter.Scrap.P
 bool FScrapPilesProjectTest::RunTest(const FString& Parameters)
 {
 	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
-	TestTrue(TEXT("Every number is set"), Settings.MaxPiles > 0 && Settings.FloorReach > 0.f && Settings.MergeDistance > 0.f && Settings.ScatterDistance > 0.f && Settings.ScatterTries > 0);
+	TestTrue(TEXT("Every number is set"), Settings.MaxPiles > 0 && Settings.FloorReach > 0.f && Settings.MergeDistance > 0.f && Settings.ScatterDistance > 0.f && Settings.ScatterTries > 0
+		&& Settings.Room > 0.f && Settings.StepHeight > 0.f && Settings.RoomTries > 0);
 	const UClass* Class = Settings.PileClass.LoadSynchronous();
 	const UScrapPileShape* Shape = Class ? Class->GetDefaultObject<AScrapPile>()->GetPieces()->Shape.Get() : nullptr;
 	if (!TestNotNull(TEXT("The pile has a shape"), Shape))
