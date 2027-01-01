@@ -190,6 +190,8 @@ C++ хранит состояние и правила, поведение пиш
 - `UOfficeWorkerKit::FindPart(слот, имя)`, `GoTogether(...)` — часть и правила сочетаний.
 - `AOfficeWorker::PickLook(сид)`, `SetActivity(занятие)` — только сервер; облик и занятие видны на всех машинах. `GetLook()`, `GetActivity()`, `GetPartMesh(слот)` —
   на любой. Занятие должно быть ассетом: созданное на лету клиент не узнает.
+- `AOfficeWorker::SetNeckGlowing(bool)` — только сервер: вставки шейного импланта светятся на всех машинах; `IsNeckGlowing()` — на любой. Крепить к шее — к мешу
+  тела (`GetPartMesh(Body)`), сокет `GetKit()->Neck.PortSocket`.
 
 ## Кровь — `Blood/`
 - `UBloodSettings::GetRules()` — все числа крови одним ассетом; null, если проект его не задал.

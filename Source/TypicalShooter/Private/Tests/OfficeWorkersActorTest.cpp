@@ -24,7 +24,8 @@ bool FOfficeWorkersActorPartsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const AOfficeWorker* Worker = OfficeWorkersTest::Spawn(*F.World, FVector::ZeroVector, {{EOfficeWorkerSlot::Body, TEXT("M1")}, {EOfficeWorkerSlot::Hair, TEXT("U_H1")},
-		{EOfficeWorkerSlot::Beard, NAME_None}, {EOfficeWorkerSlot::Glasses, TEXT("G1")}, {EOfficeWorkerSlot::Accessory, TEXT("A1")}});
+		{EOfficeWorkerSlot::Beard, NAME_None}, {EOfficeWorkerSlot::Glasses, TEXT("G1")}, {EOfficeWorkerSlot::Accessory, TEXT("A1")},
+		{EOfficeWorkerSlot::JawImplant, TEXT("J1")}, {EOfficeWorkerSlot::ArmImplant, TEXT("R2")}});
 	const FOfficeWorkerLook& Look = Worker->GetLook();
 	TestTrue(TEXT("Dressed when it begins to play"), Look.IsPicked());
 	const USkeletalMeshComponent* Body = Worker->GetPartMesh(EOfficeWorkerSlot::Body);
@@ -43,6 +44,9 @@ bool FOfficeWorkersActorPartsTest::RunTest(const FString& Parameters)
 	const FName UnderHat = Kit->FindPart(EOfficeWorkerSlot::Accessory, TEXT("A1"))->MorphOfOthers;
 	TestEqual(TEXT("The hair lies under the hat"), Worker->GetPartMesh(EOfficeWorkerSlot::Hair)->GetMorphTarget(UnderHat), 1.f);
 
+	TestFalse(TEXT("It has a neck implant"), Look.GetPart(EOfficeWorkerSlot::NeckImplant).IsNone());
+	TestEqual(TEXT("The sleeve is rolled up over the forearm"), Body->GetMorphTarget(Kit->FindPart(EOfficeWorkerSlot::ArmImplant, TEXT("R2"))->MorphOfOthers), 1.f);
+
 	const FName HairParameter = Kit->ColorParameters.Hair;
 	const auto ColorOf = [Worker](EOfficeWorkerSlot Slot, int32 Index, FName Parameter)
 	{
@@ -54,6 +58,26 @@ bool FOfficeWorkersActorPartsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("... the brows too"), ColorOf(EOfficeWorkerSlot::Body, 1, HairParameter), Kit->HairColors[Look.HairColor]);
 	TestEqual(TEXT("The skin has its tone"), ColorOf(EOfficeWorkerSlot::Body, 0, Kit->ColorParameters.Skin), Kit->SkinTones[Look.SkinTone]);
 	TestEqual(TEXT("The shirt has its shade"), ColorOf(EOfficeWorkerSlot::Body, 0, Kit->ColorParameters.Shirt), Kit->Clothes[Look.Clothes].Shirt);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOfficeWorkersActorNeckGlowsTest, "TypicalShooter.OfficeWorkers.Actor.NeckGlows", OfficeWorkersTest::Flags)
+bool FOfficeWorkersActorNeckGlowsTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	AOfficeWorker* Worker = OfficeWorkersTest::Spawn(*F.World, FVector::ZeroVector);
+	if (!TestNotNull(TEXT("A worker with a kit"), Worker ? Worker->GetKit() : nullptr))
+	{
+		return false;
+	}
+	const float Glow = Worker->GetKit()->Neck.Glow;
+	TestEqual(TEXT("Matt at first"), OfficeWorkersTest::NeckGlow(*Worker), 0.f);
+	Worker->SetNeckGlowing(true);
+	TestEqual(TEXT("Glows as the kit says"), OfficeWorkersTest::NeckGlow(*Worker), Glow);
+	Worker->PickLook(2);
+	TestEqual(TEXT("... in a new look too"), OfficeWorkersTest::NeckGlow(*Worker), Glow);
+	Worker->SetNeckGlowing(false);
+	TestEqual(TEXT("Matt again"), OfficeWorkersTest::NeckGlow(*Worker), 0.f);
 	return true;
 }
 
