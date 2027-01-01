@@ -5,12 +5,25 @@
 #pragma once
 
 #include "Enemies/EnemyCharacter.h"
+#include "OfficeWorkers/OfficeWorkerGait.h"
 #include "EnemyTieParasite.generated.h"
 
 class AOfficeWorker;
 class UEnemyTelegraphComponent;
 class UOfficeWorkerDriveComponent;
 class UTieStingComponent;
+
+/** What the worker it sits on goes through (TieParasite R4). */
+UENUM(BlueprintType)
+enum class ETieHostStage : uint8
+{
+	/** It sits on nobody. */
+	None,
+	Tired,
+	Stimulated,
+	/** The worker walks, the parasite stings. */
+	Aggressive,
+};
 
 UCLASS()
 class TYPICALSHOOTER_API AEnemyTieParasite : public AEnemyCharacter
@@ -32,12 +45,33 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie")
 	FTransform HostOffset;
 
+	/** A worker it has just got on is tired for so long ... */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie", meta = (ClampMin = "0", Units = "s"))
+	float TiredTime = 0.f;
+
+	/** ... then stimulated for so long: the time to knock it off. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie", meta = (ClampMin = "0", Units = "s"))
+	float StimulationTime = 0.f;
+
+	/** How the worker walks for it. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie")
+	FOfficeWorkerGait HostGait;
+
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 	UTieStingComponent* GetSting() const { return Sting; }
 
 	/** On every machine: the worker it sits on. */
 	UFUNCTION(BlueprintPure, Category = "Enemy|Tie")
 	AOfficeWorker* GetHost() const { return Host; }
+
+	/** On every machine: what the worker it sits on goes through. */
+	UFUNCTION(BlueprintPure, Category = "Enemy|Tie")
+	ETieHostStage GetHostStage() const { return HostStage; }
+
+	/** Server: the aggressive worker walks up to Goal; before that it stands. */
+	void DriveHostTo(const AActor& Goal);
+	/** Server: the worker stands. */
+	void StopHost();
 
 	/** Loose: the nearest free worker, else the nearest player. On a worker: the player. */
 	virtual AActor* ChooseTarget() const override;
@@ -51,6 +85,7 @@ public:
 	/** Server: off the worker, next to them. */
 	void ClimbOff();
 
+	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
@@ -59,7 +94,13 @@ public:
 protected:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
+	/** On every machine: the worker it sits on got to Stage; None: it sits on nobody any more. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy|Tie")
+	void OnHostStage(ETieHostStage Stage);
+
 private:
+	void SetHostStage(ETieHostStage Stage);
+
 	/** To a free side of who it sat on. */
 	void LandBeside(const AActor& Left);
 
@@ -68,6 +109,15 @@ private:
 
 	UFUNCTION()
 	void OnRep_Host();
+
+	UFUNCTION()
+	void OnRep_HostStage() { OnHostStage(HostStage); }
+
+	UPROPERTY(ReplicatedUsing = OnRep_HostStage)
+	ETieHostStage HostStage = ETieHostStage::None;
+
+	/** Server: the stage goes on for so long already. */
+	float StageElapsed = 0.f;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Host)
 	TObjectPtr<AOfficeWorker> Host;

@@ -40,6 +40,13 @@ ATestEnemyTieParasite::ATestEnemyTieParasite(const FObjectInitializer& ObjectIni
 	DeathLifeSpan = 0.1f;
 	SeekRange = 1500.f;
 	HostSocket = TEXT("spine_05");
+	TiredTime = 0.5f;
+	StimulationTime = 1.f;
+	HostGait.Speed = 150.f;
+	HostGait.TurnSpeed = 180.f;
+	HostGait.StopWithin = 200.f;
+	HostGait.StepHeight = 40.f;
+	HostGait.RepathTime = 0.5f;
 	GetCapsuleComponent()->InitCapsuleSize(20.f, 20.f);
 	GetHealth()->MaxHealth = 40.f;
 	GetAbilities()->Abilities = {UTestHostLeapAbility::StaticClass(), UTestTieNipAbility::StaticClass()};

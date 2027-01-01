@@ -25,6 +25,7 @@ void AEnemyTieParasite::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AEnemyTieParasite, Host);
+	DOREPLIFETIME(AEnemyTieParasite, HostStage);
 }
 
 AActor* AEnemyTieParasite::ChooseTarget() const
@@ -64,6 +65,7 @@ bool AEnemyTieParasite::ClimbOn(AOfficeWorker& Worker)
 	SetActorRelativeLocation(HostOffset.GetLocation());
 	SetActorRelativeRotation(HostOffset.GetRotation());
 	Worker.OnEndPlay.AddUniqueDynamic(this, &AEnemyTieParasite::HandleHostGone);
+	SetHostStage(ETieHostStage::Tired);
 	return true;
 }
 
@@ -85,6 +87,48 @@ void AEnemyTieParasite::ClimbOff()
 	OnRep_Host();
 	LandBeside(*Left);
 	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+	SetHostStage(ETieHostStage::None);
+}
+
+void AEnemyTieParasite::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!HasAuthority())
+	{
+		return;
+	}
+	StageElapsed += DeltaSeconds;
+	if (HostStage == ETieHostStage::Tired && StageElapsed >= TiredTime)
+	{
+		SetHostStage(ETieHostStage::Stimulated);
+	}
+	else if (HostStage == ETieHostStage::Stimulated && StageElapsed >= StimulationTime)
+	{
+		SetHostStage(ETieHostStage::Aggressive);
+	}
+}
+
+void AEnemyTieParasite::SetHostStage(const ETieHostStage Stage)
+{
+	HostStage = Stage;
+	StageElapsed = 0.f;
+	OnRep_HostStage();
+}
+
+void AEnemyTieParasite::DriveHostTo(const AActor& Goal)
+{
+	if (Drive.IsValid() && HostStage == ETieHostStage::Aggressive)
+	{
+		Drive->WalkTo(Goal, HostGait);
+	}
+}
+
+void AEnemyTieParasite::StopHost()
+{
+	if (Drive.IsValid())
+	{
+		Drive->Stop();
+	}
 }
 
 void AEnemyTieParasite::LandBeside(const AActor& Left)
@@ -139,6 +183,10 @@ EDataValidationResult AEnemyTieParasite::IsDataValid(FDataValidationContext& Con
 	if (Sting->RestLength <= 0.f)
 	{
 		Context.AddError(INVTEXT("It is not said how long the tie is: Sting -> Rest Length."));
+	}
+	if (TiredTime <= 0.f || StimulationTime <= 0.f || !HostGait.IsSet())
+	{
+		Context.AddError(INVTEXT("The player cannot knock it off in time, or the worker does not walk: Tired Time, Stimulation Time, Host Gait."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }
