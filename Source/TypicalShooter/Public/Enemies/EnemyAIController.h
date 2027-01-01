@@ -120,6 +120,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
 	void StopCombat();
 
+	/** Run its enemy's behaviour tree, unless the enemy is in its materialization circle; the circle starts it then. */
+	void StartBehavior();
+
+	/** Leave the fight and do nothing until StartBehavior. */
+	void StopBehavior();
+
 	/** Stop walking for now (a StateTree state change, an attack): the walk to the stand point goes on at the next
 	 *  UpdatePosition - standing still short of the point is not an arrival. */
 	void InterruptMove();
