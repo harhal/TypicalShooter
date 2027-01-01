@@ -6,6 +6,7 @@
 #include "Enemies/Coordination/EnemyRoleStand.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
+#include "Enemies/EnemyMaterializationComponent.h"
 #include "Enemies/EnemyPositioning.h"
 #include "Engine/World.h"
 #include "Navigation/PathFollowingComponent.h"
@@ -215,11 +216,23 @@ void AEnemyAIController::StopCombat()
 void AEnemyAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
-	if (const AEnemyCharacter* Enemy = GetEnemy(); Enemy && Enemy->Behavior)
+	StartBehavior();
+}
+
+void AEnemyAIController::StartBehavior()
+{
+	const AEnemyCharacter* Enemy = GetEnemy();
+	if (Enemy && Enemy->Behavior && Enemy->GetMaterialization()->GetPass() == EMaterializationPass::None)
 	{
 		StateTreeAI->SetStateTree(Enemy->Behavior);
 		StateTreeAI->StartLogic();
 	}
+}
+
+void AEnemyAIController::StopBehavior()
+{
+	StateTreeAI->StopLogic(FString());
+	StopCombat();
 }
 
 void AEnemyAIController::OnUnPossess()

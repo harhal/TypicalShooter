@@ -5,6 +5,7 @@
 #include "Enemies/Coordination/EnemyCoordinationDebug.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyMaterializationComponent.h"
 #include "Enemies/EnemyPrey.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -197,9 +198,9 @@ void UEnemyDirectorSubsystem::UpdateGroup(FGroup& Group)
 		Input.Id = Member->GetUniqueID();
 		Input.AllowedRoles = Member->GetAllowedRoleMask();
 		Input.Location = Member->GetActorLocation();
-		// No token while staggered (tactics R3); in cover: whether it would see the target from a peek point (R10).
+		// No token while staggered (tactics R3) or in its circle (materialization R9); in cover: whether it would see the target from a peek point (R10).
 		const AEnemyAIController* MemberController = Cast<AEnemyAIController>(Member->GetController());
-		Input.bCanAttack = !Member->IsStaggered()
+		Input.bCanAttack = !Member->IsStaggered() && Member->GetMaterialization()->GetPass() == EMaterializationPass::None
 			&& (MemberController ? MemberController->CanAttackFromPosition(Target) : Member->CanAttack(Target));
 		Input.Level = Member->GetEnemyLevel();
 		Input.bRetreating = Member->IsRetreating();
