@@ -110,6 +110,15 @@ try {
         $Text = Invoke-Queue @Words
         Assert 'a waiting build asks an editor past its time to close' ($Script:Code -eq 0 -and $Text -match 'asked it to close')
         $Id = Get-Id (Invoke-Queue editor (Join-Path $Base 'One') name=One)
+        $StatusFile = Join-Path $env:UQ_DIR "jobs/$Id/status.json"
+        $Before = [IO.File]::ReadAllText($StatusFile)
+        $Reused = $Before | ConvertFrom-Json
+        $Reused.processStarted -= 1000
+        [IO.File]::WriteAllText($StatusFile, ($Reused | ConvertTo-Json))
+        Invoke-Queue done $Id name=One force=yes | Out-Null
+        Assert 'a program that got the PID of a closed editor is left alone' ([bool](Get-Process -Id $Reused.editor -ErrorAction SilentlyContinue))
+        [IO.File]::WriteAllText($StatusFile, $Before)
+        Remove-Item (Join-Path $env:UQ_DIR "jobs/$Id/ended") -ErrorAction SilentlyContinue
         Invoke-Queue done $Id name=One | Out-Null
         Assert 'the owner closes its editor' ((Get-State $Id).state -eq 'closed' -and (Invoke-Queue status) -match 'is free')
     }

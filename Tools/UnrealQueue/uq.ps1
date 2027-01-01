@@ -145,13 +145,14 @@ function Get-Outsiders($Running) {
     }
 }
 
+# A process older than the root is no child of it, only of an earlier process with the same id.
 function Stop-Tree([int]$Id) {
-    $Tree = Get-Descendants (Get-AllProcesses) @($Id)
+    $Since = Get-StartTime $Id
+    if (-not $Since) { return }
     $Started = @{}
-    foreach ($Key in $Tree.Keys) { $Started[$Key] = Get-StartTime $Key }
-    if ($Script:OnWindows) { & cmd.exe /c "taskkill /T /F /PID $Id >nul 2>&1" }
-    foreach ($Key in $Tree.Keys) {
-        if ($Started[$Key] -and (Test-Alive $Key $Started[$Key])) { try { Stop-Process -Id $Key -Force } catch { } }
+    foreach ($Key in (Get-Descendants (Get-AllProcesses) @($Id)).Keys) { $Started[$Key] = Get-StartTime $Key }
+    foreach ($Key in $Started.Keys) {
+        if ($Started[$Key] -ge $Since - 1 -and (Test-Alive $Key $Started[$Key])) { try { Stop-Process -Id $Key -Force } catch { } }
     }
 }
 
@@ -379,6 +380,8 @@ function Complete-Work($Job, [string]$Reason, $Process) {
 
 # ---------- editor: the only thing that outlives its call ----------
 function Close-Editor($Job) {
+    # Windows reuses process ids: the start time tells our editor from another program.
+    if (-not (Test-Alive $Job.status.editor $Job.status.processStarted)) { return }
     try { $Process = Get-Process -Id $Job.status.editor } catch { return }
     if ($env:UQ_TEST_EDITOR) { Stop-Process -Id $Process.Id -Force } else { [void]$Process.CloseMainWindow() }
 }
@@ -525,6 +528,7 @@ function Show-Status {
 }
 
 function Stop-Editor($Job, [bool]$Force) {
+    if ($Job.status.state -ne 'running') { "$(Get-Title $Job): $($Job.status.state). $($Job.status.message)"; return }
     Close-Editor $Job
     for ($Try = 0; $Try -lt 30 -and (Get-Job $Job.id).status.state -eq 'running'; $Try++) { Start-Sleep -Seconds 1 }
     if ((Get-Job $Job.id).status.state -eq 'running') {
