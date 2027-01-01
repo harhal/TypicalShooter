@@ -1,5 +1,5 @@
-// Robots crumble into cubes of their own colours and leave a pile of the same cubes (Docs/Features/DeathEffects.md R6-R8), in the
-// hand-edited blueprints. A robot joins the list when it gets its cubes.
+// The plating of a robot burns off, its spare parts spill out and stay as a pile (Docs/Features/DeathEffects.md R6-R8), in the
+// hand-edited blueprints. A robot joins the list when it gets its spare parts.
 
 #include "Misc/AutomationTest.h"
 
@@ -9,7 +9,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyDeathComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Materials/Material.h"
+#include "Materials/MaterialInterface.h"
 #include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapPileSubsystem.h"
 #include "Tests/EnemiesDeathPartsLook.h"
@@ -37,12 +37,21 @@ bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 		EnemiesTest::Hit(Robot, 100000.f);
 		F.Tick(0.1f);
 		TestFalse(FString::Printf(TEXT("%s: no ragdoll"), Name), Robot->GetDeathRagdoll()->IsRagdolling());
-		TestTrue(FString::Printf(TEXT("%s: dead it is in parts"), Name), !Robot->GetMesh()->IsVisible() && ShowsParts(*Robot));
-		const float Fall = FallOf(*Robot);
-		TestTrue(FString::Printf(TEXT("%s: it crumbles into cubes"), Name), Fall > 0.f);
-		const UMaterial* Cubes = Fall > 0.f ? FindParts(*Robot)->GetMaterial(0)->GetMaterial() : nullptr;
-		F.Tick(0.3f);
-		TestTrue(FString::Printf(TEXT("%s: the cubes go on falling"), Name), FallOf(*Robot) > Fall);
+		if (!TestTrue(FString::Printf(TEXT("%s: dead, its spare parts are there under the plating"), Name), ShowsParts(*Robot)))
+		{
+			continue;
+		}
+		const float Burnt = PlatingBurnt(*Robot);
+		TestTrue(FString::Printf(TEXT("%s: the plating burns"), Name), Robot->GetMesh()->IsVisible() && Burnt > 0.f);
+		const int32 Pieces = ListPieces(*Robot).Num();
+		TestTrue(FString::Printf(TEXT("%s: it is %d pieces, enough for a heap"), Name, Pieces), Pieces >= 25);
+		const double Top = TopOfPieces(*Robot);
+		F.Tick(0.2f);
+		TestTrue(FString::Printf(TEXT("%s: the plating goes on burning"), Name), PlatingBurnt(*Robot) > Burnt);
+		F.Tick(0.7f);
+		TestEqual(FString::Printf(TEXT("%s: the plating is gone"), Name), PlatingBurnt(*Robot), 1.f);
+		TestTrue(FString::Printf(TEXT("%s: the pieces fell, top %.0f cm of %.0f"), Name, TopOfPieces(*Robot), Top), ShowsParts(*Robot) && TopOfPieces(*Robot) < 0.5 * Top);
+		TArray<UMaterialInterface*> Materials = FindParts(*Robot)->GetMaterials();
 		const TWeakObjectPtr<AEnemyCharacter> Body = Robot;
 		F.Tick(Robot->GetLifeSpan() + 0.2f);
 		TestFalse(FString::Printf(TEXT("%s: the body is gone"), Name), Body.IsValid());
@@ -51,14 +60,14 @@ bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 		{
 			const UStaticMeshComponent* Seen = Piles[0]->FindComponentByClass<UStaticMeshComponent>();
 			TestTrue(FString::Printf(TEXT("%s: the pile is seen"), Name), Seen && Seen->GetStaticMesh());
-			TestTrue(FString::Printf(TEXT("%s: the pile is made of the same cubes"), Name), Seen && Cubes && Seen->GetMaterial(0) && Seen->GetMaterial(0)->GetMaterial() == Cubes);
+			TestTrue(FString::Printf(TEXT("%s: the pile is made of the same pieces"), Name), Seen && Seen->GetMaterials() == Materials);
 		}
 	}
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathCubesInPlaceTest, "TypicalShooter.Enemies.Death.CubesStartFromTheBody", ShootingTest::Flags)
-bool FEnemiesDeathCubesInPlaceTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPartsInPlaceTest, "TypicalShooter.Enemies.Death.PartsStartFromTheBody", ShootingTest::Flags)
+bool FEnemiesDeathPartsInPlaceTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathPartsTest;
 	UClass* Class = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer);
@@ -80,10 +89,10 @@ bool FEnemiesDeathCubesInPlaceTest::RunTest(const FString& Parameters)
 		F.Tick(0.03f); // steps as long as those of a slow game: it lands in the middle of one
 	}
 	F.Tick(0.03f);
-	const USkeletalMeshComponent* Cubes = Body.IsValid() ? FindParts(*Robot) : nullptr;
-	if (TestNotNull(TEXT("It crumbles where it landed"), Cubes))
+	const USkeletalMeshComponent* Parts = Body.IsValid() ? FindParts(*Robot) : nullptr;
+	if (TestNotNull(TEXT("It falls apart where it landed"), Parts))
 	{
-		TestEqual(TEXT("The cubes start from the body, not from where it was a step ago"), Cubes->GetComponentLocation(), Robot->GetMesh()->GetComponentLocation(), 0.1f);
+		TestEqual(TEXT("The pieces start from the body, not from where it was a step ago"), Parts->GetComponentLocation(), Robot->GetMesh()->GetComponentLocation(), 0.1f);
 	}
 	return true;
 }
