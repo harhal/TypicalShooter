@@ -51,7 +51,7 @@
   (`upperarm`, `lowerarm`, `hand`), ноги (`thigh`, `calf`, `foot`), `tail_01`–`06`, `jacket_01/02`, `cup`. `tablet` висит на `hand_l`,
   экраны `screen_01`–`03` — на `root`, поэтому кресло качается, а они нет. Скелет свой: с `SK_Mannequin` не совместим.
 - Клипы, 30 кадров/с: `A_WarManager_Idle` (4 с), `Fly` (2 с), `Link` (2 с) — цикличные; `FlyStop` (1.6 с), `LinkBreak` (1.5 с),
-  `Stagger` (1.4 с) кончаются первым кадром `Idle`; `Death` (3 с) держит последний кадр: кресло лежит на полу, стакан рядом.
+  `Stagger` (1.4 с) кончаются первым кадром `Idle`; `Death` (3 с) держит последний кадр: кресло лежит на полу, стакан рядом. Подставка стакана — часть кресла, а не стакана.
   `FlyStop` начинается с первого кадра `Fly`, `LinkBreak` — с первого кадра `Link`.
 - В Unreal (`Content/Enemies/<Meshes|Animations|Materials|Textures>/Common/Common/Common/`): `SK_WarManager`,
   `SKM_WarManager_Demon / Chair / Tablet / Cup / Jacket / Screens` (4 LOD, у экранов один), `PA_WarManager` (16 тел: кресло из пяти коробок, таз,
