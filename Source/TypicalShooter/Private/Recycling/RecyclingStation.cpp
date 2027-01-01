@@ -11,6 +11,7 @@
 #include "Recycling/CargoComponent.h"
 #include "Recycling/RecyclingStationType.h"
 #include "ServerClock.h"
+#include "SmartObjectComponent.h"
 #include "TimerManager.h"
 
 ARecyclingStation::ARecyclingStation()
@@ -19,6 +20,8 @@ ARecyclingStation::ARecyclingStation()
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
 	Bay = CreateDefaultSubobject<USceneComponent>(TEXT("Bay"));
 	Bay->SetupAttachment(GetRootComponent());
+	Place = CreateDefaultSubobject<USmartObjectComponent>(TEXT("Place"));
+	Place->SetupAttachment(Bay);
 	TrayPlace = CreateDefaultSubobject<USceneComponent>(TEXT("Tray Place"));
 	TrayPlace->SetupAttachment(GetRootComponent());
 }
@@ -48,6 +51,23 @@ void ARecyclingStation::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		Tray->Destroy();
 	}
 	Super::EndPlay(EndPlayReason);
+}
+
+FTransform ARecyclingStation::GetBayPlace() const
+{
+	return Bay->GetComponentTransform();
+}
+
+FVector ARecyclingStation::GetApproach() const
+{
+	return Bay->GetComponentLocation() + ApproachDistance * Bay->GetForwardVector();
+}
+
+void ARecyclingStation::GetMoveGoalReachTest(const AActor* MovingActor, const FVector& MoveOffset, FVector& GoalOffset, float& GoalRadius, float& GoalHalfHeight) const
+{
+	GoalOffset = FVector::ZeroVector;
+	GoalRadius = 0.f;
+	GoalHalfHeight = MovingActor ? MovingActor->GetSimpleCollisionHalfHeight() : 0.f;
 }
 
 bool ARecyclingStation::Accepts(const UCargoComponent& InCargo) const
@@ -173,9 +193,13 @@ void ARecyclingStation::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 #if WITH_EDITOR
 EDataValidationResult ARecyclingStation::IsDataValid(FDataValidationContext& Context) const
 {
-	if (!Type || !TrayClass)
+	if (!Type || !TrayClass || ApproachDistance <= 0.f)
 	{
-		Context.AddError(INVTEXT("The station needs its Type and a Tray Class."));
+		Context.AddError(INVTEXT("The station needs its Type, a Tray Class and Approach Distance."));
+	}
+	if (!Place->GetBaseDefinition())
+	{
+		Context.AddError(INVTEXT("No robot finds the station: Place -> Definition."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }

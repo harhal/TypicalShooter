@@ -1,0 +1,27 @@
+// A scavenger with fixed numbers: the tests of its rules do not depend on the hand-edited BP_Enemy_Scavenger.
+
+#pragma once
+
+#include "Enemies/Abilities/EnemyDockAbility.h"
+#include "Enemies/Types/EnemyScavenger.h"
+#include "TestScavenger.generated.h"
+
+/** Within 100 cm of where it turns: turns for half a second, goes in for one. */
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API UTestDockAbility : public UEnemyDockAbility
+{
+	GENERATED_BODY()
+
+public:
+	UTestDockAbility();
+};
+
+/** 100 health, a tank for 4 units, waits within 400 cm of a taken station. */
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API ATestEnemyScavenger : public AEnemyScavenger
+{
+	GENERATED_BODY()
+
+public:
+	ATestEnemyScavenger();
+};

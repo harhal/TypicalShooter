@@ -22,6 +22,12 @@ public:
 	/** Every machine: the robot fits and has something for it, now or when it is free again. */
 	virtual bool Accepts(const UCargoComponent& Cargo) const = 0;
 
+	/** Where a robot inside stands, its front to the outside; on the floor. */
+	virtual FTransform GetBayPlace() const = 0;
+
+	/** Where a robot turns its back to the bay before it goes in; on the floor. */
+	virtual FVector GetApproach() const = 0;
+
 	/** Every machine: nobody is inside. */
 	virtual bool IsFree() const = 0;
 

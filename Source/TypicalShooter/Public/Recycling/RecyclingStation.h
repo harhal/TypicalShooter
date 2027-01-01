@@ -4,6 +4,7 @@
 #pragma once
 
 #include "GameFramework/Actor.h"
+#include "AI/Navigation/NavAgentInterface.h"
 #include "Recycling/CargoReceiver.h"
 #include "Recycling/RecyclingRules.h"
 #include "RecyclingStation.generated.h"
@@ -11,6 +12,7 @@
 class AItemsContainer;
 class UItemDefinition;
 class URecyclingStationType;
+class USmartObjectComponent;
 
 /** Arrives as a whole. */
 USTRUCT()
@@ -30,7 +32,7 @@ struct FRecyclingStationState
 };
 
 UCLASS(Blueprintable)
-class TYPICALSHOOTER_API ARecyclingStation : public AActor, public ICargoReceiver
+class TYPICALSHOOTER_API ARecyclingStation : public AActor, public ICargoReceiver, public INavAgentInterface
 {
 	GENERATED_BODY()
 
@@ -43,7 +45,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Recycling")
 	TSubclassOf<AItemsContainer> TrayClass;
 
+	/** A robot turns round this far from the place inside. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Recycling", meta = (ClampMin = "0", Units = "cm"))
+	float ApproachDistance = 0.f;
+
 	virtual bool Accepts(const UCargoComponent& Cargo) const override;
+	virtual FTransform GetBayPlace() const override;
+	virtual FVector GetApproach() const override;
 	UFUNCTION(BlueprintPure, Category = "Recycling")
 	virtual bool IsFree() const override { return !State.bProcessing; }
 	virtual bool Absorb(AActor& Robot) override;
@@ -55,8 +63,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Recycling")
 	int32 GetRunsLeft() const { return State.RunsLeft; }
 
-	/** Where a robot inside stands. */
-	const USceneComponent& GetBay() const { return *Bay; }
+	/** Who walks to the station walks to where it turns round. */
+	virtual FVector GetNavAgentLocation() const override { return GetApproach(); }
+	virtual void GetMoveGoalReachTest(const AActor* MovingActor, const FVector& MoveOffset, FVector& GoalOffset, float& GoalRadius, float& GoalHalfHeight) const override;
+
+	/** Finds and claims go through it: one place, at the bay. */
+	USmartObjectComponent& GetPlace() const { return *Place; }
 
 	/** Server. */
 	AItemsContainer* GetTray() const { return Tray; }
@@ -97,6 +109,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Recycling")
 	TObjectPtr<USceneComponent> Bay;
+
+	UPROPERTY(VisibleAnywhere, Category = "Recycling")
+	TObjectPtr<USmartObjectComponent> Place;
 
 	UPROPERTY(VisibleAnywhere, Category = "Recycling")
 	TObjectPtr<USceneComponent> TrayPlace;

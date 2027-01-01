@@ -15,6 +15,7 @@ namespace EnemyTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Ram, "Enemy.Ability.Ram", "The centaur's galloping ram");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Drink, "Enemy.Ability.Drink", "The leech drinks a puddle");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_LeechBite, "Enemy.Ability.LeechBite", "The leech jumps at who shot it and bites");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Dock, "Enemy.Ability.Dock", "A service robot goes into a station");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Flying, "Enemy.State.Flying", "The imp drone has taken off");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Invulnerable, "Enemy.State.Invulnerable", "The enemy takes no damage");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Ritual, "Enemy.Cooldown.Ritual", "The next ritual is not ready yet");
