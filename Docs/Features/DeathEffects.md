@@ -68,7 +68,7 @@
 
 ## План итераций
 - [ ] 1. Состав врага в блюпринтах, событие «лежит» различает «только что» и «уже давно» (R11) — тест: `TypicalShooter.Enemies.Death.EveryTypeHasItsComposition`, `.LateJoinerSeesItDone`
-- [ ] 2. Убитый в воздухе падает на пол (R2) — тест: `TypicalShooter.Enemies.Death.FallsToTheFloor`, `.NoFloorNoPile`
+- [x] 2. Убитый в воздухе падает на пол (R2) — тест: `TypicalShooter.Enemies.Death.FallsToTheFloor`, `.NoFloorNoPile`
 - [x] 3. Демон сгорает: край огня в `M_EnemyPBR`, `M_HairStrands` и `M_Hologram`, три блюпринта (R3–R5) — тест: `TypicalShooter.Enemies.Death.DemonBurnsAway`; вид — снимки
 - [ ] 4. Груда хлама: остаётся от робота, предел, сеть (R7, R8, R10, R11) — тест: `TypicalShooter.Enemies.Death.RobotLeavesAPile`, `.DemonLeavesNothing`, `.OldestPileGoesFirst`, `.PileReplicates`
 - [ ] 5. Проба на одном роботе, HR-ENF/07: разрез, клип, груда (R6) — снимки пользователю до остальных

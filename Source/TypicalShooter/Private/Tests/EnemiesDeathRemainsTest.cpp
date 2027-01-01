@@ -9,6 +9,7 @@
 #include "Enemies/EnemyDeathComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/ScopeExit.h"
+#include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapPileSubsystem.h"
 #include "Scrap/ScrapSettings.h"
 #include "Tests/EnemiesTestFixture.h"

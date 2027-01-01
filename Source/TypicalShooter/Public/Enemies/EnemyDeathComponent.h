@@ -24,8 +24,8 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death")
 	EEnemyComposition Composition = EEnemyComposition::None;
 
-	/** What a robot leaves. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Death", meta = (EditCondition = "Composition == EEnemyComposition::Robot"))
+	/** What a robot leaves; its blueprint may change it by how it died (the head is gone). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Death", meta = (EditCondition = "Composition == EEnemyComposition::Robot"))
 	TSubclassOf<AScrapPile> Pile;
 
 	/** Every machine: the dead body lies on the floor. */
