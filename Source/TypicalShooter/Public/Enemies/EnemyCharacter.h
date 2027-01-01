@@ -16,6 +16,7 @@ class UAttackAttributeSet;
 class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
 class UEnemyAbilitiesComponent;
+class UEnemyDeathComponent;
 class UStateTree;
 class UEnemyBodyHitsComponent;
 class UEnemyStaggerComponent;
@@ -65,6 +66,7 @@ public:
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void LifeSpanExpired() override;
 
 	/** Before BeginPlay (deferred spawn): health, damage and behaviour grow with it (Run R8-R10). Clamped to 1-100. */
 	void SetEnemyLevel(int32 Level);
@@ -192,6 +194,9 @@ public:
 
 	UEnemyStaggerComponent* GetStagger() const { return Stagger; }
 
+	/** What it is made of and what is left of it (death effects). */
+	UEnemyDeathComponent* GetDeath() const { return Death; }
+
 	/** What it takes of pushes; its numbers are per enemy class (push and stun R3). */
 	UPushableComponent* GetPushable() const { return Pushable; }
 
@@ -268,6 +273,9 @@ private:
 	/** Ragdoll of the body on death, pushed along the killing hit (locomotion R20). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyDeathComponent> Death;
 
 	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
