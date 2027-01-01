@@ -1,12 +1,11 @@
 // Death over the network (DeathEffects R11), Play In Editor on Lvl_TestSandbox as a listen server with a client: everybody sees the
-// robot in parts and then its pile; a player who joins later finds it already in parts, does not see it fall, and finds the pile.
+// robot in parts, then its pile, and the pile grow; a player who joins later finds it already in parts, does not see it fall, and finds the pile.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Components/CapsuleComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyDeathComponent.h"
 #include "EngineUtils.h"
 #include "Scrap/ScrapPile.h"
@@ -14,6 +13,7 @@
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Tests/NeoPlasmaNetScene.h"
+#include "Tests/ScrapTestFixture.h"
 #include "Tests/TestBodyDownListener.h"
 #include "UObject/StrongObjectPtr.h"
 
@@ -64,8 +64,8 @@ namespace EnemiesDeathNetTest
 		return It->IsDead() && It->GetDeath()->IsDown() && bParts && bFree;
 	}
 
-	/** World has one pile, the same and in the same place as the server's. */
-	bool SeesThePile(FNetScene& Scene, const UWorld* World)
+	/** World has one pile with Amount in it, in the same place as the server's, and as many pieces of it are seen. */
+	bool SeesThePile(FNetScene& Scene, const UWorld* World, const float Amount)
 	{
 		const TActorIterator<AScrapPile> Original(FNetScene::Server());
 		TActorIterator<AScrapPile> Copy(World);
@@ -74,13 +74,20 @@ namespace EnemiesDeathNetTest
 			Scene.Missing = FString::Printf(TEXT("%s: pile %d, on the server %d"), *World->GetName(), bool(Copy), bool(Original));
 			return false;
 		}
-		const UStaticMeshComponent* Seen = Copy->FindComponentByClass<UStaticMeshComponent>();
-		const bool bSame = Copy->GetClass() == Original->GetClass() && Seen && Seen->GetStaticMesh();
+		const int32 Pieces = ScrapTest::SeenPieces(**Copy).Num();
+		const bool bSame = FMath::IsNearlyEqual(Copy->GetAmount(), Amount, 0.01f) && Pieces == Copy->GetPieces()->Shape->CountPieces(Amount);
 		const bool bThere = Copy->GetActorLocation().Equals(Original->GetActorLocation(), 1.0) && Copy->GetActorRotation().Equals(Original->GetActorRotation(), 1.0);
+		const float Held = Copy->GetAmount();
 		++Copy;
 		const bool bOne = !Copy;
-		Scene.Missing = FString::Printf(TEXT("%s: the same %d, in its place %d, only one %d"), *World->GetName(), bSame, bThere, bOne);
+		Scene.Missing = FString::Printf(TEXT("%s: holds %.2f of %.2f in %d pieces, in its place %d, only one %d"), *World->GetName(), Held, Amount, Pieces, bThere, bOne);
 		return bSame && bThere && bOne;
+	}
+
+	/** The scrap of one robot of Spawn. */
+	float ScrapOfOne()
+	{
+		return EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer)->GetDefaultObject<AEnemyCharacter>()->GetDeath()->Scrap;
 	}
 
 	/** Listens to every body that comes to a client which has no player yet. */
@@ -140,9 +147,19 @@ bool FEnemiesDeathPileNetTest::RunTest(const FString& Parameters)
 	WaitUntil(this, Scene, TEXT("The client sees it in parts"), 5.0, [Scene]() { return EnemiesDeathNetTest::SeesItInParts(*Scene, FNetScene::Clients()[0]); });
 	WaitUntil(this, Scene, TEXT("Both see the pile"), 10.0, [Scene]()
 	{
-		return Scene->Everybody([Scene](const UWorld* World) { return EnemiesDeathNetTest::SeesThePile(*Scene, World); });
+		return Scene->Everybody([Scene](const UWorld* World) { return EnemiesDeathNetTest::SeesThePile(*Scene, World, EnemiesDeathNetTest::ScrapOfOne()); });
 	});
 	WaitUntil(this, Scene, TEXT("The body is gone for both"), 5.0, [Scene]() { return Scene->Everybody([](const UWorld* World) { return EnemiesDeathNetTest::CountRobots(World) == 0; }); });
+	WaitUntil(this, Scene, TEXT("Another one dies close by"), 1.0, [Scene]()
+	{
+		AEnemyCharacter* Second = EnemiesDeathNetTest::Spawn(*Scene, 80.0);
+		EnemiesTest::Hit(Second, 100000.f);
+		return Second->IsDead();
+	});
+	WaitUntil(this, Scene, TEXT("Both see the same pile grow"), 10.0, [Scene]()
+	{
+		return Scene->Everybody([Scene](const UWorld* World) { return EnemiesDeathNetTest::SeesThePile(*Scene, World, 2.f * EnemiesDeathNetTest::ScrapOfOne()); });
+	});
 	Finish(Scene);
 	return true;
 }
@@ -154,9 +171,9 @@ bool FEnemiesDeathLateJoinerTest::RunTest(const FString& Parameters)
 	using EnemiesDeathNetTest::FJoiner;
 	const TSharedRef<FNetScene> Scene = Start(this);
 	const TSharedRef<FJoiner> Joiner = MakeShared<FJoiner>();
-	WaitUntil(this, Scene, TEXT("One robot dies and leaves its pile, the body of another stays"), 5.0, [Scene]()
+	WaitUntil(this, Scene, TEXT("Two robots die and leave one pile, the body of a third stays"), 5.0, [Scene]()
 	{
-		for (AEnemyCharacter* Robot : {EnemiesDeathNetTest::Spawn(*Scene, -150.0), EnemiesDeathNetTest::Spawn(*Scene, 150.0, 120.f)})
+		for (AEnemyCharacter* Robot : {EnemiesDeathNetTest::Spawn(*Scene, -150.0), EnemiesDeathNetTest::Spawn(*Scene, -70.0), EnemiesDeathNetTest::Spawn(*Scene, 150.0, 120.f)})
 		{
 			if (!Robot)
 			{
@@ -170,7 +187,7 @@ bool FEnemiesDeathLateJoinerTest::RunTest(const FString& Parameters)
 	{
 		return Scene->Everybody([Scene](const UWorld* World)
 		{
-			return EnemiesDeathNetTest::CountRobots(World) == 1 && EnemiesDeathNetTest::SeesItInParts(*Scene, World) && EnemiesDeathNetTest::SeesThePile(*Scene, World);
+			return EnemiesDeathNetTest::CountRobots(World) == 1 && EnemiesDeathNetTest::SeesItInParts(*Scene, World) && EnemiesDeathNetTest::SeesThePile(*Scene, World, 2.f * EnemiesDeathNetTest::ScrapOfOne());
 		});
 	};
 	WaitUntil(this, Scene, TEXT("Both see the pile and the body"), 10.0, AllSeeBoth);

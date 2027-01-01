@@ -118,6 +118,9 @@ bool FLocomotionAnimGatherTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("On the ground"), Inputs.bOnGround);
 	TestTrue(TEXT("Accelerating"), Inputs.bHasAcceleration);
 	TestTrue(TEXT("Active movement states"), Inputs.MovementStates.HasTagExact(MovementTags::Movement_State_Sprinting));
+
+	R.Movement()->DisableMovement();
+	TestTrue(TEXT("The dead who cannot move are not in the air"), LocomotionAnimState::Gather(*R.Character).bOnGround);
 	return true;
 }
 

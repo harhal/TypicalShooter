@@ -358,6 +358,10 @@ EDataValidationResult AEnemyCharacter::IsDataValid(FDataValidationContext& Conte
 	{
 		Context.AddError(INVTEXT("It is not said what the enemy is made of: Death -> Composition."));
 	}
+	if (Death->Composition == EEnemyComposition::Robot && Death->Scrap <= 0.f)
+	{
+		Context.AddError(INVTEXT("The robot leaves no scrap: Death -> Scrap."));
+	}
 	if (AttackAbility && AttackStats.IsEmpty())
 	{
 		Context.AddError(INVTEXT("The enemy has an attack without numbers: Attack Stats."));

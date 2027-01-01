@@ -84,7 +84,7 @@ bool FEnemiesTypesSummonerRitualAndDeathTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("Stops upright (%.1f cm)"), Lean(*Summoner)), FMath::Abs(Lean(*Summoner) - CalmLean) < 3.0);
 
 	const UAnimSequenceBase* Death = LoadObject<UAnimSequenceBase>(nullptr,
-		TEXT("/Game/Enemies/Animations/Common/Common/Common/A_HumanResources_Death.A_HumanResources_Death"));
+		TEXT("/Game/Enemies/Animations/Common/Common/Common/A_HumanResources_DeathFall.A_HumanResources_DeathFall"));
 	TestTrue(TEXT("The body stays for the whole death clip"), Death && Summoner->DeathLifeSpan > Death->GetPlayLength());
 	EnemiesTest::Hit(Summoner, 10.f * Summoner->GetHealth()->GetMaxHealth());
 	F.Tick(Death->GetPlayLength());
