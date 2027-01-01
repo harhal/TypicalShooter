@@ -13,6 +13,7 @@
 #include "GameFramework/Character.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/EnemyTypesTestContent.h"
 #include "Tests/TestEnemies.h"
 
 namespace EnemiesCyberDogArrivesTest
@@ -66,6 +67,7 @@ bool FEnemiesCyberDogOnlySummonedArriveTest::RunTest(const FString& Parameters)
 	TArray<AEnemyCyberDog*> Dogs;
 	Summoner->GetSummonedDelegate().AddLambda([&Dogs](AEnemyCharacter*, AEnemyCharacter* Minion) { Dogs.Add(Cast<AEnemyCyberDog>(Minion)); });
 	F.Tick(0.3f);
+	TestEnemies::Ability<UEnemyRitualAbility>(*Summoner, EnemyTags::Ability_Ritual)->MinionClass = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog);
 	Summoner->GetAbilities()->Use(EnemyTags::Ability_Ritual, Target);
 	F.Tick(TestEnemies::Ability<UEnemyRitualAbility>(*Summoner, EnemyTags::Ability_Ritual)->RitualTime + 0.1f);
 	if (!TestTrue(TEXT("Dogs came"), !Dogs.IsEmpty() && !Dogs.Contains(nullptr)))

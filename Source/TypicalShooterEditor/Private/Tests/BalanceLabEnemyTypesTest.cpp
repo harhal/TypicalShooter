@@ -18,6 +18,7 @@
 #include "Enemies/Types/EnemySummoner.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
@@ -62,6 +63,7 @@ namespace BalanceLabEnemyTypesTest
 		UAbilitySystemComponent* Asc = NewObject<UAbilitySystemComponent>(Target); // plasma is a status of it
 		Asc->RegisterComponent();
 		Asc->InitAbilityActorInfo(Target, Target);
+		F.World->SpawnActor<APlayerController>()->Possess(Target); // the tie parasite strikes players only
 		F.Tick(0.3f);
 		Enemy->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target); // the drone, nobody else
 		F.Tick(0.5f);
@@ -123,6 +125,7 @@ bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 	// Its flight weaves: the dash is a little shorter or longer.
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f); // the blast, then the pool
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Caster), 900.f, 8.5f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(TEXT("InfectedWorker")), 440.f, 8.f);
 
 	for (UClass* Class : { ATestEnemyBuffer::StaticClass(), ATestEnemySummoner::StaticClass() })
 	{

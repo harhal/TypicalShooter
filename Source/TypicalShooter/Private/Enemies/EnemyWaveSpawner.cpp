@@ -143,6 +143,7 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 	{
 		Enemy->SetEnemyLevel(EnemyLevel);
 		Enemy->FinishSpawning(Transform);
+		Enemy->ArriveInWave(*this);
 	}
 	Track(Enemy);
 }

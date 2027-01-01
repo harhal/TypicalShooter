@@ -3,16 +3,20 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/EnemyLevelSettings.h"
+#include "Enemies/EnemyWaveSpawner.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/Types/TieHostComponent.h"
 #include "Enemies/Types/TieHosts.h"
 #include "Enemies/Types/TieStingComponent.h"
+#include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
+#include "OfficeWorkers/LaidOffSign.h"
 #include "OfficeWorkers/OfficeWorker.h"
 #include "OfficeWorkers/OfficeWorkerDriveComponent.h"
 #include "OfficeWorkers/OfficeWorkerKit.h"
+#include "OfficeWorkers/OfficeWorkerLayOffComponent.h"
 #include "Push/Push.h"
 #include "Push/PushSettings.h"
 #include "Push/PushableComponent.h"
@@ -41,6 +45,45 @@ void AEnemyTieParasite::BeginPlay()
 	if (HasAuthority())
 	{
 		GetPushable()->GetStunnedDelegate().AddUObject(this, &AEnemyTieParasite::HandleStunned);
+		GetDiedDelegate().AddUObject(this, &AEnemyTieParasite::HandleDied);
+		BringHost();
+	}
+}
+
+void AEnemyTieParasite::BringHost()
+{
+	if (!HostClass)
+	{
+		return;
+	}
+	const double Lift = HostClass.GetDefaultObject()->GetSimpleCollisionHalfHeight() - GetSimpleCollisionHalfHeight();
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+	SetActorEnableCollision(false); // it stands where the worker will
+	AOfficeWorker* Worker = GetWorld()->SpawnActor<AOfficeWorker>(HostClass, GetActorLocation() + FVector(0.0, 0.0, Lift),
+		FRotator(0.0, GetActorRotation().Yaw, 0.0), Params);
+	if (!Worker || !ClimbOn(*Worker))
+	{
+		SetActorEnableCollision(true);
+		return;
+	}
+	SetHostStage(ETieHostStage::Aggressive);
+	LayOff = &UOfficeWorkerLayOffComponent::PutOn(*Worker, LaidOffSign);
+}
+
+void AEnemyTieParasite::ArriveSummoned()
+{
+	if (LayOff.IsValid())
+	{
+		LayOff->LayOffIn(SummonedTime);
+	}
+}
+
+void AEnemyTieParasite::ArriveInWave(AEnemyWaveSpawner& Spawner)
+{
+	if (LayOff.IsValid())
+	{
+		Spawner.GetAllWavesClearedDelegate().AddUObject(LayOff.Get(), &UOfficeWorkerLayOffComponent::LayOff);
 	}
 }
 
@@ -209,6 +252,7 @@ void AEnemyTieParasite::HandleHostGone(AActor* Gone, const EEndPlayReason::Type 
 	if (Reason == EEndPlayReason::Destroyed)
 	{
 		ClimbOff();
+		GetPushable()->StunAtOnce();
 	}
 }
 
@@ -239,6 +283,10 @@ EDataValidationResult AEnemyTieParasite::IsDataValid(FDataValidationContext& Con
 	if (Sting->RestLength <= 0.f)
 	{
 		Context.AddError(INVTEXT("It is not said how long the tie is: Sting -> Rest Length."));
+	}
+	if (HostClass && (!LaidOffSign || SummonedTime <= 0.f))
+	{
+		Context.AddError(INVTEXT("The worker it comes on never leaves: Laid Off Sign, Summoned Time."));
 	}
 	if (KnockOffDamage <= 0.f)
 	{

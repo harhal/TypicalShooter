@@ -428,7 +428,7 @@
   (Enemy → Tactics), кто прячется по ролям — `CoverUse` там же; «под огнём» — `UnderFireTime`, обход — `FlankedTime`. Точки укрытий и их выбор: там же → Cover (`StandOff`, `SpotSpacing`, `PeekStep`, `ProtectAngle`, веса, высоты глаз).
 - Типы (R21): `UnrealEditor-Cmd <uproject> -run=ApplyEnemyContent -unattended -nopause` (`Enemies/ApplyEnemyContentCommandlet.h`,
   данные — `Enemies/EnemyTypesContent.h`) создаёт / обновляет `Content/Enemies/Blueprints/BP_Enemy_<Тип>` (CyberDog, ImpDrone,
-  Caster, Buffer, Summoner: класс типа, ИИ-контроллер `BP_Enemy` с `ST_Enemy`; призыватель зовёт `BP_Enemy_CyberDog`),
+  Caster, Buffer, Summoner: класс типа, ИИ-контроллер `BP_Enemy` с `ST_Enemy`; призыватель зовёт `BP_Enemy_InfectedWorker`, [TieParasite](TieParasite.md)),
   добавляет типы в пулы стилей арен и ставит волны `Lvl_FirstPerson`. Повторный запуск безопасен. Настройки типа — в его BP
   (категории Enemy|<Тип>, облик — компонент `Look`).
 - Пулы арен — ассеты противников `DA_Encounter_*` стилей арен (`EnemyTypesContent::AddTypesToPool`, вызывается и из
@@ -532,7 +532,7 @@
   построены, манекен `BP_Enemy` перекрашен; в рендерящем редакторе сохраняет `EnemyTypesFlow_Lineup.png` и
   `EnemyTypesFlow_LineupGrey.png` (оттенки серого: враги темнее фона, акценты светятся).
 - `TypicalShooter.Enemies.Types.Content` (редактор, без PIE) — BP каждого типа есть, наследует свой класс и ИИ-контроллер
-  `BP_Enemy`; призыватель зовёт `BP_Enemy_CyberDog`; каждый тип в пуле хотя бы одного стиля арены, в каждом пуле есть
+  `BP_Enemy`; каждый тип в пуле хотя бы одного стиля арены, в каждом пуле есть
   `BP_Enemy_Enforcer` и нет `BP_Enemy`; Enforcer — не наследник `BP_Enemy`.
 - `TypicalShooter.Enemies.Types.Flow` (PIE, listen server + клиент, `Lvl_FirstPerson`, волны выключены) — спавнер уровня
   выставляет все типы; пять BP типов и `BP_Enemy` с ИИ на полукольце перед игроком клиента: копии на клиенте построили

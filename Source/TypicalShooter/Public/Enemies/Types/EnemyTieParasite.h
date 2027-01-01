@@ -8,9 +8,11 @@
 #include "OfficeWorkers/OfficeWorkerGait.h"
 #include "EnemyTieParasite.generated.h"
 
+class ALaidOffSign;
 class AOfficeWorker;
 struct FPush;
 struct FShotDamage;
+class UOfficeWorkerLayOffComponent;
 class UTieHostComponent;
 class UEnemyTelegraphComponent;
 class UOfficeWorkerDriveComponent;
@@ -35,6 +37,18 @@ class TYPICALSHOOTER_API AEnemyTieParasite : public AEnemyCharacter
 
 public:
 	AEnemyTieParasite(const FObjectInitializer& ObjectInitializer);
+
+	/** Waves and the summoner: it comes on a worker of this class who is aggressive at once; none: it comes alone. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie|Comes On A Worker")
+	TSubclassOf<AOfficeWorker> HostClass;
+
+	/** Lights up where the worker it came on was, once they are gone: after the fight of the wave, or after Summoned Time. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie|Comes On A Worker")
+	TSubclassOf<ALaidOffSign> LaidOffSign;
+
+	/** A summoned worker is gone after so long. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie|Comes On A Worker", meta = (ClampMin = "0", Units = "s"))
+	float SummonedTime = 0.f;
 
 	/** It looks for a worker this far away; further ones do not count, it goes for the player. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie", meta = (ClampMin = "0", Units = "cm"))
@@ -79,6 +93,8 @@ public:
 	/** Loose: the nearest free worker, else the nearest player. On a worker: the player. */
 	virtual AActor* ChooseTarget() const override;
 	virtual void SkipTarget(const AActor& Unreachable) override;
+	virtual void ArriveSummoned() override;
+	virtual void ArriveInWave(AEnemyWaveSpawner& Spawner) override;
 
 	/** Where on Worker it sits. */
 	FVector GetSeatOn(const AOfficeWorker& Worker) const;
@@ -112,6 +128,10 @@ private:
 	void TakeForHost(const FPush& Push);
 
 	void HandleStunned(float Duration);
+	void HandleDied(AEnemyCharacter* Enemy) { ClimbOff(); }
+
+	/** Server: brings the worker it comes on. */
+	void BringHost();
 
 	/** The worker is their own again. */
 	void LetGo(AOfficeWorker& Worker);
@@ -148,6 +168,9 @@ private:
 
 	/** Server: hears what reaches the worker. */
 	TWeakObjectPtr<UTieHostComponent> Ears;
+
+	/** Server: of the worker it came on, whoever sits there now. */
+	TWeakObjectPtr<UOfficeWorkerLayOffComponent> LayOff;
 
 	/** Server: the worker has taken so much since it sat down. */
 	float HostDamage = 0.f;
