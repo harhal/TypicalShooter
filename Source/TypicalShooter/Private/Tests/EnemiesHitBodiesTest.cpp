@@ -1,6 +1,6 @@
 // Shots hit the colliders on an enemy's bones, not its capsule (EnemyHitBodies): every enemy blueprint with a skinned body
 // has colliders that fit the mesh, a shot through the empty corner of the capsule misses, a shot at a limb wounds once, the
-// colliders move with the pose, a dead body lets shots through, and an enemy without a body still takes them with its capsule.
+// colliders move with the pose, a dead body lets shots through (a ragdoll too: no hit marker for it), and an enemy without a body still takes them with its capsule.
 
 #include "Misc/AutomationTest.h"
 
@@ -15,6 +15,7 @@
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "Shooting/HealthComponent.h"
+#include "Shooting/HitMarkerComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Tests/TestShooting.h"
@@ -96,10 +97,12 @@ namespace EnemiesHitBodiesTest
 	}
 
 	/** A 1 damage shot along -X through Point; DamageLoss 0 = it pierces everything. */
-	void FireThrough(const ShootingTest::FWorldFixture& F, const FVector& Point, const float DamageLoss = 1.f)
+	void FireThrough(const ShootingTest::FWorldFixture& F, const FVector& Point, const float DamageLoss = 1.f, const float Damage = 1.f,
+		AActor* Shooter = nullptr)
 	{
 		FProjectileShotParams Params = TestShooting::ShotParams(DamageLoss);
-		Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 1.f);
+		Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage);
+		Params.Damage.Instigator = Shooter;
 		Params.Speed = 5000.f;
 		const FTransform From(FRotator(0.f, 180.f, 0.f), Point + FVector(300.f, 0.f, 0.f));
 		AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), From, Params);
@@ -207,6 +210,49 @@ bool FEnemiesHitBodiesDeadTest::RunTest(const FString& Parameters)
 	EnemiesTest::Hit(Summoner, 1000.f);
 	TestTrue(TEXT("Dead"), Summoner->IsDead());
 	TestEqual(TEXT("Dead: no collision"), Summoner->GetMesh()->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesHitBodiesRagdollTest, "TypicalShooter.Enemies.HitBodies.RagdollStopsNoShots", ShootingTest::Flags)
+bool FEnemiesHitBodiesRagdollTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesHitBodiesTest;
+	const ShootingTest::FWorldFixture F(true);
+	for (UClass* Class : BodyClasses())
+	{
+		const FString Name = Class->GetName();
+		AEnemyCharacter* Enemy = Spawn(F, Class);
+		const USkeletalMeshComponent* Mesh = Enemy->GetMesh();
+		EnemiesTest::Hit(Enemy, 100.f * Enemy->GetHealth()->GetMaxHealth());
+		TestTrue(Name + TEXT(": dead"), Enemy->IsDead());
+		TestTrue(Name + TEXT(": the dead body lets shots through"), Mesh->GetCollisionEnabled() == ECollisionEnabled::NoCollision
+			|| Mesh->GetCollisionResponseToChannel(ShotChannel) == ECR_Ignore);
+		Enemy->Destroy();
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesHitBodiesDeadMarkerTest, "TypicalShooter.Enemies.HitBodies.DeadBodyGivesNoHitMarker", ShootingTest::Flags)
+bool FEnemiesHitBodiesDeadMarkerTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesHitBodiesTest;
+	const ShootingTest::FWorldFixture F(true);
+	AEnemyCharacter* Enemy = Spawn(F, LoadClass<AEnemyCharacter>(nullptr, EnemyTypesTestContent::ShooterPath));
+	const UHitMarkerComponent* Markers = F.SpawnWithComponent<UHitMarkerComponent>();
+	const USkeletalMeshComponent* Mesh = Enemy->GetMesh();
+	if (!TestTrue(TEXT("Has colliders"), Mesh->Bodies.Num() > 0))
+	{
+		return false;
+	}
+	const auto FireAtBody = [&]
+	{
+		FireThrough(F, Mesh->Bodies[0]->GetBodyBounds().GetCenter(), 1.f, 100.f * Enemy->GetHealth()->GetMaxHealth(), Markers->GetOwner());
+	};
+	FireAtBody();
+	TestTrue(TEXT("Killed, falls as a ragdoll"), Enemy->IsDead() && Mesh->IsAnySimulatingPhysics());
+	TestEqual(TEXT("The killing shot gives a marker"), Markers->GetReceivedCount(), 1);
+	FireAtBody();
+	TestEqual(TEXT("A shot at the dead body gives none"), Markers->GetReceivedCount(), 1);
 	return true;
 }
 
