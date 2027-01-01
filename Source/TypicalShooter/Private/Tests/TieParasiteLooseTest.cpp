@@ -8,6 +8,7 @@
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/Types/TieStingComponent.h"
 #include "Tests/PushTestHits.h"
+#include "OfficeWorkers/OfficeWorkerKit.h"
 #include "Tests/TieParasiteTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTieParasiteSeeksTest, "TypicalShooter.TieParasite.Loose.SeeksTheNearestWorker", ShootingTest::Flags)
@@ -42,7 +43,7 @@ bool FTieParasiteLeapsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Crouches first, for all to see"), S.Parasite->GetTelegraph()->IsTelegraphing() && !S.Parasite->GetHost());
 	TestTrue(TEXT("Sits on the worker"), S.Until([&] { return S.Parasite->GetHost() == Worker; }, 1.5f));
 	S.F.Tick(0.1f);
-	const FVector Seat = Worker->GetPartMesh(EOfficeWorkerSlot::Body)->GetSocketLocation(S.Parasite->HostSocket);
+	const FVector Seat = Worker->GetPartMesh(EOfficeWorkerSlot::Body)->GetSocketLocation(Worker->GetKit()->Neck.PortSocket);
 	TestTrue(TEXT("At the neck"), S.Parasite->GetActorLocation().Equals(Seat, 1.0));
 	TestFalse(TEXT("Nothing to hit there but the worker"), S.Parasite->GetActorEnableCollision());
 	TestFalse(TEXT("The crouch is over"), S.Parasite->GetTelegraph()->IsTelegraphing());

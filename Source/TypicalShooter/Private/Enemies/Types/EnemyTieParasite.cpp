@@ -10,6 +10,7 @@
 #include "Net/UnrealNetwork.h"
 #include "OfficeWorkers/OfficeWorker.h"
 #include "OfficeWorkers/OfficeWorkerDriveComponent.h"
+#include "OfficeWorkers/OfficeWorkerKit.h"
 
 AEnemyTieParasite::AEnemyTieParasite(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.DoNotCreateDefaultSubobject(TEXT("Head Weak Spot")))
@@ -45,7 +46,7 @@ void AEnemyTieParasite::SkipTarget(const AActor& Unreachable)
 
 FVector AEnemyTieParasite::GetSeatOn(const AOfficeWorker& Worker) const
 {
-	return (HostOffset * Worker.GetPartMesh(EOfficeWorkerSlot::Body)->GetSocketTransform(HostSocket)).GetLocation();
+	return (HostOffset * Worker.GetPartMesh(EOfficeWorkerSlot::Body)->GetSocketTransform(Worker.GetKit()->Neck.PortSocket)).GetLocation();
 }
 
 bool AEnemyTieParasite::ClimbOn(AOfficeWorker& Worker)
@@ -61,12 +62,23 @@ bool AEnemyTieParasite::ClimbOn(AOfficeWorker& Worker)
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->SetMovementMode(MOVE_None);
 	const FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, false);
-	AttachToComponent(Worker.GetPartMesh(EOfficeWorkerSlot::Body), Rules, HostSocket);
+	AttachToComponent(Worker.GetPartMesh(EOfficeWorkerSlot::Body), Rules, Worker.GetKit()->Neck.PortSocket);
 	SetActorRelativeLocation(HostOffset.GetLocation());
 	SetActorRelativeRotation(HostOffset.GetRotation());
+	Worker.SetNeckGlowing(true);
 	Worker.OnEndPlay.AddUniqueDynamic(this, &AEnemyTieParasite::HandleHostGone);
 	SetHostStage(ETieHostStage::Tired);
 	return true;
+}
+
+void AEnemyTieParasite::LetGo(AOfficeWorker& Worker)
+{
+	Worker.OnEndPlay.RemoveDynamic(this, &AEnemyTieParasite::HandleHostGone);
+	Worker.SetNeckGlowing(false);
+	if (Drive.IsValid())
+	{
+		Drive->DestroyComponent();
+	}
 }
 
 void AEnemyTieParasite::ClimbOff()
@@ -76,11 +88,7 @@ void AEnemyTieParasite::ClimbOff()
 		return;
 	}
 	AOfficeWorker* Left = Host;
-	Left->OnEndPlay.RemoveDynamic(this, &AEnemyTieParasite::HandleHostGone);
-	if (Drive.IsValid())
-	{
-		Drive->DestroyComponent();
-	}
+	LetGo(*Left);
 	Host = nullptr;
 	Skipped.Reset(); // it lands elsewhere: other ways
 	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
@@ -165,11 +173,7 @@ void AEnemyTieParasite::EndPlay(const EEndPlayReason::Type Reason)
 	// The worker is free again, whatever took the parasite away.
 	if (HasAuthority() && Host && !Host->IsActorBeingDestroyed())
 	{
-		Host->OnEndPlay.RemoveDynamic(this, &AEnemyTieParasite::HandleHostGone);
-		if (Drive.IsValid())
-		{
-			Drive->DestroyComponent();
-		}
+		LetGo(*Host);
 	}
 	Super::EndPlay(Reason);
 }
@@ -177,9 +181,9 @@ void AEnemyTieParasite::EndPlay(const EEndPlayReason::Type Reason)
 #if WITH_EDITOR
 EDataValidationResult AEnemyTieParasite::IsDataValid(FDataValidationContext& Context) const
 {
-	if (SeekRange <= 0.f || HostSocket.IsNone())
+	if (SeekRange <= 0.f)
 	{
-		Context.AddError(INVTEXT("The parasite finds no worker or no place on them: Seek Range, Host Socket."));
+		Context.AddError(INVTEXT("The parasite finds no worker: Seek Range."));
 	}
 	if (Sting->RestLength <= 0.f)
 	{

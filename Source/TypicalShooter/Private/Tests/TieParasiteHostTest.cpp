@@ -15,6 +15,7 @@ bool FTieParasiteInfectionTest::RunTest(const FString& Parameters)
 	S.SpawnPlayer(FVector(400.0, 1500.0, 0.0));
 	TestTrue(TEXT("Loose: no stage"), S.Parasite->GetHostStage() == ETieHostStage::None);
 	TestTrue(TEXT("Sits down"), S.Parasite->ClimbOn(*Worker));
+	TestTrue(TEXT("The implant of the worker glows"), Worker->IsNeckGlowing());
 	TestTrue(TEXT("The worker is tired at first"), S.Parasite->GetHostStage() == ETieHostStage::Tired);
 	TestTrue(TEXT("On a neck it is after the player"), S.Parasite->ChooseTarget() == S.Player);
 	const FVector Start = Worker->GetActorLocation();
@@ -45,6 +46,7 @@ bool FTieParasiteInfectionTest::RunTest(const FString& Parameters)
 
 	S.Parasite->ClimbOff();
 	TestTrue(TEXT("Off: no stage"), S.Parasite->GetHostStage() == ETieHostStage::None);
+	TestFalse(TEXT("The implant is matt again"), Worker->IsNeckGlowing());
 	TestFalse(TEXT("The worker is their own again"), UOfficeWorkerDriveComponent::IsDriven(*Worker));
 	TestTrue(TEXT("It lies next to them"), S.Parasite->GetActorEnableCollision()
 		&& FVector::Dist2D(S.Parasite->GetActorLocation(), Worker->GetActorLocation()) > Worker->GetSimpleCollisionRadius());
@@ -63,7 +65,7 @@ bool FTieParasiteHostWalksOnTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("And is still there"), IsValid(S.Parasite) && S.Parasite->GetActorEnableCollision());
 	TestTrue(TEXT("It gets on the next one"), S.Parasite->ClimbOn(*Other));
 	S.Parasite->Destroy();
-	TestFalse(TEXT("The parasite is gone: the worker is free"), UOfficeWorkerDriveComponent::IsDriven(*Other));
+	TestFalse(TEXT("The parasite is gone: the worker is free"), UOfficeWorkerDriveComponent::IsDriven(*Other) || Other->IsNeckGlowing());
 	return true;
 }
 

@@ -39,7 +39,6 @@ ATestEnemyTieParasite::ATestEnemyTieParasite(const FObjectInitializer& ObjectIni
 {
 	DeathLifeSpan = 0.1f;
 	SeekRange = 1500.f;
-	HostSocket = TEXT("spine_05");
 	TiredTime = 0.5f;
 	StimulationTime = 1.f;
 	HostGait.Speed = 150.f;

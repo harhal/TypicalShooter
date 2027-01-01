@@ -37,11 +37,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie", meta = (ClampMin = "0", Units = "cm"))
 	float SeekRange = 0.f;
 
-	/** Bone or socket of the worker's body it sits on. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie")
-	FName HostSocket;
-
-	/** Where it sits, from HostSocket. */
+	/** Where it sits, from the port of the worker's neck implant: X away from the neck, Z up. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie")
 	FTransform HostOffset;
 
@@ -100,6 +96,9 @@ protected:
 
 private:
 	void SetHostStage(ETieHostStage Stage);
+
+	/** The worker is their own again. */
+	void LetGo(AOfficeWorker& Worker);
 
 	/** To a free side of who it sat on. */
 	void LandBeside(const AActor& Left);
