@@ -36,7 +36,7 @@ struct TYPICALSHOOTER_API FExplosionBehavior
 	virtual TArray<AActor*> Explode(const FShotExplosionContext& Context) const { return {}; }
 };
 
-/** Damage by type to every damage receiver within the radius, falling off towards the edge; walls (Visibility) stop it. */
+/** Damage by type and a push away from the centre to every damage receiver within the radius, falling off towards the edge; walls (Visibility) stop it. */
 USTRUCT(BlueprintType, meta = (DisplayName = "Radial Damage"))
 struct TYPICALSHOOTER_API FRadialDamageExplosion : public FExplosionBehavior
 {

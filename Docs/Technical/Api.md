@@ -65,7 +65,7 @@
   снарядов связки стрелка ещё могут выпустить. `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
 - `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.
-- `Shooting/ShotExplosion.h` — `FShotExplosion::Explode(World, Center, Curse, Source)`: взрыв чего угодно (сервер); без радиуса или
+- `Shooting/ShotExplosion.h` — `FShotExplosion::Explode(World, Center, Curse, Source)`: взрыв чего угодно (сервер): урон и толчок `Push` от центра; без радиуса или
   поведения ничего не делает; `Source` (из чего взрыв) не ранит. Новый вид взрыва — наследник `FExplosionBehavior`.
 - `Weapons/ActiveWeaponComponent.h` — оружие в руках: `GetActiveSlot`, `SelectAt(место в ряду)`, `Step(±1)`; команды можно звать и на
   клиенте, событие — `GetChangedDelegate`. Абилку оружия в руках выдаёт `UWeaponAbilityComponent`, вручную её не давать.
@@ -160,7 +160,7 @@ C++ хранит состояние и правила, поведение пиш
 - `UHandsComponent` (`Carry/`, на персонаже): `Take(Thing)`, `PutDown()`, `Drop()` — сервер; `RequestPutDown(Pawn)` — с клиента, ложь = руки пусты; `GetCarried()`, событие
   `OnHandsChanged` — на всех машинах. Носить можно любой актор с `ICarriable`; актор с `ICarriableHolder` по E отдаёт такие вещи из себя по одной и принимает
   обратно. `CanUse(Pawn, Target)` — сделает ли E что-нибудь с целью сейчас (на любой машине), `UseOn(Pawn, Target)` — сервер: взять, вынуть или вставить. Способность, которой нужны руки, блокируется тегом `CarryTags::State_HandsFull`.
-- `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
+- `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв с толчком (`Push`) и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
 - `UPlasmedEffect::Give(Actor, Status, Source)` — сервер: повесить или продлить статус «в неоплазме». «Есть ли он» — тег `NeoPlasmaTags::State_Plasmed` у ASC, на любой машине.
 - `FNeoPlasmaBattery` — ядра внутри хозяина (контейнер, бак босса): `Fill()` на сервере до начала игры, `TakeOut`, `PutIn`, `Spend`. Хозяин реплицирует её и показывает изменения сам.
 - `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
