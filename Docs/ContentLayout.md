@@ -110,6 +110,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Blueprints` | `BPI_TouchInterface` |
 | `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController`, `BP_PlayerCameraManager` |
 | `NeoPlasma` | `Blueprints` / `Meshes` / `Materials` / `Textures` | ядро НеоПлазмы `BP_NeoPlasmaCore`, лужи `BP_NeoPlasmaPool` и `BP_NeoPlasmaPool_Tank`, контейнер `BP_NeoPlasmaContainer` (`SM_NeoPlasmaContainer_*`, `MI_NeoPlasmaContainer`, `T_NeoPlasmaContainer_*`), `SM_NeoPlasmaCore`, `M_NeoPlasma` / `MI_NeoPlasma`, статус `GE_Plasmed` и слой на теле `M_PlasmedOverlay`, печать `T_NeoPlasma_Seal` |
+| `Materialization` | `Blueprints` / `Materials` / `Meshes` / `Textures` / `Data` | круг появления и исчезновения: `BP_MaterializationCircle`, `M_Materialization*`, функция тела `MF_Materialize`, `SM_Materialization*`, знак `T_MaterializationSign`, кривая подъёма `C_MaterializationRise` |
 | `Blood` | `Rules` / `Blueprints` / `Materials` | числа крови `DA_BloodRules`, лужа `BP_BloodPuddle`, кровь `MI_BloodPuddle` |
 | `Prototyping` | `Meshes` / `Materials` / `Textures` | шаблонные `SM_Cube` / `SM_Ramp`…, сетка `M_PrototypeGrid`, `MI_PrototypeGrid_*` (серые коробки) |
 | `Balance` | `Presets` | `DA_Preset_*` — сетапы лаборатории баланса, только для редактора |
