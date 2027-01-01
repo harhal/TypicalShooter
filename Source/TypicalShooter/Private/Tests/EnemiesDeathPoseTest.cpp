@@ -29,6 +29,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPoseTest, "TypicalShooter.Enemies.
 bool FEnemiesDeathPoseTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathPoseTest;
+	using namespace EnemiesDeathPose;
 	for (const TCHAR* Name : {EnemyTypesTestContent::Buffer, EnemyTypesTestContent::Summoner, EnemyTypesTestContent::Caster})
 	{
 		for (const ECaught Caught : {ECaught::Calm, ECaught::Staggered, ECaught::Attacking, ECaught::Moving})
