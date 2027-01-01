@@ -17,6 +17,7 @@ class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
 class UEnemyAbilitiesComponent;
 class UEnemyDeathComponent;
+class UEnemyMaterializationComponent;
 class UStateTree;
 class UEnemyBodyHitsComponent;
 class UEnemyStaggerComponent;
@@ -103,7 +104,8 @@ public:
 	/** Server: there is no way to the target it chose; a type that chooses for itself may look for another one. */
 	virtual void SkipTarget(const AActor& Unreachable) {}
 
-	/** One of the group that fights the player: it has a role and waits for the attack token, a buffer may link it. */
+	/** One of the group that fights the player: it has a role and waits for the attack token, a buffer may link it, a wave
+	 *  is over only with its death. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
 	bool bFightsInGroup = true;
 
@@ -197,6 +199,10 @@ public:
 	/** What it is made of and what is left of it (death effects). */
 	UEnemyDeathComponent* GetDeath() const { return Death; }
 
+	/** The circle it appears and vanishes in; until the circle is at its top the enemy does nothing and takes nothing. */
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	UEnemyMaterializationComponent* GetMaterialization() const { return Materialization; }
+
 	/** What it takes of pushes; its numbers are per enemy class (push and stun R3). */
 	UPushableComponent* GetPushable() const { return Pushable; }
 
@@ -276,6 +282,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyDeathComponent> Death;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyMaterializationComponent> Materialization;
 
 	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))

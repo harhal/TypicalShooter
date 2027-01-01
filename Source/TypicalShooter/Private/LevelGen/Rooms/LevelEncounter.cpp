@@ -18,6 +18,14 @@ EDataValidationResult ULevelEncounter::IsDataValid(FDataValidationContext& Conte
 	{
 		Context.AddError(INVTEXT("No enemy to field"));
 	}
+	if (Enemies.ContainsByPredicate([](const FLevelEncounterEnemy& Enemy) { return Enemy.EnemyClass && !Enemy.EnemyClass.GetDefaultObject()->bFightsInGroup; }))
+	{
+		Context.AddError(INVTEXT("Enemies has one that does not fight in the group: it belongs to Companions"));
+	}
+	if (Companions.ContainsByPredicate([](const FLevelEncounterCompanion& Companion) { return !Companion.EnemyClass || Companion.EnemyClass.GetDefaultObject()->bFightsInGroup; }))
+	{
+		Context.AddError(INVTEXT("A companion needs a class that does not fight in the group (Fights In Group off)"));
+	}
 	const FRichCurve* Budget = WaveBudget.GetRichCurveConst();
 	if (!Budget || Budget->GetNumKeys() == 0)
 	{

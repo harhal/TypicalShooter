@@ -14,6 +14,7 @@
 #include "Tests/ShootingTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Tests/TestEnemies.h"
+#include "Tests/TestLeech.h"
 
 namespace BalanceLabEncounterTest
 {
@@ -194,6 +195,9 @@ bool FBalanceLabEncounterRealEnemiesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("It costs health"), Low.Damage > 0.f);
 	TestTrue(TEXT("The unlucky fights cost more"), Low.DamageWorstTail > Low.Damage);
 	TestEqual(TEXT("The same input gives the same answer"), BalanceEncounters::Run(Encounter, Rifle(), Params).Damage, Low.Damage);
+	Encounter.Waves[0].Enemies.Add(Entry(ATestEnemyLeech::StaticClass(), 2));
+	TestEqual(TEXT("Companions of a wave are no opponents"), BalanceEncounters::ResolveWaves(Encounter)[0].Num(), 3);
+	Encounter.Waves[0].Enemies.Pop();
 	Encounter.Level = 40;
 	const FBalanceEncounterResult High = BalanceEncounters::Run(Encounter, Rifle(), Params);
 	TestTrue(TEXT("Stronger enemies: longer and costlier"), High.ClearTime > Low.ClearTime && High.Damage > Low.Damage);

@@ -1,4 +1,4 @@
-// The parts office workers are put together from, and the rules of what goes with what (OfficeWorkers R1, R2, R7-R9).
+// The parts office workers are put together from, and the rules of what goes with what (OfficeWorkers R1, R2, R7-R9, R20-R22).
 // All of it is set by hand in the asset; OfficeWorkerLooks::Pick makes a look out of it.
 
 #pragma once
@@ -35,7 +35,7 @@ struct TYPICALSHOOTER_API FOfficeWorkerPart
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part", meta = (ClampMin = "0"))
 	float Weight = 1.f;
 
-	/** The morph the other parts take while this one is worn (the shape of the head, the hair under a hat); None = no morph. */
+	/** The morph the other parts take while this one is worn (the shape of the head, the hair under a hat, the hand inside a mechanical one, the sleeve rolled up above it); None = no morph. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
 	FName MorphOfOthers;
 };
@@ -120,6 +120,25 @@ struct TYPICALSHOOTER_API FOfficeWorkerColorParameters
 	FName SecondLayer;
 };
 
+/** What something put on the neck implant needs (R20, R25). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerNeck
+{
+	GENERATED_BODY()
+
+	/** The socket of every body at the front of the neck implant: X away from the neck, Z up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Neck")
+	FName PortSocket;
+
+	/** The scalar parameter of the implant's material that lights its inserts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Neck")
+	FName GlowParameter;
+
+	/** How strongly the inserts glow when they do. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Neck", meta = (ClampMin = "0"))
+	float Glow = 0.f;
+};
+
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API UOfficeWorkerKit : public UPrimaryDataAsset
 {
@@ -141,6 +160,28 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts", meta = (TitleProperty = "Name"))
 	TArray<FOfficeWorkerWearable> Accessories;
 
+	/** Every worker has one of these (R20). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> NeckImplants;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> HeadImplants;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> EyeImplants;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> JawImplants;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> ArmImplants;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> LegImplants;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Implants")
+	FOfficeWorkerNeck Neck;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules")
 	TArray<FOfficeWorkerForbiddenPair> ForbiddenPairs;
 
@@ -153,6 +194,14 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules", meta = (ClampMin = "0", ClampMax = "1"))
 	float NoAccessoryChance = 0.f;
+
+	/** Chance to have no implant but the one on the neck (R22). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules", meta = (ClampMin = "0", ClampMax = "1"))
+	float NoImplantChance = 0.f;
+
+	/** Chance of a second implant, in another place, for those who have one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules", meta = (ClampMin = "0", ClampMax = "1"))
+	float SecondImplantChance = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes")
 	TArray<FLinearColor> HairColors;

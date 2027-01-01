@@ -12,6 +12,7 @@
 #include "Enemies/EnemyDeathComponent.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
+#include "Enemies/EnemyMaterializationComponent.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/Tactics/EnemyThreat.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
@@ -58,6 +59,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
 	Death = CreateDefaultSubobject<UEnemyDeathComponent>(TEXT("Death"));
+	Materialization = CreateDefaultSubobject<UEnemyMaterializationComponent>(TEXT("Materialization"));
 	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 	Pushable = CreateDefaultSubobject<UPushableComponent>(TEXT("Pushable"));

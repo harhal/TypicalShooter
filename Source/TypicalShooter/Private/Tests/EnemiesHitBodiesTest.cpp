@@ -29,7 +29,7 @@ namespace EnemiesHitBodiesTest
 	{
 		TArray<UClass*> Classes = {LoadClass<AEnemyCharacter>(nullptr, EnemyTypesTestContent::ShooterPath)};
 		TArray<const TCHAR*> Names = EnemyTypesTestContent::GetTypeNames();
-		Names.Add(EnemyTypesTestContent::Enforcer);
+		Names.Append({EnemyTypesTestContent::Enforcer, EnemyTypesTestContent::Scavenger});
 		for (const TCHAR* Name : Names)
 		{
 			Classes.Add(EnemyTypesTestContent::LoadTypeClass(Name));

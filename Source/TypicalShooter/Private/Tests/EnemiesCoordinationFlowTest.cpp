@@ -236,7 +236,7 @@ namespace EnemiesCoordinationFlowTest
 	void KillWave(FAutomationTestBase* Test, const TSharedRef<FState>& State, const int32 Size)
 	{
 		WaitUntil(Test, State, FString::Printf(TEXT("A wave of %d is up"), Size), 20.0, [State, Size]() { return State->Enemies().Num() == Size; });
-		WaitUntil(Test, State, FString::Printf(TEXT("The wave of %d is killed"), Size), 1.0, [State]()
+		WaitUntil(Test, State, FString::Printf(TEXT("The wave of %d is killed once it has appeared"), Size), 5.0, [State]()
 		{
 			State->KillAll();
 			return State->Enemies().IsEmpty();

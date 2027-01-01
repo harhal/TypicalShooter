@@ -8,6 +8,7 @@
 
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
+#include "Tests/DemonMaskLook.h"
 #include "Tests/EnemyBodyBlueprint.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesCasterBlueprintPartsTest, "TypicalShooter.Enemies.Types.CasterBody.Parts", ShootingTest::Flags)
@@ -21,7 +22,8 @@ bool FEnemiesTypesCasterBlueprintPartsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestParts(*this, *Caster, 2); // the platform and the halo
+	TestParts(*this, *Caster, 3); // the platform, the halo and the mask
+	DemonMaskLook::TestMask(*this, *Caster);
 	TestColliders(*this, *Caster,
 		{TEXT("head"), TEXT("spine_02"), TEXT("pelvis"), TEXT("upperarm_l"), TEXT("lowerarm_r"), TEXT("thigh_r"), TEXT("platform")},
 		{TEXT("halo"), TEXT("ear_l"), TEXT("hair_r"), TEXT("tassel_l_01"), TEXT("censer_02"), TEXT("petal_f"), TEXT("sleeve_02_l")});

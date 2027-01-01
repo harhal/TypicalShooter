@@ -24,6 +24,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "Shooting/HealthComponent.h"
+#include "Tests/DemonMaskLook.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/RockedEnemies.h"
 #include "Tests/TestShooting.h"
@@ -156,7 +157,8 @@ bool FEnemiesTypesBufferBodyPartsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const TArray<USkeletalMeshComponent*> Parts = PartsOf(*Buffer);
-	TestTrue(FString::Printf(TEXT("The chair, tablet, cup, jacket and screens are parts of their own (%d)"), Parts.Num()), Parts.Num() >= 5);
+	TestTrue(FString::Printf(TEXT("The chair, tablet, cup, jacket, screens and mask are parts of their own (%d)"), Parts.Num()), Parts.Num() >= 6);
+	DemonMaskLook::TestMask(*this, *Buffer);
 	for (const USkeletalMeshComponent* Part : Parts)
 	{
 		const FString Name = Part->GetName();
