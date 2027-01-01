@@ -62,10 +62,53 @@ void UMaterializationComponent::OnRep_Start()
 	}
 }
 
+float UMaterializationComponent::GetElapsed() const
+{
+	return FMath::Max(0.0, ServerClock::Now(GetWorld()) - Start.Time);
+}
+
+FMaterializationProgress UMaterializationComponent::GetProgress() const
+{
+	const UMaterializationSettings& Times = *GetDefault<UMaterializationSettings>();
+	FMaterializationProgress Progress;
+	Progress.Elapsed = Start.Pass == EMaterializationPass::None ? Times.GetPassTime() : GetElapsed();
+	const auto Share = [&Progress](const float From, const float Length)
+	{
+		return Length > 0.f ? FMath::Clamp((Progress.Elapsed - From) / Length, 0.f, 1.f) : 1.f;
+	};
+	Progress.Draw = Share(0.f, Times.DrawTime);
+	Progress.Rise = Share(Times.DrawTime, Times.RiseTime);
+	Progress.Fade = Share(Times.GetBodyTime(), Times.FadeTime);
+	return Progress;
+}
+
+void UMaterializationComponent::GetBodySize(FVector& Floor, float& Radius, float& Height) const
+{
+	const AActor& Body = *GetOwner();
+	float HalfHeight = 0.f;
+	Body.GetSimpleCollisionCylinder(Radius, HalfHeight);
+	FVector Centre = Body.GetActorLocation();
+	if (HalfHeight <= 0.f)
+	{
+		// No collision of its own: what is seen of it.
+		FVector Extent;
+		Body.GetActorBounds(false, Centre, Extent);
+		Radius = Extent.Size2D();
+		HalfHeight = Extent.Z;
+	}
+	Floor = Centre - HalfHeight * FVector::UpVector;
+	Height = 2.f * HalfHeight;
+}
+
+void UMaterializationComponent::MulticastHitBlocked_Implementation(const FVector_NetQuantize Location, const FVector_NetQuantizeNormal Direction)
+{
+	OnHitBlocked.Broadcast(Location, Direction);
+}
+
 void UMaterializationComponent::Follow()
 {
 	const UMaterializationSettings& Times = *GetDefault<UMaterializationSettings>();
-	const float Elapsed = FMath::Max(0.0, ServerClock::Now(GetWorld()) - Start.Time);
+	const float Elapsed = GetElapsed();
 	const bool bRises = Elapsed < Times.GetBodyTime();
 	// Nothing comes back after a vanish: it stays in its pass until the actor goes.
 	Going = bRises || Start.Pass == EMaterializationPass::Vanish ? Start.Pass : EMaterializationPass::None;

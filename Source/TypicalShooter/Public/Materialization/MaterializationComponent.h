@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Components/ActorComponent.h"
+#include "Engine/NetSerialization.h"
 #include "MaterializationComponent.generated.h"
 
 UENUM(BlueprintType)
@@ -27,9 +28,32 @@ struct FMaterializationStart
 	double Time = 0.0;
 };
 
+/** Where a pass is now. */
+USTRUCT(BlueprintType)
+struct FMaterializationProgress
+{
+	GENERATED_BODY()
+
+	/** Seconds since the pass started. */
+	UPROPERTY(BlueprintReadOnly, Category = "Materialization")
+	float Elapsed = 0.f;
+
+	/** How much of each part is over, 0-1. */
+	UPROPERTY(BlueprintReadOnly, Category = "Materialization")
+	float Draw = 0.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Materialization")
+	float Rise = 0.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Materialization")
+	float Fade = 0.f;
+};
+
 /** Elapsed: seconds since the pass started; not 0 for who joins in the middle of it. */
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FMaterializationStarted, EMaterializationPass, Pass, float, Elapsed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FMaterializationDone, EMaterializationPass, Pass);
+/** Direction: where the shot flew. */
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FMaterializationHitBlocked, FVector, Location, FVector, Direction);
 
 UCLASS(ClassGroup = (Effects), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API UMaterializationComponent : public UActorComponent
@@ -59,6 +83,22 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Materialization")
 	FMaterializationDone OnDone;
 
+	/** Every machine: a shot hit the actor in its pass and did nothing. */
+	UPROPERTY(BlueprintAssignable, Category = "Materialization")
+	FMaterializationHitBlocked OnHitBlocked;
+
+	/** Server: tell every machine about a shot that did nothing. */
+	UFUNCTION(NetMulticast, Unreliable, BlueprintCallable, Category = "Materialization")
+	void MulticastHitBlocked(FVector_NetQuantize Location, FVector_NetQuantizeNormal Direction);
+
+	/** Every machine: where the last pass is; all over if there was none. */
+	UFUNCTION(BlueprintPure, Category = "Materialization")
+	FMaterializationProgress GetProgress() const;
+
+	/** How big a circle the actor needs: the middle of its floor, its radius and height, cm. */
+	UFUNCTION(BlueprintPure, Category = "Materialization")
+	void GetBodySize(FVector& Floor, float& Radius, float& Height) const;
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
@@ -71,6 +111,7 @@ protected:
 	virtual void HandleDone(EMaterializationPass Pass) {}
 
 private:
+	float GetElapsed() const;
 	bool Begin(EMaterializationPass Pass);
 	void Follow();
 	void Finish();

@@ -4,6 +4,8 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Components/BoxComponent.h"
+#include "Engine/CollisionProfile.h"
 #include "Materialization/MaterializationSettings.h"
 #include "Tests/ShootingTestFixture.h"
 #include "Tests/TestMaterializationListener.h"
@@ -56,6 +58,36 @@ bool FMaterializationPassesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Told that the body is gone"), S.Heard->Done == TArray<EPass>({EPass::Appear, EPass::Vanish}));
 	S.F.Tick(S.Times.FadeTime + 0.1f);
 	TestFalse(TEXT("The actor is destroyed"), Actor.IsValid() && !Actor->IsActorBeingDestroyed());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMaterializationProgressTest, "TypicalShooter.Materialization.TellsWhereItIsAndHowBig", ShootingTest::Flags)
+bool FMaterializationProgressTest::RunTest(const FString& Parameters)
+{
+	using namespace MaterializationTest;
+	const FBareScene S;
+	UMaterializationComponent* Circle = S.Spawn();
+	TestEqual(TEXT("Nothing going: all of it is over"), Circle->GetProgress().Fade, 1.f);
+	Circle->Appear();
+	S.F.Tick(S.Times.DrawTime + 0.5f * S.Times.RiseTime);
+	const FMaterializationProgress Half = Circle->GetProgress();
+	TestEqual(TEXT("Drawn"), Half.Draw, 1.f);
+	TestEqual(TEXT("Half way up"), Half.Rise, 0.5f, 0.05f);
+	TestEqual(TEXT("Not going out yet"), Half.Fade, 0.f);
+
+	UBoxComponent* Box = NewObject<UBoxComponent>(Circle->GetOwner());
+	Box->SetBoxExtent(FVector(30.0, 40.0, 60.0));
+	Box->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	Circle->GetOwner()->SetRootComponent(Box);
+	Box->RegisterComponent();
+	Box->SetWorldLocation(FVector(100.0, 0.0, 60.0));
+	FVector Floor;
+	float Radius = 0.f;
+	float Height = 0.f;
+	Circle->GetBodySize(Floor, Radius, Height);
+	TestTrue(TEXT("It stands on its floor"), Floor.Equals(FVector(100.0, 0.0, 0.0), 0.1));
+	TestEqual(TEXT("All of it fits in the circle"), Radius, 50.f, 0.1f);
+	TestEqual(TEXT("As high as it is"), Height, 120.f, 0.1f);
 	return true;
 }
 

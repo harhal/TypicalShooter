@@ -63,8 +63,3 @@ void UEnemyMaterializationComponent::HandleHitBlocked(const FShotDamage& Damage,
 {
 	MulticastHitBlocked(Hit.ImpactPoint, DeathRagdoll::PushDirection(Hit));
 }
-
-void UEnemyMaterializationComponent::MulticastHitBlocked_Implementation(const FVector_NetQuantize Location, const FVector_NetQuantizeNormal Direction)
-{
-	OnHitBlocked.Broadcast(Location, Direction);
-}
