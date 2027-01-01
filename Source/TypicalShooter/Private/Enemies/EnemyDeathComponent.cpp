@@ -1,12 +1,13 @@
 #include "Enemies/EnemyDeathComponent.h"
 
 #include "Components/CapsuleComponent.h"
-#include "Enemies/EnemyCharacter.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapPileSubsystem.h"
+#include "Scrap/ScrapSettings.h"
 
 UEnemyDeathComponent::UEnemyDeathComponent()
 {
@@ -29,7 +30,7 @@ void UEnemyDeathComponent::BeginPlay()
 	}
 }
 
-void UEnemyDeathComponent::Begin(const bool bFalls)
+float UEnemyDeathComponent::Begin(const bool bFalls)
 {
 	ACharacter& Body = *GetOwner<ACharacter>();
 	UCharacterMovementComponent& Movement = *Body.GetCharacterMovement();
@@ -37,26 +38,31 @@ void UEnemyDeathComponent::Begin(const bool bFalls)
 	if (!bFalls)
 	{
 		LieDown();
-		return;
+		return 0.f;
 	}
 	RemoveCollision();
 	Body.LandedDelegate.AddUniqueDynamic(this, &UEnemyDeathComponent::HandleLanded);
 	Movement.bRunPhysicsWithNoController = true;
 	Movement.SetMovementMode(MOVE_Falling);
+	return EstimateFallTime();
+}
+
+float UEnemyDeathComponent::EstimateFallTime() const
+{
+	const ACharacter& Body = *GetOwner<ACharacter>();
+	const FVector Feet = Body.GetActorLocation() - Body.GetSimpleCollisionHalfHeight() * FVector::UpVector;
+	FHitResult Floor;
+	// Nothing under it: as long as the deepest fall that still ends on a floor.
+	const double Height = UScrapPileSubsystem::FindFloor(*GetWorld(), Feet, Floor) ? Floor.Distance : GetDefault<UScrapSettings>()->FloorReach;
+	const double Gravity = FMath::Abs(Body.GetCharacterMovement()->GetGravityZ());
+	return Gravity > 0.0 ? FMath::Sqrt(2.0 * Height / Gravity) : 0.f;
 }
 
 void UEnemyDeathComponent::HandleLanded(const FHitResult& Floor)
 {
-	if (bDown)
+	if (!bDown)
 	{
-		return;
-	}
-	LieDown();
-	// It stays as long as one that died on the floor.
-	AEnemyCharacter& Enemy = *GetOwner<AEnemyCharacter>();
-	if (!Enemy.bBodyStays)
-	{
-		Enemy.SetLifeSpan(FMath::Max(Enemy.DeathLifeSpan, Enemy.GetLifeSpan()));
+		LieDown();
 	}
 }
 
