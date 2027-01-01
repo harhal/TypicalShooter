@@ -19,6 +19,7 @@
 #include "Misc/DataValidation.h"
 #include "Movement/TSCharacterMovementComponent.h"
 #include "TypicalShooter.h"
+#include "Push/PushableComponent.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
@@ -54,6 +55,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
 	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
+	Pushable = CreateDefaultSubobject<UPushableComponent>(TEXT("Pushable"));
 	BodyHits = CreateDefaultSubobject<UEnemyBodyHitsComponent>(TEXT("Body"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
 	PlasmedLook = CreateDefaultSubobject<UPlasmedLookComponent>(TEXT("Plasmed Look"));
@@ -157,6 +159,7 @@ void AEnemyCharacter::BeginPlay()
 	{
 		GrantAttack();
 		Abilities->Grant();
+		Pushable->CanBePushed.BindWeakLambda(this, [this] { return !bDead && !IsInvulnerable(); });
 		Health->GetDepletedDelegate().AddUObject(this, &AEnemyCharacter::Die);
 		UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>();
 		if (Director && bFightsInGroup)

@@ -32,6 +32,17 @@ void UTSCharacterMovementComponent::SetStateActive(const FGameplayTag State, con
 	}
 }
 
+FVector UTSCharacterMovementComponent::GetOwnVelocity() const
+{
+	// As the engine does before the next move: what was set since the last one belongs to the character itself.
+	return CurrentRootMotion.bIsAdditiveVelocityApplied ? CurrentRootMotion.LastPreAdditiveVelocity + Velocity - LastUpdateVelocity : Velocity;
+}
+
+void UTSCharacterMovementComponent::SetOwnVelocity(const FVector& NewVelocity)
+{
+	Velocity += NewVelocity - GetOwnVelocity();
+}
+
 float UTSCharacterMovementComponent::GetMaxSpeed() const
 {
 	return Super::GetMaxSpeed() * CombineActiveModifiers().SpeedMultiplier;

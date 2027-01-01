@@ -2,14 +2,14 @@
 
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
+#include "Movement/TSCharacterMovementComponent.h"
 
 namespace EnemyDashTaskPrivate
 {
-	UCharacterMovementComponent* MovementOf(const AActor* Avatar)
+	UTSCharacterMovementComponent* MovementOf(const AActor* Avatar)
 	{
 		const ACharacter* Enemy = Cast<ACharacter>(Avatar);
-		return IsValid(Enemy) ? Enemy->GetCharacterMovement() : nullptr;
+		return IsValid(Enemy) ? Enemy->GetCharacterMovement<UTSCharacterMovementComponent>() : nullptr;
 	}
 }
 
@@ -27,7 +27,7 @@ UEnemyDashTask* UEnemyDashTask::DashAndWait(UGameplayAbility* OwningAbility, con
 
 void UEnemyDashTask::Activate()
 {
-	UCharacterMovementComponent* Movement = EnemyDashTaskPrivate::MovementOf(GetAvatarActor());
+	UTSCharacterMovementComponent* Movement = EnemyDashTaskPrivate::MovementOf(GetAvatarActor());
 	if (!Movement)
 	{
 		EndTask();
@@ -38,7 +38,7 @@ void UEnemyDashTask::Activate()
 	ModeBefore = Movement->MovementMode;
 	Movement->SetMovementMode(MOVE_Flying);
 	Movement->MaxFlySpeed = FMath::Max(Movement->MaxFlySpeed, Dash.Speed);
-	Movement->Velocity = GetVelocity(GetAvatarActor()->GetActorLocation());
+	Movement->SetOwnVelocity(GetVelocity(GetAvatarActor()->GetActorLocation()));
 }
 
 FVector UEnemyDashTask::GetVelocity(const FVector& Location) const
@@ -54,14 +54,14 @@ FVector UEnemyDashTask::GetVelocity(const FVector& Location) const
 void UEnemyDashTask::TickTask(const float DeltaTime)
 {
 	Super::TickTask(DeltaTime);
-	UCharacterMovementComponent* Movement = EnemyDashTaskPrivate::MovementOf(GetAvatarActor());
+	UTSCharacterMovementComponent* Movement = EnemyDashTaskPrivate::MovementOf(GetAvatarActor());
 	if (!bDashing || !Movement)
 	{
 		return;
 	}
 	if (!IsOver(GetAvatarActor()->GetActorLocation()))
 	{
-		Movement->Velocity = GetVelocity(GetAvatarActor()->GetActorLocation());
+		Movement->SetOwnVelocity(GetVelocity(GetAvatarActor()->GetActorLocation()));
 		return;
 	}
 	Finish();
@@ -85,11 +85,11 @@ bool UEnemyDashTask::IsOver(const FVector& Location) const
 
 void UEnemyDashTask::StopDash()
 {
-	UCharacterMovementComponent* Movement = bDashing ? EnemyDashTaskPrivate::MovementOf(GetAvatarActor()) : nullptr;
+	UTSCharacterMovementComponent* Movement = bDashing ? EnemyDashTaskPrivate::MovementOf(GetAvatarActor()) : nullptr;
 	bDashing = false;
 	if (Movement && Movement->MovementMode == MOVE_Flying) // a dead enemy's movement is off already
 	{
-		Movement->StopMovementImmediately();
+		Movement->SetOwnVelocity(FVector::ZeroVector);
 		Movement->SetMovementMode(ModeBefore);
 	}
 }

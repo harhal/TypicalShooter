@@ -165,6 +165,11 @@ C++ хранит состояние и правила, поведение пиш
 - `FNeoPlasmaBattery` — ядра внутри хозяина (контейнер, бак босса): `Fill()` на сервере до начала игры, `TakeOut`, `PutIn`, `Spend`. Хозяин реплицирует её и показывает изменения сам.
 - `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
 
+## Толчок — `Push/`
+- `UPushableComponent::Take(FPush)` — сервер: толкнуть врага (`AEnemyCharacter::GetPushable`); сколько принять, решают числа его типа.
+- `UTSCharacterMovementComponent::SetOwnVelocity` / `GetOwnVelocity` — скорость персонажа без идущих толчков. Кто задаёт скорость сам (рывок, полёт), пишет её сюда, а не в `Velocity`.
+- Подробности — [PushAndStun.md](../Features/PushAndStun.md).
+
 ## Кровь — `Blood/`
 - `UBloodSettings::GetRules()` — все числа крови одним ассетом; null, если проект его не задал.
 - `UBloodPuddleSubsystem::Spill(From, Portions)` — только сервер: кровь на пол под точкой; `false`, если пола нет. `GetPuddles()` — лужи, старшая первой. `ABloodPuddle::Drink(Wanted)` — выпить, пустая лужа исчезает.
