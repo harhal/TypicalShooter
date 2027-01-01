@@ -49,7 +49,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPartsTest, "TypicalShooter.Enemies
 bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathPartsTest;
-	for (const TCHAR* Name : {EnemyTypesTestContent::Enforcer})
+	for (const TCHAR* Name : {EnemyTypesTestContent::Enforcer, EnemyTypesTestContent::Scavenger})
 	{
 		UClass* Class = EnemyTypesTestContent::LoadTypeClass(Name);
 		if (!TestNotNull(Name, Class))

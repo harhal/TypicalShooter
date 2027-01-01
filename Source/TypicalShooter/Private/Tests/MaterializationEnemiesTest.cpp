@@ -19,7 +19,8 @@ namespace MaterializationEnemiesTest
 
 	TArray<UClass*> LoadClasses()
 	{
-		TArray<UClass*> Classes = {EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer), LoadClass<AEnemyCharacter>(nullptr, Centaur)};
+		TArray<UClass*> Classes = {EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer), EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger),
+			LoadClass<AEnemyCharacter>(nullptr, Centaur)};
 		for (const TCHAR* Name : EnemyTypesTestContent::GetTypeNames())
 		{
 			Classes.Add(EnemyTypesTestContent::LoadTypeClass(Name));

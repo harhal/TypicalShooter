@@ -1,0 +1,359 @@
+{
+ "name": "Scavenger",
+ "armature": "Armature",
+ "half_height": 45,
+ "parts": {
+  "SKM_Scavenger": [
+   "Scavenger_Body"
+  ],
+  "SKM_Scavenger_Glass": [
+   "Scavenger_Glass"
+  ],
+  "SKM_Scavenger_Lamp": [
+   "Scavenger_Lamp"
+  ]
+ },
+ "clips": {
+  "Idle": {
+   "frames": 96,
+   "loop": true
+  },
+  "Walk": {
+   "frames": 16,
+   "loop": true
+  },
+  "Run": {
+   "frames": 10,
+   "loop": true,
+   "jump": 60
+  },
+  "WindUp": {
+   "frames": 18,
+   "from_idle": true
+  },
+  "Lunge": {
+   "frames": 20,
+   "loop": true
+  },
+  "Bite": {
+   "frames": 36,
+   "to_idle": true
+  },
+  "Arrive": {
+   "frames": 24,
+   "to_idle": true
+  },
+  "GrabStart": {
+   "frames": 10
+  },
+  "GrabLoop": {
+   "frames": 20,
+   "loop": true
+  },
+  "GrabEnd": {
+   "frames": 20,
+   "to_idle": true
+  },
+  "Detect": {
+   "frames": 30,
+   "from_idle": true,
+   "to_idle": true
+  },
+  "Shred": {
+   "frames": 30,
+   "loop": true
+  },
+  "Signal": {
+   "frames": 60,
+   "loop": true
+  },
+  "Fold": {
+   "frames": 18,
+   "from_idle": true
+  },
+  "Folded": {
+   "frames": 60,
+   "loop": true
+  },
+  "Unfold": {
+   "frames": 30,
+   "to_idle": true
+  },
+  "Held": {
+   "frames": 60,
+   "loop": true
+  },
+  "Suck": {
+   "frames": 20,
+   "loop": true
+  },
+  "DockIn": {
+   "frames": 40,
+   "from_idle": true
+  },
+  "Docked": {
+   "frames": 60,
+   "loop": true
+  },
+  "DockOut": {
+   "frames": 30,
+   "to_idle": true
+  },
+  "Death": {
+   "frames": 66,
+   "from_idle": true
+  }
+ },
+ "components": {
+  "Glass": "SKM_Scavenger_Glass",
+  "Lamp": "SKM_Scavenger_Lamp"
+ },
+ "colliders": {
+  "spine_01": [
+   [
+    [
+     0,
+     -5,
+     57
+    ],
+    [
+     0,
+     14,
+     57
+    ],
+    11
+   ]
+  ],
+  "tank": [
+   [
+    [
+     -4,
+     -3,
+     71
+    ],
+    [
+     -4,
+     33,
+     71
+    ],
+    10
+   ],
+   [
+    [
+     4,
+     -3,
+     71
+    ],
+    [
+     4,
+     33,
+     71
+    ],
+    10
+   ]
+  ],
+  "head": [
+   [
+    [
+     0,
+     -29,
+     69
+    ],
+    [
+     0,
+     -46,
+     59
+    ],
+    9.5
+   ]
+  ],
+  "cheek_l": [
+   [
+    [
+     13,
+     -32,
+     63
+    ],
+    [
+     13,
+     -46,
+     55
+    ],
+    3.5
+   ],
+   [
+    [
+     11,
+     -51,
+     54
+    ],
+    [
+     9,
+     -52,
+     42
+    ],
+    3.5
+   ]
+  ],
+  "clavicle_l": [
+   [
+    [
+     20.5,
+     2,
+     60
+    ],
+    [
+     20.5,
+     1,
+     50
+    ],
+    5.5
+   ]
+  ],
+  "upperarm_l": [
+   [
+    [
+     12.6,
+     -9,
+     50
+    ],
+    [
+     13.5,
+     -14.5,
+     36.5
+    ],
+    4.5
+   ]
+  ],
+  "lowerarm_l": [
+   [
+    [
+     19.2,
+     -17,
+     32
+    ],
+    [
+     19.2,
+     -32,
+     12
+    ],
+    4.5
+   ]
+  ],
+  "hand_l": [
+   [
+    [
+     19.2,
+     -35,
+     8
+    ],
+    [
+     19.2,
+     -42,
+     4.5
+    ],
+    3.5
+   ]
+  ],
+  "thigh_l": [
+   [
+    [
+     13,
+     35,
+     47
+    ],
+    [
+     14,
+     47.5,
+     34
+    ],
+    4.8
+   ]
+  ],
+  "calf_l": [
+   [
+    [
+     20.3,
+     49.7,
+     30
+    ],
+    [
+     20.4,
+     51.3,
+     13
+    ],
+    4.3
+   ]
+  ],
+  "foot_l": [
+   [
+    [
+     20.4,
+     50,
+     8
+    ],
+    [
+     20.4,
+     43.5,
+     4.5
+    ],
+    3.5
+   ]
+  ],
+  "pelvis": [
+   [
+    [
+     0,
+     22,
+     57
+    ],
+    [
+     0,
+     31,
+     57
+    ],
+    10.5
+   ],
+   [
+    [
+     0,
+     42,
+     58
+    ],
+    [
+     0,
+     42,
+     58
+    ],
+    7
+   ]
+  ]
+ },
+ "weak_spots": [
+  {
+   "name": "HeadWeakSpot",
+   "bone": "head",
+   "location": [
+    46,
+    0,
+    14
+   ],
+   "radius": 14
+  }
+ ],
+ "textures": {
+  "folder": "SourceArt/Characters/Scavenger",
+  "normal": "directx"
+ },
+ "material": {
+  "parent": "/Game/Enemies/Materials/Common/Common/Common/M_EnemyPBR",
+  "emissive": 1.0
+ },
+ "content": "/Game/Enemies/{}/Common/Common/Common",
+ "skeleton": null,
+ "blueprint": {
+  "asset": "BP_Enemy_Scavenger",
+  "copy": "/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy_CyberDog",
+  "death_life_span": 5.0
+ }
+}
