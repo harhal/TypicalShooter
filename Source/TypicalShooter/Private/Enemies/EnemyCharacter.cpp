@@ -147,6 +147,11 @@ void AEnemyCharacter::SetFiring(const bool bFire)
 	}
 }
 
+void AEnemyCharacter::AppearInCircle()
+{
+	Materialization->Appear();
+}
+
 void AEnemyCharacter::BeginPlay()
 {
 	EnemyHitBodies::Apply(*this);

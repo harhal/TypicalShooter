@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Engine/TimerHandle.h"
+#include "Materialization/MaterializationComponent.h"
 #include "Templates/SubclassOf.h"
 #include "OfficeWorkerLayOffComponent.generated.h"
 
@@ -23,10 +24,16 @@ public:
 	/** Server. */
 	void LayOffIn(float Seconds);
 
-	/** Server: now. */
+	/** Server: now, or once they have appeared; they vanish in the circle. */
 	void LayOff();
 
+	/** Server: they are about to vanish, whoever sits on them gets off. */
+	FSimpleMulticastDelegate Leaving;
+
 private:
+	UFUNCTION()
+	void HandleAppeared(EMaterializationPass Pass);
+
 	UPROPERTY()
 	TSubclassOf<ALaidOffSign> Sign;
 

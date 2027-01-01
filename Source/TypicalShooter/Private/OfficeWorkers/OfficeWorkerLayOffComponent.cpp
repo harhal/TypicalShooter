@@ -20,14 +20,32 @@ void UOfficeWorkerLayOffComponent::LayOffIn(const float Seconds)
 
 void UOfficeWorkerLayOffComponent::LayOff()
 {
-	AActor* Worker = GetOwner();
+	AOfficeWorker* Worker = GetOwner<AOfficeWorker>();
 	if (!Worker || Worker->IsActorBeingDestroyed())
 	{
 		return;
 	}
+	UMaterializationComponent& Circle = *Worker->GetMaterialization();
+	if (Circle.GetPass() != EMaterializationPass::None)
+	{
+		Circle.OnDone.AddUniqueDynamic(this, &UOfficeWorkerLayOffComponent::HandleAppeared);
+		return;
+	}
+	Leaving.Broadcast();
 	if (Sign)
 	{
 		GetWorld()->SpawnActor<ALaidOffSign>(Sign, Worker->GetActorLocation() + FVector(0.0, 0.0, Worker->GetSimpleCollisionHalfHeight()), FRotator::ZeroRotator);
 	}
-	Worker->Destroy();
+	if (!Circle.Vanish()) // passes take no time
+	{
+		Worker->Destroy();
+	}
+}
+
+void UOfficeWorkerLayOffComponent::HandleAppeared(const EMaterializationPass Pass)
+{
+	if (Pass == EMaterializationPass::Appear)
+	{
+		LayOff();
+	}
 }

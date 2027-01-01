@@ -81,9 +81,17 @@ bool FTieParasiteBodyStatesTest::RunTest(const FString& Parameters)
 	S.Parasite->GetPushable()->StunAtOnce();
 	S.F.Tick(0.1f);
 	TestTrue(TEXT("Stunned: thrown on its back"), Anim->GetBodyState() == ETieParasiteBodyState::Stunned && !Anim->IsSettled());
+	S.F.Tick(1.f);
 	EnemiesTest::Hit(S.Parasite, 100000.f);
 	S.F.Tick(0.1f);
-	TestEqual(TEXT("Dead"), Anim->GetBodyState(), ETieParasiteBodyState::Dead);
+	TestTrue(TEXT("Killed on its back it stays there"), S.Parasite->IsDead() && Anim->GetBodyState() == ETieParasiteBodyState::Stunned);
+
+	const TieParasiteTest::FScene Other(LooseClass());
+	const UTieParasiteAnimInstance* Standing = AnimOf(*Other.Parasite);
+	Other.F.Tick(0.1f);
+	EnemiesTest::Hit(Other.Parasite, 100000.f);
+	Other.F.Tick(0.1f);
+	TestEqual(TEXT("Killed on its legs it falls"), Standing->GetBodyState(), ETieParasiteBodyState::Dead);
 	return true;
 }
 

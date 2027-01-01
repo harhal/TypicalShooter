@@ -93,6 +93,8 @@ public:
 	/** Loose: the nearest free worker, else the nearest player. On a worker: the player. */
 	virtual AActor* ChooseTarget() const override;
 	virtual void SkipTarget(const AActor& Unreachable) override;
+	/** One who brings a worker comes in their circle. */
+	virtual void AppearInCircle() override;
 	virtual void ArriveSummoned() override;
 	virtual void ArriveInWave(AEnemyWaveSpawner& Spawner) override;
 
@@ -139,6 +141,9 @@ private:
 	/** To a free side of who it sat on. */
 	void LandBeside(const AActor& Left);
 
+	/** Server: thrown down stunned, the worker leaves. */
+	void LoseHost();
+
 	UFUNCTION()
 	void HandleHostGone(AActor* Gone, EEndPlayReason::Type Reason);
 
@@ -171,6 +176,9 @@ private:
 
 	/** Server: of the worker it came on, whoever sits there now. */
 	TWeakObjectPtr<UOfficeWorkerLayOffComponent> LayOff;
+
+	/** Server: the worker it brings appears in the circle. */
+	bool bInCircle = false;
 
 	/** Server: the worker has taken so much since it sat down. */
 	float HostDamage = 0.f;

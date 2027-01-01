@@ -25,6 +25,8 @@ public:
 	FTieHostHurt Hurt;
 	FTieHostPushed Pushed;
 
-	virtual void ReceiveShotDamage(const FShotDamage& Damage, const FHitResult& Hit) override { Hurt.ExecuteIfBound(Damage); }
-	virtual void ReceivePush(const FPush& Push) override { Pushed.ExecuteIfBound(Push); }
+	/** In the circle the worker takes nothing. */
+	virtual bool IsProtected() const override;
+	virtual void ReceiveShotDamage(const FShotDamage& Damage, const FHitResult& Hit) override;
+	virtual void ReceivePush(const FPush& Push) override;
 };

@@ -44,6 +44,9 @@ public:
 
 	const UOfficeWorkerKit* GetKit() const { return Kit; }
 
+	/** The circle they appear and vanish in. */
+	class UMaterializationComponent* GetMaterialization() const { return Materialization; }
+
 	/** The mesh of a slot; the parts follow the pose of the body. */
 	UFUNCTION(BlueprintPure, Category = "Office Worker")
 	USkeletalMeshComponent* GetPartMesh(EOfficeWorkerSlot Slot) const;
@@ -63,6 +66,9 @@ private:
 
 	UFUNCTION()
 	void OnRep_NeckGlowing();
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<UMaterializationComponent> Materialization;
 
 	/** What stops everybody. */
 	UPROPERTY(VisibleAnywhere, Category = "Office Worker")

@@ -3,7 +3,6 @@
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyCharacter.h"
-#include "Enemies/EnemyMaterializationComponent.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "TimerManager.h"
@@ -143,7 +142,7 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 	if (Enemy)
 	{
 		Enemy->SetEnemyLevel(EnemyLevel);
-		Enemy->GetMaterialization()->Appear();
+		Enemy->AppearInCircle();
 		Enemy->FinishSpawning(Transform);
 		Enemy->ArriveInWave(*this);
 	}

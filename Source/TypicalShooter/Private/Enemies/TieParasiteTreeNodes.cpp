@@ -1,5 +1,6 @@
 #include "Enemies/TieParasiteTreeNodes.h"
 
+#include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/Types/EnemyTieParasite.h"
 #include "NavigationSystem.h"
@@ -20,12 +21,30 @@ namespace TieParasiteTreeNodes
 		return Brain && IsValid(Brain->GetTarget()) ? Brain->GetTarget() : nullptr;
 	}
 
+	/** Thrown to the edge of a ledge or into a corner, where no path starts: straight back to the navmesh. False: it is on it. */
+	bool StepOntoNavmesh(AAIController& Controller, const UNavigationSystemV1& Nav)
+	{
+		const FVector Feet = Controller.GetPawn()->GetNavAgentLocation();
+		const ANavigationData* Mesh = Nav.GetNavDataForProps(Controller.GetNavAgentPropertiesRef(), Feet);
+		FNavLocation Found;
+		if (Nav.ProjectPointToNavigation(Feet, Found, INVALID_NAVEXTENT, Mesh)
+			|| !Nav.ProjectPointToNavigation(Feet, Found, GetDefault<UEnemyCoordinationSettings>()->CoverScore.SelfNavExtent, Mesh))
+		{
+			return false;
+		}
+		return Controller.MoveToLocation(Found.Location, -1.f, false, false, false, true, nullptr, false) != EPathFollowingRequestResult::Failed;
+	}
+
 	/** False: there is no way. */
 	bool GoBeside(AAIController& Controller, const AActor& Target, const float Distance)
 	{
 		const FVector Aside = (Controller.GetPawn()->GetActorLocation() - Target.GetActorLocation()).GetSafeNormal2D();
 		const UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(Controller.GetWorld());
 		const bool bPaths = Nav && Nav->GetDefaultNavDataInstance(); // none in tests: straight lines
+		if (bPaths && StepOntoNavmesh(Controller, *Nav))
+		{
+			return true;
+		}
 		const FVector Place = Target.GetActorLocation() - FVector(0.0, 0.0, Target.GetSimpleCollisionHalfHeight()) + Distance * Aside;
 		return Controller.MoveToLocation(Place, -1.f, false, bPaths, bPaths, true, nullptr, false) != EPathFollowingRequestResult::Failed;
 	}

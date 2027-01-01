@@ -8,6 +8,7 @@
 #include "Net/UnrealNetwork.h"
 #include "OfficeWorkers/OfficeWorkerActivity.h"
 #include "OfficeWorkers/OfficeWorkerDressing.h"
+#include "Materialization/MaterializationComponent.h"
 #include "OfficeWorkers/OfficeWorkerKit.h"
 #include "OfficeWorkers/OfficeWorkerLooks.h"
 
@@ -15,6 +16,8 @@ AOfficeWorker::AOfficeWorker()
 {
 	bReplicates = true;
 	SetReplicatingMovement(true);
+
+	Materialization = CreateDefaultSubobject<UMaterializationComponent>(TEXT("Materialization"));
 
 	Obstacle = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Obstacle"));
 	Obstacle->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);

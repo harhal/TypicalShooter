@@ -1,12 +1,13 @@
 #include "Enemies/Types/TieHosts.h"
 
 #include "EngineUtils.h"
+#include "Materialization/MaterializationComponent.h"
 #include "OfficeWorkers/OfficeWorker.h"
 #include "OfficeWorkers/OfficeWorkerDriveComponent.h"
 
 bool TieHosts::IsFree(const AOfficeWorker& Worker)
 {
-	return !Worker.IsActorBeingDestroyed() && !UOfficeWorkerDriveComponent::IsDriven(Worker);
+	return !Worker.IsActorBeingDestroyed() && Worker.GetMaterialization()->GetPass() == EMaterializationPass::None && !UOfficeWorkerDriveComponent::IsDriven(Worker);
 }
 
 AOfficeWorker* TieHosts::FindNearest(const AActor& Seeker, const float Range, const TArray<TWeakObjectPtr<const AActor>>& Skipped)

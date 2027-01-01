@@ -29,7 +29,8 @@ ETieParasiteBodyState UTieParasiteAnimInstance::FindState(const AEnemyTieParasit
 {
 	if (Parasite.IsDead())
 	{
-		return ETieParasiteBodyState::Dead;
+		// Killed on its back it stays there.
+		return BodyState == ETieParasiteBodyState::Stunned && bSettled ? BodyState : ETieParasiteBodyState::Dead;
 	}
 	if (Parasite.GetHost())
 	{

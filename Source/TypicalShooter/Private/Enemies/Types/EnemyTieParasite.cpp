@@ -3,6 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/EnemyLevelSettings.h"
+#include "Enemies/EnemyMaterializationComponent.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/Types/TieHostComponent.h"
@@ -57,18 +58,34 @@ void AEnemyTieParasite::BringHost()
 		return;
 	}
 	const double Lift = HostClass.GetDefaultObject()->GetSimpleCollisionHalfHeight() - GetSimpleCollisionHalfHeight();
-	FActorSpawnParameters Params;
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+	const FTransform Place(FRotator(0.0, GetActorRotation().Yaw, 0.0), GetActorLocation() + FVector(0.0, 0.0, Lift));
 	SetActorEnableCollision(false); // it stands where the worker will
-	AOfficeWorker* Worker = GetWorld()->SpawnActor<AOfficeWorker>(HostClass, GetActorLocation() + FVector(0.0, 0.0, Lift),
-		FRotator(0.0, GetActorRotation().Yaw, 0.0), Params);
-	if (!Worker || !ClimbOn(*Worker))
+	AOfficeWorker* Worker = GetWorld()->SpawnActorDeferred<AOfficeWorker>(HostClass, Place, nullptr, nullptr,
+		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+	if (!Worker)
 	{
 		SetActorEnableCollision(true);
 		return;
 	}
-	SetHostStage(ETieHostStage::Aggressive);
+	if (bInCircle)
+	{
+		Worker->GetMaterialization()->Appear();
+	}
+	Worker->FinishSpawning(Place);
 	LayOff = &UOfficeWorkerLayOffComponent::PutOn(*Worker, LaidOffSign);
+	if (ClimbOn(*Worker))
+	{
+		SetHostStage(ETieHostStage::Aggressive);
+	}
+}
+
+void AEnemyTieParasite::AppearInCircle()
+{
+	bInCircle = HostClass != nullptr;
+	if (!bInCircle)
+	{
+		Super::AppearInCircle();
+	}
 }
 
 void AEnemyTieParasite::ArriveSummoned()
@@ -130,6 +147,10 @@ bool AEnemyTieParasite::ClimbOn(AOfficeWorker& Worker)
 	Ears = &Listening;
 	HostDamage = 0.f;
 	Worker.OnEndPlay.AddUniqueDynamic(this, &AEnemyTieParasite::HandleHostGone);
+	if (UOfficeWorkerLayOffComponent* Leaves = Worker.FindComponentByClass<UOfficeWorkerLayOffComponent>())
+	{
+		Leaves->Leaving.AddUObject(this, &AEnemyTieParasite::LoseHost);
+	}
 	SetHostStage(ETieHostStage::Tired);
 	return true;
 }
@@ -165,6 +186,10 @@ void AEnemyTieParasite::LetGo(AOfficeWorker& Worker)
 {
 	Worker.OnEndPlay.RemoveDynamic(this, &AEnemyTieParasite::HandleHostGone);
 	Worker.SetNeckGlowing(false);
+	if (UOfficeWorkerLayOffComponent* Leaves = Worker.FindComponentByClass<UOfficeWorkerLayOffComponent>())
+	{
+		Leaves->Leaving.RemoveAll(this);
+	}
 	if (Ears.IsValid())
 	{
 		Ears->DestroyComponent();
@@ -251,13 +276,19 @@ void AEnemyTieParasite::HandleHostGone(AActor* Gone, const EEndPlayReason::Type 
 {
 	if (Reason == EEndPlayReason::Destroyed)
 	{
-		ClimbOff();
-		GetPushable()->StunAtOnce();
+		LoseHost();
 	}
+}
+
+void AEnemyTieParasite::LoseHost()
+{
+	ClimbOff();
+	GetPushable()->StunAtOnce();
 }
 
 void AEnemyTieParasite::OnRep_Host()
 {
+	GetMaterialization()->RideIn(Host ? Host->GetMaterialization() : nullptr);
 	// On every machine: on a neck it is a tie, whoever shoots at it hits the worker.
 	SetActorEnableCollision(Host == nullptr);
 	Sting->SetHung(Host != nullptr);
