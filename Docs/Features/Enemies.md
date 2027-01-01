@@ -111,7 +111,9 @@
   выступающую ногу попадает. Капсула остаётся для движения, навмеша и расстояний. `Apply` в `BeginPlay` на каждой машине настраивает
   меш сам, что бы ни стояло в блюпринте; поза обновляется, даже если врага не видно (выделенный сервер). Части тела вне скелета
   (или у врага без него) — `UEnemyBodyPartComponent`, часть может быть щитом ([BossCentaur](BossCentaur.md)). Нет ни того ни другого — попадания
-  ловит капсула. Мёртвое тело снаряды не ловит.
+  ловит капсула. Мёртвое тело снаряды не ловит, и рэгдолл тоже: его профиль коллизии `Ragdoll` пропускает канал `Projectile`
+  (`DefaultEngine.ini`), поэтому хитмаркера по убитому нет, а у добившего выстрела он есть. Исключение — баки с ядрами на спине
+  убитого босса ([BossCentaur](BossCentaur.md)).
 - Смерть врага (`Die`, сервер, по `UHealthComponent::GetDepletedDelegate`): отпускает атаку и отменяет абилки,
   останавливает движение, выключает коллизию капсулы и меша, отцепляется от контроллера, шлёт `OnDied` /
   `GetDiedDelegate()`, на каждой машине вызывает событие блюпринта `OnBodyDied` (погасить огни) и падает рэгдоллом (`UDeathRagdollComponent`, см. `Locomotion.md`) и исчезает через `DeathLifeSpan` или, с `Body Stays`, лежит до конца уровня (`BP_Enemy`: 5 с,
@@ -219,7 +221,8 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 `.DiesAndStopsFiring`.
 [EnemiesHitBodiesTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesHitBodiesTest.cpp) (все враги с мешем):
 `TypicalShooter.Enemies.HitBodies.FitTheMesh`, `.ShotThroughTheCapsuleCornerMisses`, `.ShotAtABoneWoundsOnce`, `.FollowThePose`,
-`.DeadBodyStopsNoShots`, `.WithoutABodyTheCapsuleTakesShots`.
+`.DeadBodyStopsNoShots`, `.RagdollStopsNoShots`, `.DeadBodyGivesNoHitMarker` (у добившего выстрела маркер есть),
+`.WithoutABodyTheCapsuleTakesShots`.
 [EnemiesEnforcerHeadBurstTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesEnforcerHeadBurstTest.cpp):
 `TypicalShooter.Enemies.Enforcer.HeadKillBurstsHead` (в том числе сосед не получает урона), `.BodyKillKeepsHead`,
 `.HeadHitOnlyMovesCrosshair`.
@@ -281,4 +284,4 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
   уже покрыты (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тело Enforcer, голова и свой родитель Enforcer, коллайдеры на костях — 2026-12-25, ImpSecurity удалён — 2026-12-27); открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тело Enforcer, голова и свой родитель Enforcer, коллайдеры на костях — 2026-12-25, ImpSecurity удалён — 2026-12-27, рэгдолл пропускает снаряды — 2027-01-01); открытые задачи — 2026-12-16_
