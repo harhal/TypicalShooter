@@ -46,13 +46,23 @@
 - **Срез — функция материала** рядом с `MF_Burn`, с общей сеткой клеток, под своим переключателем.
 
 ## План итераций
-- [ ] 1. Компонент: состояния появления и исчезновения, удаление в конце, мёртвый не исчезает (R11, R12) — тест: `TypicalShooter.Materialization.AppearsAndVanishes`
+- [x] 1. Компонент: состояния появления и исчезновения, удаление в конце, мёртвый не исчезает (R11, R12) — тест: `TypicalShooter.Materialization.AppearsAndVanishes`
 - [ ] 2. Сеть: начало прохода по времени сервера (R13) — тест: `TypicalShooter.Materialization.LateJoinerSeesTheRest`
 - [ ] 3. Враг ждёт конца появления и не получает урона (R9, R10), попадание в неуязвимого — событие на каждой машине для R17 — тест: `TypicalShooter.Enemies.Appearing.WaitsAndTakesNoDamage`
 - [ ] 4. Волны и миньоны появляются через круг, пересборка уровня без него (R8, R14) — тест: `TypicalShooter.Enemies.Appearing.WaveCountsItAtOnce`
 - [ ] 5. Срез в материалах, знак, шлейф, искры, свет, размер по габаритам (R1–R6) — проверка: съёмка в редакторе против превью
 - [ ] 6. Голограмма, барьер, отклик на попадание, вспышка в конце (R15–R18) — проверка: съёмка в редакторе против превью
 - [ ] 7. Все типы врагов и один не враг, запасной путь для чужих материалов (R7) — тест: `TypicalShooter.Materialization.EveryEnemyCanAppear`
+
+## Как устроено
+- **Проход** — [`UMaterializationComponent`](../../Source/TypicalShooter/Public/Materialization/MaterializationComponent.h), компонент любого актора. Сервер запоминает вид прохода и время начала; круг дошёл до верха — `OnDone`,
+  погас после `Vanish` — актор удаляется. Об акторе компонент ничего не знает; наследник может запретить исчезновение (`CanVanish`) и добавить свои правила (`HandleStarted`, `HandleDone`).
+
+## Настройка контента
+- Project Settings → Game → Materialization: `Draw Time`, `Rise Time`, `Fade Time` — одни для всех.
+
+## Тесты
+`TypicalShooter.Materialization.*` (`MaterializationTest.cpp`): проходы на пустом акторе, что и когда сообщается, удаление, кому нельзя исчезать. Слушатель событий — `TestMaterializationListener.h`.
 
 ---
 _Сверено с кодом: 2027-01-01_

@@ -174,6 +174,12 @@ C++ хранит состояние и правила, поведение пиш
 - `UPushRelayComponent` — сообщает клиенту толкнутого игрока, что толчок начался и как далеко зашёл; зовёт его сам `FPush::ApplyTo`.
 - Подробности — [PushAndStun.md](../Features/PushAndStun.md).
 
+## Появление и исчезновение — `Materialization/`
+- `UMaterializationComponent` на любом акторе: `Appear()` и `Vanish()` — только сервер, `false`, если проход уже идёт или актору нельзя исчезать. `Appear` можно звать до `BeginPlay` (отложенный спавн).
+- `GetPass()` — идёт ли проход, пока круг не дошёл до верха. `OnStarted(проход, прошло)` и `OnDone(проход)`. После `Vanish` актор удаляется сам.
+- Времена общие: Project Settings → Game → Materialization.
+- [Materialization.md](../Features/Materialization.md)
+
 ## Сотрудники офиса — `OfficeWorkers/`
 - `OfficeWorkerLooks::Pick(Kit, HandSet, Seed)` — облик из набора `UOfficeWorkerKit`; одинаковые набор, заданное руками и сид дают одинаковый облик на любой
   машине. `HandSet`: `None` значит «без этой части», отсутствие слота — «случайно».
