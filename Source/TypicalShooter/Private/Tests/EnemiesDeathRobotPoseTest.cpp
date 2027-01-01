@@ -44,7 +44,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathRobotPoseTest, "TypicalShooter.Ene
 bool FEnemiesDeathRobotPoseTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathRobotPoseTest;
-	using namespace EnemiesDeathPoseTest;
+	using namespace EnemiesDeathPose;
 	UClass* Class = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer);
 	if (!TestNotNull(TEXT("Enforcer"), Class))
 	{

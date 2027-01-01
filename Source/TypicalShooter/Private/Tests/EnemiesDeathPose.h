@@ -11,7 +11,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 
-namespace EnemiesDeathPoseTest
+namespace EnemiesDeathPose
 {
 	constexpr float Frame = 1.f / 60.f;
 	const TCHAR* const Limbs[] = {TEXT("pelvis"), TEXT("spine_02"), TEXT("head"), TEXT("hand_l"), TEXT("hand_r")};
