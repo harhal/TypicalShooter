@@ -61,7 +61,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPartsTest, "TypicalShooter.Enemies
 bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathPartsTest;
-	for (const FRobot& Type : {FRobot{EnemyTypesTestContent::Enforcer, 25, 15.0, 45.0}, FRobot{TEXT("Leech"), 16, 3.0, 4.0}})
+	for (const FRobot& Type : {FRobot{EnemyTypesTestContent::Enforcer, 25, 15.0, 45.0}, FRobot{EnemyTypesTestContent::Scavenger, 25, 15.0, 45.0},
+		FRobot{TEXT("Leech"), 16, 3.0, 4.0}})
 	{
 		const TCHAR* Name = Type.Name;
 		UClass* Class = EnemyTypesTestContent::LoadTypeClass(Name);
