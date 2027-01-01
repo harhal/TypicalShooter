@@ -83,9 +83,9 @@
 - [x] 5в. Груда как лужа: количество, слияние, размер, одна на всех (R7, R8) — тест: `TypicalShooter.Scrap.Piles.*` (слияние до полной, остаток рядом, предел, размер по количеству), `.PileReplicates`
 - [x] 5д. Демоны загораются вместе с началом падения (R4) — тест: `TypicalShooter.Enemies.Death.DemonBurnsAway`; вид одобрен 2027-01-01
 - [x] 5г. Проба: HR-ENF/07 падает с отказом приводов, одновременно сгорает обшивка и отвлечённые детали осыпаются в общую груду (R6) — тест: `TypicalShooter.Enemies.Death.RobotFallsApart`, `.RobotFallsFromItsPose`; вид одобрен 2027-01-01
-- [ ] 6. Имп-дрон, клещ, гончая, серые враги (R6, R8) — тест: `TypicalShooter.Enemies.Death.PartsAreWhole`
+- [ ] 6. Имп-дрон, клещ, серые враги (R6, R8) — тест: `TypicalShooter.Enemies.Death.PartsAreWhole`
 - [ ] 7. EX-17: разрез, клип, серия взрывов, груда, контейнеры рядом, ядра достаются (R9, R9a) — тест: `TypicalShooter.Enemies.Centaur.Mesh.FallsApart` (вместо `.FallsDead`), `.ContainersLieBesideThePile`
-- [ ] 8. Рэгдолл убран у врагов и остаётся игроку; сквозной сценарий (R1, R3) — тест: `TypicalShooter.Enemies.Death.NobodyRagdolls`, `.Flow` (PIE, слушающий сервер и клиент)
+- [ ] 8. Рэгдолл убран у врагов, кроме гончей до её замены, и остаётся игроку; сквозной сценарий (R1, R3) — тест: `TypicalShooter.Enemies.Death.NobodyRagdolls`, `.Flow` (PIE, слушающий сервер и клиент)
 
 ## Как устроено
 - **Смерть** — [`UEnemyDeathComponent`](../../Source/TypicalShooter/Public/Enemies/EnemyDeathComponent.h), компонент `Death` каждого врага: состав (`Composition`) и сколько в роботе хлама (`Scrap`, в полных грудах). `AEnemyCharacter::Die`
@@ -156,7 +156,7 @@
 `TypicalShooter.Scrap.Piles.*` (`ScrapPilesTest.cpp`): слияние до полной, остаток на свободном месте и не за стеной, предел, изъятие, больше хлама — больше деталей, переползание, груда проекта заполнена. Сцена — `ScrapTestFixture.h`, груда — `TestScrapPile.h`.
 
 ## Ограничения и грабли
-- Гончую DM-DH сменит мусорщик с новой моделью (CorporateEcosystem D15): её расстановка деталей и клип тогда выбрасываются, поэтому она в конце очереди.
+- Гончую DM-DH сменит мусорщик с новой моделью (CorporateEcosystem D15), поэтому ей новую смерть не делаем (пользователь, 2027-01-01): остаётся нынешняя с её количеством хлама. Падение с отказом приводов получит сразу мусорщик.
 - Места деталей в `DA_ScrapPileShape` и последний кадр клипа каждого робота связаны: сдвинул одно — пересчитай другое, иначе подмена видна. За этим следит `RobotFallsApart`.
 - Полная груда около 75 см в ширину. `Free Distance` меньше этого — соседние груды врастают друг в друга.
 - Материал деталей рисуется и копиями: у `M_EnemyPBR` включено `Used with Instanced Static Meshes`, без него груда серая.

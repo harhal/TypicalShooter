@@ -130,7 +130,7 @@
 - [ ] 10. Пылесос: груды, бак (R16–R18) — тест: `TypicalShooter.ServiceRobots.Vacuum.TakesRemains`
 - [ ] 11. Пылесос: атака живых (R17a–R17d) — тесты: `TypicalShooter.ServiceRobots.Vacuum.HurtsAnybody`, `.SwallowsInsteadOfKilling`, `.BossIsOnlyHurt`, `.GrindsABoneOutOfAWorker`, `.InterruptedGivesNothing`, `.FullDoesNothing`
 - [ ] 12. Сквозной сценарий и сеть с поздним входом (R23) — тест: `TypicalShooter.ServiceRobots.Flow` (PIE, слушающий сервер и клиент)
-- [ ] 13. Модели: мусорщик по листу DM-PR вместо гончей DM-DH, станции — проверка: рендеры и ручная
+- [ ] 13. Модели: мусорщик по листу DM-PR вместо гончей DM-DH, сразу с падением с отказом приводов ([DeathEffects](DeathEffects.md) R6), станции — проверка: рендеры и ручная
 
 ## Как устроено
 Кода фичи нет. На чём она стоит сейчас:
