@@ -21,6 +21,11 @@ void UGasDamageReceiverComponent::ReceiveShotDamage(const FShotDamage& Damage, c
 	{
 		return;
 	}
+	if (IsProtected())
+	{
+		HitBlocked.Broadcast(Damage, Hit);
+		return;
+	}
 	FShotDamage Scaled = Damage;
 	Scaled.Scale(DamageScale.IsBound() ? DamageScale.Execute(Hit) : 1.f);
 	DamageReceived.Broadcast(Scaled, Hit);

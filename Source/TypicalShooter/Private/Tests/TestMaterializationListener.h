@@ -25,6 +25,13 @@ public:
 		Circle.OnDone.AddUniqueDynamic(this, &UTestMaterializationListener::HandleDone);
 	}
 
+	UFUNCTION()
+	void HandleHitBlocked(const FVector Location, const FVector Direction) { ++Blocked; LastDirection = Direction; }
+
+	/** Shots that did nothing. */
+	int32 Blocked = 0;
+	FVector LastDirection = FVector::ZeroVector;
+
 	TArray<EMaterializationPass> Started;
 	TArray<EMaterializationPass> Done;
 	float LastElapsed = 0.f;

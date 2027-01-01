@@ -80,6 +80,16 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 		}
 		return false;
 	}
+	if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Hit.GetActor()); Receiver && Receiver->IsProtected())
+	{
+		if (HasAuthority())
+		{
+			Receiver->ReceiveShotDamage(Params.Damage, Hit);
+			TellHit(Hit, nullptr);
+			ExplodeAt(Hit.Location, Hit.ImpactNormal, nullptr);
+		}
+		return false;
+	}
 	if (HasAuthority())
 	{
 		DealHit(Hit);

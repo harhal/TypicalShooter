@@ -177,6 +177,8 @@ C++ хранит состояние и правила, поведение пиш
 ## Появление и исчезновение — `Materialization/`
 - `UMaterializationComponent` на любом акторе: `Appear()` и `Vanish()` — только сервер, `false`, если проход уже идёт или актору нельзя исчезать. `Appear` можно звать до `BeginPlay` (отложенный спавн).
 - `GetPass()` — идёт ли проход, пока круг не дошёл до верха. `OnStarted(проход, прошло)` и `OnDone(проход)`. После `Vanish` актор удаляется сам.
+- Враг: `AEnemyCharacter::GetMaterialization()`; пока `GetPass()` не `None`, он неуязвим и ничего не делает. `OnHitBlocked(место, направление)` — на каждой машине, выстрел в него ничего не сделал.
+- `UGasDamageReceiverComponent::GetProtection()` — кто отвечает «выстрелы сейчас ничего не делают», на каждой машине; `IShotDamageReceiver::IsProtected()` — спросить. Такое попадание приходит в `GetHitBlockedDelegate()`.
 - Времена общие: Project Settings → Game → Materialization.
 - [Materialization.md](../Features/Materialization.md)
 
