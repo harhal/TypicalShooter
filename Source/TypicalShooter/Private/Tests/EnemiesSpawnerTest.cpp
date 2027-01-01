@@ -153,6 +153,7 @@ bool FEnemiesSpawnerNextWaveTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
+	EnemiesTest::WaitUntilAppeared(F);
 	EnemiesTest::Hit(Enemies(F)[0], 10000.f);
 	F.Tick(2.f);
 	TestEqual(TEXT("No new wave while one enemy lives"), Spawner->GetWaveIndex(), 0);
@@ -165,6 +166,7 @@ bool FEnemiesSpawnerNextWaveTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Second wave"), Spawner->GetWaveIndex(), 1);
 	TestEqual(TEXT("Second wave size"), Enemies(F).Num(), 3);
 
+	EnemiesTest::WaitUntilAppeared(F);
 	KillAll(F);
 	F.Tick(1.2f);
 	TestEqual(TEXT("After the last wave the list repeats"), Spawner->GetWaveIndex(), 0);
@@ -230,10 +232,12 @@ bool FEnemiesSpawnerClearedTest::RunTest(const FString& Parameters)
 	Spawner->FinishSpawning(FTransform(FVector(2000.f, 0.f, 0.f)));
 
 	F.Tick(1.2f);
+	EnemiesTest::WaitUntilAppeared(F);
 	KillAll(F);
 	F.Tick(1.2f);
 	TestEqual(TEXT("Second wave"), Enemies(F).Num(), 1);
 	TestFalse(TEXT("Not cleared while the last wave lives"), Spawner->IsCleared());
+	EnemiesTest::WaitUntilAppeared(F);
 	KillAll(F);
 	TestEqual(TEXT("Cleared right when the last wave died"), Cleared, 1);
 	TestTrue(TEXT("IsCleared"), Spawner->IsCleared());

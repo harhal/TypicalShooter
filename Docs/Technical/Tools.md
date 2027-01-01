@@ -32,7 +32,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 ## Настройки проекта
 Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Balance Lab, Balance Lab Look, Character Stats, Combat HUD, Difficulty Level, Editor Look, Enemy Coordination, Enemy Level,
 Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
-Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Cells, Item Editor, Item Info, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, NeoPlasma, Push and Stun, Shooting, Shop, State Indicators, Story, Weapon Smoke.
+Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Cells, Item Editor, Item Info, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Materialization, Meta Progress, NeoPlasma, Push and Stun, Shooting, Shop, State Indicators, Story, Weapon Smoke.
 
 Сеть: `NetClientTicksPerSecond=1000` в `Config/DefaultEngine.ini` — сервер обслуживает всех клиентов каждый кадр. С движковыми 200 неподвижный
 объект мог не дойти до вошедшего позже; ловит `NeoPlasma.Container.Replicates`.

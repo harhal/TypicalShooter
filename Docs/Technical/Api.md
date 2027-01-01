@@ -174,6 +174,18 @@ C++ хранит состояние и правила, поведение пиш
 - `UPushRelayComponent` — сообщает клиенту толкнутого игрока, что толчок начался и как далеко зашёл; зовёт его сам `FPush::ApplyTo`.
 - Подробности — [PushAndStun.md](../Features/PushAndStun.md).
 
+## Появление и исчезновение — `Materialization/`
+- `UMaterializationComponent` на любом акторе: `Appear()` и `Vanish()` — только сервер, `false`, если проход уже идёт или актору нельзя исчезать. `Appear` можно звать до `BeginPlay` (отложенный спавн).
+- `GetPass()` — идёт ли проход, пока круг не дошёл до верха. `OnStarted(проход, прошло)` и `OnDone(проход)`. После `Vanish` актор удаляется сам.
+- Враг: `AEnemyCharacter::GetMaterialization()`; пока `GetPass()` не `None`, он неуязвим и ничего не делает. `OnHitBlocked(место, направление)` — на каждой машине, выстрел в него ничего не сделал.
+- `UGasDamageReceiverComponent::GetProtection()` — кто отвечает «выстрелы сейчас ничего не делают», на каждой машине; `IShotDamageReceiver::IsProtected()` — спросить. Такое попадание приходит в `GetHitBlockedDelegate()`.
+- Для вида: `GetProgress()` — насколько круг прочерчен, поднялся и погас (0…1); `GetBodySize()` — середина пола, радиус и высота актора: цилиндр корня, если он сталкивается, иначе габариты того, что сталкивается или видно. Сообщить о попадании в любого актора — `MulticastHitBlocked` (сервер).
+- Кто создаёт врага посреди боя, зовёт `GetMaterialization()->Appear()` до `FinishSpawning`.
+- Времена и класс круга (`Circle Class`) общие: Project Settings → Game → Materialization. Круг компонент ставит сам, у актора для вида нужна только `MF_Materialize` в материалах.
+- Прикреплённые акторы (`GetAttachedActors`, на любую глубину) проходят круг вместе с хозяином. Удаляется после `Vanish` только хозяин: прикреплённый открепляется и остаётся в мире невидимым.
+  Убрать его или оставить решает его владелец — по `OnDone(Vanish)` или `OnDestroyed` хозяина.
+- [Materialization.md](../Features/Materialization.md)
+
 ## Сотрудники офиса — `OfficeWorkers/`
 - `OfficeWorkerLooks::Pick(Kit, HandSet, Seed)` — облик из набора `UOfficeWorkerKit`; одинаковые набор, заданное руками и сид дают одинаковый облик на любой
   машине. `HandSet`: `None` значит «без этой части», отсутствие слота — «случайно».

@@ -17,6 +17,7 @@ class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
 class UEnemyAbilitiesComponent;
 class UEnemyDeathComponent;
+class UEnemyMaterializationComponent;
 class UStateTree;
 class UEnemyBodyHitsComponent;
 class UEnemyStaggerComponent;
@@ -200,6 +201,10 @@ public:
 	/** What it is made of and what is left of it (death effects). */
 	UEnemyDeathComponent* GetDeath() const { return Death; }
 
+	/** The circle it appears and vanishes in; until the circle is at its top the enemy does nothing and takes nothing. */
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	UEnemyMaterializationComponent* GetMaterialization() const { return Materialization; }
+
 	/** What it takes of pushes; its numbers are per enemy class (push and stun R3). */
 	UPushableComponent* GetPushable() const { return Pushable; }
 
@@ -279,6 +284,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyDeathComponent> Death;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyMaterializationComponent> Materialization;
 
 	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))

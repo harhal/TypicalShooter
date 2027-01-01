@@ -195,11 +195,13 @@ bool FEnemiesTypesSummonerWaveTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const EnemiesTypesSummonerTest::FScene S(F, Summoner);
+	EnemiesTest::WaitUntilAppeared(F);
 	S.Ritual(F);
 	TestEqual(TEXT("The wave counts the minions"), Spawner->GetAliveCount(), 3);
 	EnemiesTest::Hit(Summoner, 10000.f);
 	F.Tick(0.2f);
 	TestFalse(TEXT("The summoner dead, the wave goes on"), Spawner->IsCleared());
+	EnemiesTest::WaitUntilAppeared(F);
 	for (AEnemyCharacter* Minion : S.Summoned)
 	{
 		EnemiesTest::Hit(Minion, 10000.f);
