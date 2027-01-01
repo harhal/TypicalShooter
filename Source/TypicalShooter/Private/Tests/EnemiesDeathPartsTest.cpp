@@ -17,6 +17,18 @@
 
 namespace EnemiesDeathPartsTest
 {
+	/** What a robot of its size must show. */
+	struct FRobot
+	{
+		const TCHAR* Name;
+		/** Enough for a heap. */
+		int32 Pieces;
+		/** A piece lower than this lies, cm over the floor. */
+		double Lies;
+		/** Its head is still over this while the first pieces drop, cm. */
+		double Head;
+	};
+
 	/** The longest way from one of Points to the nearest of Others, cm. */
 	static double FarthestFromAny(const TArray<FVector>& Points, const TArray<FVector>& Others)
 	{
@@ -34,12 +46,12 @@ namespace EnemiesDeathPartsTest
 	}
 
 	/** Pieces that lie while the rest is still in the body. */
-	static int32 CountOnFloor(const AEnemyCharacter& Robot)
+	static int32 CountOnFloor(const AEnemyCharacter& Robot, const double Lies)
 	{
 		int32 Count = 0;
 		for (const FVector& Place : PlacesOfPieces(Robot))
 		{
-			Count += Place.Z - Robot.GetMesh()->GetComponentLocation().Z < 15.0 ? 1 : 0;
+			Count += Place.Z - Robot.GetMesh()->GetComponentLocation().Z < Lies ? 1 : 0;
 		}
 		return Count;
 	}
@@ -49,8 +61,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPartsTest, "TypicalShooter.Enemies
 bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathPartsTest;
-	for (const TCHAR* Name : {EnemyTypesTestContent::Enforcer})
+	for (const FRobot& Type : {FRobot{EnemyTypesTestContent::Enforcer, 25, 15.0, 45.0}, FRobot{TEXT("Leech"), 16, 3.0, 4.0}})
 	{
+		const TCHAR* Name = Type.Name;
 		UClass* Class = EnemyTypesTestContent::LoadTypeClass(Name);
 		if (!TestNotNull(Name, Class))
 		{
@@ -72,14 +85,14 @@ bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(FString::Printf(TEXT("%s: the plating is still on it"), Name), Robot->GetMesh()->IsVisible() && PlatingBurnt(*Robot) < 0.2f);
 		const int32 Pieces = ListPieces(*Robot).Num();
-		TestTrue(FString::Printf(TEXT("%s: it is %d pieces, enough for a heap"), Name, Pieces), Pieces >= 25);
+		TestTrue(FString::Printf(TEXT("%s: it is %d pieces, enough for a heap"), Name, Pieces), Pieces >= Type.Pieces);
 		F.Tick(0.15f);
 		TestTrue(FString::Printf(TEXT("%s: it takes fire while it still falls"), Name), PlatingBurnt(*Robot) > 0.f);
 		F.Tick(0.35f);
 		const double Head = Robot->GetMesh()->GetBoneLocation(TEXT("head")).Z - Robot->GetMesh()->GetComponentLocation().Z;
-		const int32 Dropped = CountOnFloor(*Robot);
+		const int32 Dropped = CountOnFloor(*Robot, Type.Lies);
 		TestTrue(FString::Printf(TEXT("%s: pieces drop out while it falls, %d of %d lie, its head is %.0f cm high"), Name, Dropped, Pieces, Head),
-			Dropped >= Pieces / 8 && Dropped < Pieces / 2 && Head > 45.0);
+			Dropped >= Pieces / 8 && Dropped < Pieces / 2 && Head > Type.Head);
 		F.Tick(1.1f);
 		TestTrue(FString::Printf(TEXT("%s: the pieces fell, top %.0f cm"), Name, TopOfPieces(*Robot)), ShowsParts(*Robot) && TopOfPieces(*Robot) < 50.0);
 		F.Tick(Robot->GetLifeSpan() - 0.1f);

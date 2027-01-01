@@ -10,6 +10,7 @@
 class ABloodPuddle;
 class UBloodTankComponent;
 class UEnemyTelegraphComponent;
+class ULeechBodyComponent;
 struct FShotDamage;
 
 UCLASS()
@@ -32,7 +33,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Leech")
 	FVector HoldOffset = FVector::ZeroVector;
 
+	UFUNCTION(BlueprintPure, Category = "Enemy|Leech")
 	UBloodTankComponent* GetTank() const { return Tank; }
+
+	/** What its animation blueprint follows. */
+	UFUNCTION(BlueprintPure, Category = "Enemy|Leech")
+	ULeechBodyComponent* GetLeechBody() const { return Body; }
+
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 
 	/** Who shot it lately and was not bitten for it yet; nobody while the tank is full. */
@@ -46,7 +53,7 @@ public:
 	virtual AActor* ChooseTarget() const override;
 	virtual void SkipTarget(const AActor& Unreachable) override;
 
-	/** Server: hangs on Victim; false: it does already. */
+	/** Server: hangs on Victim, face to them; false: it does already. */
 	bool HoldOn(APawn& Victim);
 	/** Server: drops off, next to whom it hung on. */
 	void LetGo();
@@ -55,6 +62,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy|Leech")
 	bool IsHoldingOn() const { return bHoldsOn; }
 
+	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
@@ -81,12 +89,8 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Leech")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
 
-	/** As long as the filled share of the tank; the blueprint gives TankBlood at the size of a full one. */
-	UPROPERTY(VisibleAnywhere, Category = "Enemy|Leech")
-	TObjectPtr<USceneComponent> TankLevel;
-
-	UPROPERTY(VisibleAnywhere, Category = "Enemy|Leech")
-	TObjectPtr<UStaticMeshComponent> TankBlood;
+	UPROPERTY(Transient)
+	TObjectPtr<ULeechBodyComponent> Body;
 
 	TWeakObjectPtr<APawn> Provoker;
 	double ProvokedUntil = 0.0;
