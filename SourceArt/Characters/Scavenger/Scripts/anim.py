@@ -136,13 +136,13 @@ def Death(f): # the drives fail one by one: a rear leg gives, catches, gives; th
      (14,st(z=-19,p=-14,r=-8,hp=0,hw=-6,hr=3,cl=3,cr=13,rol=210,pl=-16,pr=-22,heel=-80,br=(58,9.5,0)),'i'),    # and gives again
      (17,st(z=-17,p=-10,r=-4,hp=-9,hw=5,hr=-4,cl=6,cr=8,rol=215,pl=-20,pr=-18,heel=-90,br=(59,9.5,0),fl=(-38,9.5,0)),'o'), # the front holds for a moment
      (24,st(z=-30,p=4,r=4,hp=-12,hw=3,hr=-5,cl=9,cr=4,rol=262,**{**lie,'pr':-60,'fl':(-52,9.5,0),'fr':(-27,9.5,0),'bl':(57,9.5,0),'br':(61,9.5,0)}),'i'), # the front legs slide out
-     (29,st(z=-38,p=2,r=2,hp=-4,hw=-2,hr=-2,cl=1,cr=3.2,rol=276,**{**lie,'pr':-66}),'i'),                                         # the belly lands
-     (32,st(z=-36.8,p=.5,r=-1,hp=4,hw=-4,hr=3,cl=1,cr=6.4,rol=284,**{**lie,'pr':-66}),'o'),
-     (36,st(z=-38,p=1,r=1,hp=8,hw=-4,hr=3,cl=1,cr=3.2,rol=296,**{**lie,'pr':-66}),'i'),                                            # the head drops
-     (39,st(z=-38,p=1,r=1,hp=6.8,hw=-4,hr=3.4,cl=1,cr=4.8,rol=304,**{**lie,'pr':-66}),'o'),
-     (43,st(z=-38,p=1,r=1,hp=8.2,hw=-4,hr=3.4,cl=1,cr=4.0,rol=312,**{**lie,'pr':-66}),'i'),
-     (52,st(z=-38,p=1,r=1,hp=8.2,hw=-4,hr=3.4,cl=1,cr=4.8,rol=324,**{**lie,'pr':-66}),'s'),                                        # the jaws let go
-     (66,st(z=-38,p=1,r=1,hp=8.4,hw=-4,hr=3.4,cl=1,cr=5.6,rol=330,**{**lie,'pr':-66}),'s')]
+     (29,st(z=-38,p=2,r=2,hp=-11,hw=-2,hr=-2,cl=1,cr=3.2,rol=276,**{**lie,'pr':-66}),'i'),                                        # the belly lands
+     (32,st(z=-37.4,p=.5,r=-1,hp=-9.5,hw=-4,hr=3,cl=1,cr=6.4,rol=284,**{**lie,'pr':-66}),'o'),
+     (36,st(z=-38.6,p=1,r=1,hp=-5,hw=-4,hr=3,cl=1,cr=3.2,rol=296,**{**lie,'pr':-66}),'i'),                                         # the head drops: its chin on the floor, the belly stays down
+     (39,st(z=-38.6,p=1,r=1,hp=-6.6,hw=-4,hr=3.4,cl=1,cr=4.8,rol=304,**{**lie,'pr':-66}),'o'),
+     (43,st(z=-38.6,p=1,r=1,hp=-5,hw=-4,hr=3.4,cl=1,cr=4.0,rol=312,**{**lie,'pr':-66}),'i'),
+     (52,st(z=-38.6,p=1,r=1,hp=-5,hw=-4,hr=3.4,cl=1,cr=4.8,rol=324,**{**lie,'pr':-66}),'s'),                                       # the jaws let go
+     (66,st(z=-38.6,p=1,r=1,hp=-5,hw=-4,hr=3.4,cl=1,cr=5.6,rol=330,**{**lie,'pr':-66}),'s')]
     s=keys(f,K); j=max(0,1-f/40)*(f>2); return add(s,hr=2.2*j*math.sin(f*2.3),hw=2.2*j*math.sin(f*1.7),pl=3*j*math.sin(f*1.9))
 # the glow flickers and dies with the drives; frames and joints of the sparks (for the import)
 EYES=[(0,1),(2,.2),(3,1),(6,.5),(7,.1),(9,.9),(14,.25),(15,.7),(17,.8),(20,.15),(22,.5),(29,.05),(31,.3),(34,0),(66,0)]

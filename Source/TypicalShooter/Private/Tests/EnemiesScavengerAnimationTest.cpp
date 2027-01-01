@@ -123,6 +123,27 @@ bool FEnemiesScavengerMovesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesScavengerLiesDownTest, "TypicalShooter.Enemies.Types.Scavenger.DiesDownToTheFloor", ShootingTest::Flags)
+bool FEnemiesScavengerLiesDownTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesScavengerAnimationTest;
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	AEnemyCyberDog* Robot = Spawn(F);
+	const double Calm = ChestHeight(*Robot);
+	Robot->SetActorLocation(FVector(0.0, 0.0, 50.0));
+	F.Tick(0.3f, Frame);
+	EnemiesTest::Hit(Robot, 10000.f);
+	F.Tick(1.6f, Frame);
+	TestTrue(FString::Printf(TEXT("The trunk lies (%.1f, stood at %.1f cm)"), ChestHeight(*Robot), Calm), ChestHeight(*Robot) < 0.35 * Calm);
+	for (const TCHAR* Foot : {TEXT("hand_l"), TEXT("hand_r"), TEXT("foot_l"), TEXT("foot_r")})
+	{
+		const double Height = Bone(*Robot, Foot).GetLocation().Z - Robot->GetMesh()->GetComponentLocation().Z;
+		TestTrue(FString::Printf(TEXT("... and %s does not hang over the floor (%.1f cm)"), Foot, Height), Height < 12.0);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesScavengerReplicatesTest, "TypicalShooter.Enemies.Types.Scavenger.Replicates",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FEnemiesScavengerReplicatesTest::RunTest(const FString& Parameters)
