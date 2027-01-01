@@ -172,6 +172,13 @@ C++ хранит состояние и правила, поведение пиш
 - `FPush::Stun` — оглушение самого удара; копится вместе с непринятым толчком. Оглушён ли враг — `UEnemyStaggerComponent::IsStunned` (тег `Enemy.State.Stunned`, на всех машинах); он же всегда и `IsStaggered`.
 - Подробности — [PushAndStun.md](../Features/PushAndStun.md).
 
+## Сотрудники офиса — `OfficeWorkers/`
+- `OfficeWorkerLooks::Pick(Kit, HandSet, Seed)` — облик из набора `UOfficeWorkerKit`; одинаковые набор, заданное руками и сид дают одинаковый облик на любой
+  машине. `HandSet`: `None` значит «без этой части», отсутствие слота — «случайно».
+- `UOfficeWorkerKit::FindPart(слот, имя)`, `GoTogether(...)` — часть и правила сочетаний.
+- `AOfficeWorker::PickLook(сид)`, `SetActivity(занятие)` — только сервер; облик и занятие видны на всех машинах. `GetLook()`, `GetActivity()`, `GetPartMesh(слот)` —
+  на любой. Занятие должно быть ассетом: созданное на лету клиент не узнает.
+
 ## Кровь — `Blood/`
 - `UBloodSettings::GetRules()` — все числа крови одним ассетом; null, если проект его не задал.
 - `UBloodPuddleSubsystem::Spill(From, Portions)` — только сервер: кровь на пол под точкой; `false`, если пола нет. `GetPuddles()` — лужи, старшая первой. `ABloodPuddle::Drink(Wanted)` — выпить, пустая лужа исчезает.

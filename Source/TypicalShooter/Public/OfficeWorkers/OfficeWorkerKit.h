@@ -1,0 +1,186 @@
+// The parts office workers are put together from, and the rules of what goes with what (OfficeWorkers R1, R2, R7-R9).
+// All of it is set by hand in the asset; OfficeWorkerLooks::Pick makes a look out of it.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "OfficeWorkers/OfficeWorkerLook.h"
+#include "OfficeWorkerKit.generated.h"
+
+class USkeletalMesh;
+
+UENUM(BlueprintType, meta = (Bitflags))
+enum class EOfficeWorkerGroup : uint8
+{
+	Male,
+	Female,
+	Universal
+};
+
+/** A part of any slot. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerPart
+{
+	GENERATED_BODY()
+
+	/** The name looks, forbidden pairs and hand set workers use; unique in the kit. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	FName Name;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	TSoftObjectPtr<USkeletalMesh> Mesh;
+
+	/** How often it is picked beside the others of its slot; 0 = only by hand. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part", meta = (ClampMin = "0"))
+	float Weight = 1.f;
+
+	/** The morph the other parts take while this one is worn (the shape of the head, the hair under a hat); None = no morph. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	FName MorphOfOthers;
+};
+
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerBody : public FOfficeWorkerPart
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	EOfficeWorkerGroup Group = EOfficeWorkerGroup::Universal;
+
+	/** Scale of the whole worker: the bones are the same for everybody, the height is not (R5). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part", meta = (ClampMin = "0"))
+	float Scale = 1.f;
+};
+
+/** A part put on a body. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerWearable : public FOfficeWorkerPart
+{
+	GENERATED_BODY()
+
+	/** The groups of bodies that wear it (R7). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part", meta = (Bitmask, BitmaskEnum = "/Script/TypicalShooter.EOfficeWorkerGroup"))
+	int32 BodyGroups = 0;
+
+	/** Only for these bodies; empty = for every body of the groups. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	TArray<FName> OnlyBodies;
+};
+
+/** Two parts of different slots that are never picked together (R8). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerForbiddenPair
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pair")
+	FName First;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pair")
+	FName Second;
+};
+
+/** Colours of the clothes that go together. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerClothes
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clothes")
+	FLinearColor Shirt = FLinearColor::White;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clothes")
+	FLinearColor Trousers = FLinearColor::White;
+
+	/** The cardigan or the vest over the shirt. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clothes")
+	FLinearColor SecondLayer = FLinearColor::White;
+};
+
+/** The colour parameters of the materials of the parts. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerColorParameters
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parameters")
+	FName Hair;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parameters")
+	FName Skin;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parameters")
+	FName Shirt;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parameters")
+	FName Trousers;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parameters")
+	FName SecondLayer;
+};
+
+UCLASS(BlueprintType)
+class TYPICALSHOOTER_API UOfficeWorkerKit : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerBody> Bodies;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> Hair;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> Beards;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> Glasses;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Parts", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerWearable> Accessories;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules")
+	TArray<FOfficeWorkerForbiddenPair> ForbiddenPairs;
+
+	/** Chances to go without the part, for a body that could wear one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules", meta = (ClampMin = "0", ClampMax = "1"))
+	float NoBeardChance = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules", meta = (ClampMin = "0", ClampMax = "1"))
+	float NoGlassesChance = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules", meta = (ClampMin = "0", ClampMax = "1"))
+	float NoAccessoryChance = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes")
+	TArray<FLinearColor> HairColors;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes")
+	TArray<FLinearColor> SkinTones;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes")
+	TArray<FOfficeWorkerClothes> Clothes;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes")
+	FOfficeWorkerColorParameters ColorParameters;
+
+	const FOfficeWorkerBody* FindBody(FName Name) const;
+
+	/** nullptr for None, an unknown name or a part of another slot. */
+	const FOfficeWorkerPart* FindPart(EOfficeWorkerSlot Slot, FName Name) const;
+
+	/** The parts of a slot that is worn on the body; empty for the body itself. */
+	const TArray<FOfficeWorkerWearable>& GetWearables(EOfficeWorkerSlot Slot) const;
+
+	/** False if the rules keep the two parts apart: a forbidden pair, or a body that does not wear it. */
+	bool GoTogether(EOfficeWorkerSlot SlotA, FName A, EOfficeWorkerSlot SlotB, FName B) const;
+
+	/** Human-readable problems of the kit; empty = usable. */
+	TArray<FString> FindProblems() const;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
+};

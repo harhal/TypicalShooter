@@ -1,0 +1,93 @@
+// A person of the office in the background (OfficeWorkers R3, R10-R12, R18, R19): the server picks the look and the activity,
+// every machine puts the parts on. Decor: no health, but it stops players, enemies, shots and looks like a cover does.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "OfficeWorkers/OfficeWorkerLook.h"
+#include "OfficeWorker.generated.h"
+
+class UCapsuleComponent;
+class UOfficeWorkerActivity;
+class UOfficeWorkerKit;
+class USkeletalMeshComponent;
+
+UCLASS(Abstract, Blueprintable)
+class TYPICALSHOOTER_API AOfficeWorker : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AOfficeWorker();
+
+	/** The server picks the look anew: the parts set by hand stay, the rest comes from the seed. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Office Worker")
+	void PickLook(int32 WithSeed);
+
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Office Worker")
+	void SetActivity(UOfficeWorkerActivity* NewActivity);
+
+	UFUNCTION(BlueprintPure, Category = "Office Worker")
+	const FOfficeWorkerLook& GetLook() const { return Look; }
+
+	/** What the worker does now; the animation blueprint asks. */
+	UFUNCTION(BlueprintPure, Category = "Office Worker")
+	UOfficeWorkerActivity* GetActivity() const { return Activity; }
+
+	const UOfficeWorkerKit* GetKit() const { return Kit; }
+
+	/** The mesh of a slot; the parts follow the pose of the body. */
+	UFUNCTION(BlueprintPure, Category = "Office Worker")
+	USkeletalMeshComponent* GetPartMesh(EOfficeWorkerSlot Slot) const;
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	UFUNCTION()
+	void OnRep_Look();
+
+	/** What stops everybody. */
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<UCapsuleComponent> Obstacle;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> Body;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> Hair;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> Beard;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> Glasses;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> Accessory;
+
+	/** The parts to choose from; required. */
+	UPROPERTY(EditAnywhere, Category = "Office Worker")
+	TObjectPtr<UOfficeWorkerKit> Kit;
+
+	/** Parts chosen by hand, by their names in the kit; None = without this part. The other slots are random (R10). */
+	UPROPERTY(EditAnywhere, Category = "Office Worker")
+	TMap<EOfficeWorkerSlot, FName> HandSet;
+
+	/** 0 = another look every time. */
+	UPROPERTY(EditAnywhere, Category = "Office Worker")
+	int32 Seed = 0;
+
+	UPROPERTY(EditAnywhere, Replicated, Category = "Office Worker")
+	TObjectPtr<UOfficeWorkerActivity> Activity;
+
+	UPROPERTY(VisibleInstanceOnly, ReplicatedUsing = OnRep_Look, Category = "Office Worker")
+	FOfficeWorkerLook Look;
+};

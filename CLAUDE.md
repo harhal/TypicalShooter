@@ -205,6 +205,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Containers, interaction (`ItemsContainer`, `Interaction/`) | world containers; candidate list in the HUD, E uses the selected one | `ItemsContainer.md`, `Interaction.md` |
 | Inventory screen, UI (`UI/`) | MVP (model interfaces → presenters → Slate views), screen built in C++, client requests via RPC | `InventoryUI.md` |
 | Bases and upgrades (`ItemBuild/`, `ItemAbilities/`, `Weapons/`, `Shield/`, `Curses/`, `Stats/`, editor `ItemEditor/`) | an item in a slot is a base, items at its ports upgrade it; heat instead of ammo; item abilities and their triggers | `ItemUpgrades.md` |
+| Office workers (`OfficeWorkers/`) | background people put together from parts of a kit by a seed, the same on every machine | `OfficeWorkers.md` |
 | Shooting (`Shooting/`) | projectiles, damage and its receivers for everyone; the attribute attack is the enemies' | `Shooting.md` |
 | NeoPlasma cores, things in the hands (`NeoPlasma/`, `Carry/`) | one rolling, exploding core dropped by drones and carried by hand; its blast leaves a burning pool | `NeoPlasma.md` |
 | Blood, leech (`Blood/`, `Enemies/Types/EnemyLeech`) | wounds leave puddles; the leech robot drinks them and bites who shoots it | `BloodAndLeech.md` |
