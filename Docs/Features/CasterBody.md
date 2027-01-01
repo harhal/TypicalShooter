@@ -61,7 +61,7 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
   `Ability` — метка зреет, `AbilityDone` — зона загорелась, `AbilityBroken` — метка сорвана.
 - Тело в `BP_Enemy_Caster`: меш персонажа — демон, под ним компоненты `Platform` и `Halo` без столкновений. Construction Script привязывает
   их к позе демона (`Set Leader Pose Component`); новую часть нужно добавить и туда.
-- `ABP_CoachAffirmator` устроен так же, как `ABP_HumanResources`: машина состояний `Clips`, `Push`, `Step Rocking` и настройки в категориях
+- `ABP_CoachAffirmator` устроен так же, как `ABP_HumanResources`: машина состояний `Clips`, `Push`, `Step Rocking`, `Step Stagger` и настройки в категориях
   `Rocking` и `Flight` описаны в [SummonerBody.md](SummonerBody.md). Это отдельная копия: правка одного блюпринта второй не меняет. Отличия:
   - клипы метки: `Mark`, `MarkCast`, `MarkBreak`. `Mark` не зациклен: после конца клипа руки остаются поднятыми;
   - таз наклоняется вместе с платформой, а голова, `clasp_tassel`, `censer_01` и все кости кистей `tassel_<l|r>_01–03` опаздывают;
@@ -124,4 +124,4 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - [ ] Посмотреть в игре: читаемость метки по рукам, вход кольца в стены (оно шире капсулы на ~21 см с каждой стороны).
 
 ---
-_Сверено с кодом: 2026-12-27_
+_Сверено с кодом: 2027-01-01_
