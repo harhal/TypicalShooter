@@ -17,4 +17,8 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Push and Stun")
 	FPushRules Rules;
+
+	/** A push at least this strong knocks what a player carries out of the hands (R18). */
+	UPROPERTY(Config, EditAnywhere, Category = "Push and Stun", meta = (ClampMin = "0", Units = "cm/s"))
+	float KnockOutStrength = 0.f;
 };

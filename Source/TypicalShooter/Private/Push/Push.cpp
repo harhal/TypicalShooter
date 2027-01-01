@@ -1,5 +1,6 @@
 #include "Push/Push.h"
 
+#include "Carry/HandsComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "GameFramework/Character.h"
 #include "Push/PushMovement.h"
@@ -19,7 +20,12 @@ void FPush::ApplyTo(AActor& Target) const
 	}
 	else if (ACharacter* Character = Cast<ACharacter>(&Target))
 	{
-		PushMovement::Start(*Character, Velocity, Lift, GetDefault<UPushSettings>()->Rules.PushDuration);
+		const UPushSettings* Settings = GetDefault<UPushSettings>();
+		if (UHandsComponent* Hands = UHandsComponent::Find(Character); Hands && Strength >= Settings->KnockOutStrength)
+		{
+			Hands->Drop();
+		}
+		PushMovement::Start(*Character, Velocity, Lift, Settings->Rules.PushDuration);
 	}
 	else if (UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Target.GetRootComponent()); Body && Body->IsSimulatingPhysics())
 	{

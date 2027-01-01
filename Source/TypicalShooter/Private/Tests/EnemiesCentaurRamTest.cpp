@@ -11,6 +11,7 @@
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyTankComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Push/PushMovement.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
@@ -85,8 +86,13 @@ bool FEnemiesCentaurRamHitsTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("Hurt (%.0f), not killed"), Scene.Lost()), Scene.Lost() > 0.f && Scene.Lost() < 100.f);
 	TestEqual(TEXT("Hurt once"), Scene.Lost(), Scene.Ram->RamDamage, 0.01f);
 	// The test's player has no client to move it: the throw waits for one.
-	const FVector Throw = Scene.Player->GetCharacterMovement()->PendingLaunchVelocity;
-	TestTrue(TEXT("Thrown off along the gallop and up"), Throw.X > 0.0 && Throw.Z > 0.0);
+	const UCharacterMovementComponent* Movement = Scene.Player->GetCharacterMovement();
+	double Along = 0.0;
+	for (const TSharedPtr<FRootMotionSource>& Source : Movement->CurrentRootMotion.PendingAddRootMotionSources)
+	{
+		Along += Source->GetScriptStruct() == FRootMotionSource_Push::StaticStruct() ? static_cast<const FRootMotionSource_Push&>(*Source).Velocity.X : 0.0;
+	}
+	TestTrue(TEXT("Thrown off along the gallop and up"), Along > 0.0 && Movement->PendingLaunchVelocity.Z > 0.0);
 	TestFalse(TEXT("The core is knocked out of the hands"), Hands->IsFull());
 	TestTrue(TEXT("It stopped there"), Scene.Boss->GetActorLocation().X > 600.0 && Scene.Boss->GetActorLocation().X < 1200.0);
 	TestFalse(TEXT("... without a stun"), Scene.Boss->IsStaggered());

@@ -1,12 +1,11 @@
 #include "Enemies/Abilities/EnemyRamAbility.h"
 
-#include "Carry/HandsComponent.h"
 #include "Enemies/Abilities/EnemyRamPath.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/EnemyTankComponent.h"
 #include "Enemies/Types/EnemyCentaur.h"
-#include "GameFramework/Character.h"
 #include "Misc/DataValidation.h"
+#include "Push/Push.h"
 #include "Push/PushableComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShootingTags.h"
@@ -181,14 +180,11 @@ void UEnemyRamAbility::HitPlayer(const AEnemyCentaur& Centaur, APawn& Player)
 		Damage.Instigator = GetEnemy();
 		Receiver->ReceiveShotDamage(Damage, FHitResult(&Player, nullptr, Player.GetActorLocation(), Direction));
 	}
-	if (ACharacter* Character = Cast<ACharacter>(&Player))
-	{
-		if (UHandsComponent* Hands = UHandsComponent::Find(Character))
-		{
-			Hands->Drop();
-		}
-		Character->LaunchCharacter(Direction * ThrowSpeed.X + FVector(0.0, 0.0, ThrowSpeed.Y), true, true);
-	}
+	FPush Throw;
+	Throw.Direction = Direction;
+	Throw.Strength = ThrowSpeed.X;
+	Throw.Lift = ThrowSpeed.Y;
+	Throw.ApplyTo(Player);
 }
 
 #if WITH_EDITOR

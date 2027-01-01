@@ -1,5 +1,5 @@
 // One push as its source asks for it, and the one way to give it (push and stun R1): an enemy accepts it by the numbers of its
-// type, any other character and a thing rolling about take it whole (R6, R18).
+// type, any other character and a thing rolling about take it whole; a strong one empties a player's hands (R6, R18).
 
 #pragma once
 

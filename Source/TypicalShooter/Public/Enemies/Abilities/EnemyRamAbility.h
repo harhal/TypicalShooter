@@ -64,7 +64,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Ram", meta = (ClampMin = "0"))
 	float RamDamage = 0.f;
 
-	/** The player hit flies off: X along the gallop, Z up, cm/s. */
+	/** The push to the player hit (FPush): X along the gallop, Y up, cm/s. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Ram")
 	FVector2D ThrowSpeed = FVector2D::ZeroVector;
 
