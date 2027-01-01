@@ -73,6 +73,24 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
 	TObjectPtr<USkeletalMeshComponent> Accessory;
 
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> NeckImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> HeadImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> EyeImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> JawImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> ArmImplant;
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<USkeletalMeshComponent> LegImplant;
+
 	/** The parts to choose from; required. */
 	UPROPERTY(EditAnywhere, Category = "Office Worker")
 	TObjectPtr<UOfficeWorkerKit> Kit;

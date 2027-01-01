@@ -80,10 +80,11 @@ void OfficeWorkerDressing::Dress(const AOfficeWorker& Worker, const UOfficeWorke
 		if (Mesh != Body)
 		{
 			Mesh->SetLeaderPoseComponent(Body);
-			for (const FName Morph : Morphs)
-			{
-				Mesh->SetMorphTarget(Morph, 1.f);
-			}
+		}
+		// The body takes them too: its hand goes inside a mechanical one, its sleeve is rolled up.
+		for (const FName Morph : Morphs)
+		{
+			Mesh->SetMorphTarget(Morph, 1.f);
 		}
 		Paint(*Mesh, Colors);
 	}

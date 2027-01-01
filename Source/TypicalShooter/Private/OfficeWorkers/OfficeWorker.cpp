@@ -30,7 +30,14 @@ AOfficeWorker::AOfficeWorker()
 	Beard = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Beard"));
 	Glasses = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Glasses"));
 	Accessory = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Accessory"));
-	for (USkeletalMeshComponent* Part : {Hair.Get(), Beard.Get(), Glasses.Get(), Accessory.Get()})
+	NeckImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("NeckImplant"));
+	HeadImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("HeadImplant"));
+	EyeImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("EyeImplant"));
+	JawImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("JawImplant"));
+	ArmImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("ArmImplant"));
+	LegImplant = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("LegImplant"));
+	for (USkeletalMeshComponent* Part : {Hair.Get(), Beard.Get(), Glasses.Get(), Accessory.Get(), NeckImplant.Get(), HeadImplant.Get(), EyeImplant.Get(),
+		JawImplant.Get(), ArmImplant.Get(), LegImplant.Get()})
 	{
 		Part->SetupAttachment(Body);
 		Part->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
@@ -78,6 +85,12 @@ USkeletalMeshComponent* AOfficeWorker::GetPartMesh(EOfficeWorkerSlot Slot) const
 	case EOfficeWorkerSlot::Beard: return Beard;
 	case EOfficeWorkerSlot::Glasses: return Glasses;
 	case EOfficeWorkerSlot::Accessory: return Accessory;
+	case EOfficeWorkerSlot::NeckImplant: return NeckImplant;
+	case EOfficeWorkerSlot::HeadImplant: return HeadImplant;
+	case EOfficeWorkerSlot::EyeImplant: return EyeImplant;
+	case EOfficeWorkerSlot::JawImplant: return JawImplant;
+	case EOfficeWorkerSlot::ArmImplant: return ArmImplant;
+	case EOfficeWorkerSlot::LegImplant: return LegImplant;
 	default: return Body;
 	}
 }

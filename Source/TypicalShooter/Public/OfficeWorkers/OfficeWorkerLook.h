@@ -15,9 +15,17 @@ enum class EOfficeWorkerSlot : uint8
 	Hair,
 	Beard,
 	Glasses,
-	Accessory
+	Accessory,
+	/** Where the tie parasite attaches; everybody has one (R20). */
+	NeckImplant,
+	/** The temple or the skull. */
+	HeadImplant,
+	EyeImplant,
+	JawImplant,
+	ArmImplant,
+	LegImplant
 };
-ENUM_RANGE_BY_FIRST_AND_LAST(EOfficeWorkerSlot, EOfficeWorkerSlot::Body, EOfficeWorkerSlot::Accessory);
+ENUM_RANGE_BY_FIRST_AND_LAST(EOfficeWorkerSlot, EOfficeWorkerSlot::Body, EOfficeWorkerSlot::LegImplant);
 
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FOfficeWorkerLook
@@ -39,6 +47,24 @@ struct TYPICALSHOOTER_API FOfficeWorkerLook
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
 	FName Accessory;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
+	FName NeckImplant;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
+	FName HeadImplant;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
+	FName EyeImplant;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
+	FName JawImplant;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
+	FName ArmImplant;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
+	FName LegImplant;
 
 	/** Places in the palettes of the kit. The beard and the brows have the colour of the hair (R9). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")

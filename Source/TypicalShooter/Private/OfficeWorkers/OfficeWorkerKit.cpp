@@ -37,9 +37,14 @@ namespace OfficeWorkerKitRules
 			{
 				Problems.Add(PROBLEM_TEXT(TEXT("The body %s has no scale"), *Body.Name.ToString()));
 			}
-			if (!Kit.Hair.ContainsByPredicate([&Body](const FOfficeWorkerWearable& Hair) { return Hair.Weight > 0.f && Wears(Body, Hair); }))
+			const auto CanBePicked = [&Body](const FOfficeWorkerWearable& Part) { return Part.Weight > 0.f && Wears(Body, Part); };
+			if (!Kit.Hair.ContainsByPredicate(CanBePicked))
 			{
 				Problems.Add(PROBLEM_TEXT(TEXT("No hair can be picked for the body %s"), *Body.Name.ToString()));
+			}
+			if (!Kit.NeckImplants.ContainsByPredicate(CanBePicked))
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("No neck implant can be picked for the body %s"), *Body.Name.ToString()));
 			}
 		}
 	}
@@ -70,6 +75,12 @@ const TArray<FOfficeWorkerWearable>& UOfficeWorkerKit::GetWearables(EOfficeWorke
 	case EOfficeWorkerSlot::Beard: return Beards;
 	case EOfficeWorkerSlot::Glasses: return Glasses;
 	case EOfficeWorkerSlot::Accessory: return Accessories;
+	case EOfficeWorkerSlot::NeckImplant: return NeckImplants;
+	case EOfficeWorkerSlot::HeadImplant: return HeadImplants;
+	case EOfficeWorkerSlot::EyeImplant: return EyeImplants;
+	case EOfficeWorkerSlot::JawImplant: return JawImplants;
+	case EOfficeWorkerSlot::ArmImplant: return ArmImplants;
+	case EOfficeWorkerSlot::LegImplant: return LegImplants;
 	default: return Nothing;
 	}
 }
@@ -117,13 +128,14 @@ TArray<FString> UOfficeWorkerKit::FindProblems() const
 	{
 		OfficeWorkerKitRules::CheckPart(Body, Names, Problems);
 	}
-	for (const TArray<FOfficeWorkerWearable>* Parts : {&Hair, &Beards, &Glasses, &Accessories})
+	for (const EOfficeWorkerSlot Slot : TEnumRange<EOfficeWorkerSlot>())
 	{
-		for (const FOfficeWorkerWearable& Part : *Parts)
+		const TArray<FOfficeWorkerWearable>& Parts = GetWearables(Slot);
+		for (const FOfficeWorkerWearable& Part : Parts)
 		{
 			OfficeWorkerKitRules::CheckPart(Part, Names, Problems);
 		}
-		OfficeWorkerKitRules::CheckWearables(*this, *Parts, Problems);
+		OfficeWorkerKitRules::CheckWearables(*this, Parts, Problems);
 	}
 	OfficeWorkerKitRules::CheckBodies(*this, Problems);
 	for (const FOfficeWorkerForbiddenPair& Pair : ForbiddenPairs)

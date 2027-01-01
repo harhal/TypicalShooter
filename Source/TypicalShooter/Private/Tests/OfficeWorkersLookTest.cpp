@@ -4,27 +4,13 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "OfficeWorkers/OfficeWorkerLooks.h"
-#include "Tests/OfficeWorkersTestKit.h"
+#include "Tests/OfficeWorkersTestLooks.h"
 
 namespace OfficeWorkersLookTest
 {
-	constexpr int32 Seeds = 400;
-
-	TArray<FOfficeWorkerLook> PickMany(const UOfficeWorkerKit& Kit, const TMap<EOfficeWorkerSlot, FName>& HandSet = {})
-	{
-		TArray<FOfficeWorkerLook> Looks;
-		for (int32 Seed = 0; Seed < Seeds; ++Seed)
-		{
-			Looks.Add(OfficeWorkerLooks::Pick(Kit, HandSet, Seed));
-		}
-		return Looks;
-	}
-
-	int32 Count(const TArray<FOfficeWorkerLook>& Looks, EOfficeWorkerSlot Slot, FName Part)
-	{
-		return Looks.FilterByPredicate([Slot, Part](const FOfficeWorkerLook& Look) { return Look.GetPart(Slot) == Part; }).Num();
-	}
+	using OfficeWorkersTest::Count;
+	using OfficeWorkersTest::PickMany;
+	using OfficeWorkersTest::Seeds;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOfficeWorkersLookRepeatsTest, "TypicalShooter.OfficeWorkers.Look.Repeats", OfficeWorkersTest::Flags)
@@ -144,8 +130,13 @@ bool FOfficeWorkersKitProblemsTest::RunTest(const FString& Parameters)
 	TestOneProblem(TEXT("Two parts of one name"), [](UOfficeWorkerKit& Kit) { Kit.Glasses[0].Name = Kit.Glasses[1].Name; });
 	TestOneProblem(TEXT("A pair with an unknown part"), [](UOfficeWorkerKit& Kit) { Kit.ForbiddenPairs[0].First = TEXT("Crown"); });
 	TestOneProblem(TEXT("A part nobody wears"), [](UOfficeWorkerKit& Kit) { Kit.Beards[0].BodyGroups = 0; });
+	TestOneProblem(TEXT("A body without a neck implant"), [](UOfficeWorkerKit& Kit) { Kit.NeckImplants[0].OnlyBodies = {TEXT("Man"), TEXT("BaldMan"), TEXT("Woman")}; });
+	TestOneProblem(TEXT("An implant without a mesh"), [](UOfficeWorkerKit& Kit) { Kit.ArmImplants[0].Mesh.Reset(); });
 	TestOneProblem(TEXT("An empty palette"), [](UOfficeWorkerKit& Kit) { Kit.SkinTones.Empty(); });
 	TestOneProblem(TEXT("A colour without a parameter"), [](UOfficeWorkerKit& Kit) { Kit.ColorParameters.Skin = NAME_None; });
+	UOfficeWorkerKit* NoNeck = OfficeWorkersTest::MakeKit();
+	NoNeck->NeckImplants.Empty();
+	TestEqual(TEXT("A kit without a neck implant: a problem of every body"), NoNeck->FindProblems().Num(), NoNeck->Bodies.Num());
 	return true;
 }
 
