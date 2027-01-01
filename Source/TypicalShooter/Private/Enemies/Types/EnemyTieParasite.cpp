@@ -1,0 +1,145 @@
+#include "Enemies/Types/EnemyTieParasite.h"
+
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "Enemies/Types/TieHosts.h"
+#include "Enemies/Types/TieStingComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Misc/DataValidation.h"
+#include "Net/UnrealNetwork.h"
+#include "OfficeWorkers/OfficeWorker.h"
+#include "OfficeWorkers/OfficeWorkerDriveComponent.h"
+
+AEnemyTieParasite::AEnemyTieParasite(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.DoNotCreateDefaultSubobject(TEXT("Head Weak Spot")))
+{
+	bCanRetreat = false;
+	CombatOrientation = EEnemyOrientationMode::OrientToMovement;
+	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
+	Sting = CreateDefaultSubobject<UTieStingComponent>(TEXT("Sting"));
+	Sting->SetupAttachment(GetCapsuleComponent());
+}
+
+void AEnemyTieParasite::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AEnemyTieParasite, Host);
+}
+
+AActor* AEnemyTieParasite::ChooseTarget() const
+{
+	AOfficeWorker* Worker = Host ? nullptr : TieHosts::FindNearest(*this, SeekRange, Skipped);
+	return Worker ? Worker : Super::ChooseTarget();
+}
+
+void AEnemyTieParasite::SkipTarget(const AActor& Unreachable)
+{
+	if (Unreachable.IsA<AOfficeWorker>())
+	{
+		Skipped.RemoveAll([](const TWeakObjectPtr<const AActor>& Actor) { return !Actor.IsValid(); });
+		Skipped.AddUnique(&Unreachable);
+	}
+}
+
+FVector AEnemyTieParasite::GetSeatOn(const AOfficeWorker& Worker) const
+{
+	return (HostOffset * Worker.GetPartMesh(EOfficeWorkerSlot::Body)->GetSocketTransform(HostSocket)).GetLocation();
+}
+
+bool AEnemyTieParasite::ClimbOn(AOfficeWorker& Worker)
+{
+	UOfficeWorkerDriveComponent* Taken = Host || IsDead() ? nullptr : UOfficeWorkerDriveComponent::TakeOver(Worker);
+	if (!Taken)
+	{
+		return false;
+	}
+	Drive = Taken;
+	Host = &Worker;
+	OnRep_Host();
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->SetMovementMode(MOVE_None);
+	const FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, false);
+	AttachToComponent(Worker.GetPartMesh(EOfficeWorkerSlot::Body), Rules, HostSocket);
+	SetActorRelativeLocation(HostOffset.GetLocation());
+	SetActorRelativeRotation(HostOffset.GetRotation());
+	Worker.OnEndPlay.AddUniqueDynamic(this, &AEnemyTieParasite::HandleHostGone);
+	return true;
+}
+
+void AEnemyTieParasite::ClimbOff()
+{
+	if (!Host)
+	{
+		return;
+	}
+	AOfficeWorker* Left = Host;
+	Left->OnEndPlay.RemoveDynamic(this, &AEnemyTieParasite::HandleHostGone);
+	if (Drive.IsValid())
+	{
+		Drive->DestroyComponent();
+	}
+	Host = nullptr;
+	Skipped.Reset(); // it lands elsewhere: other ways
+	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	OnRep_Host();
+	LandBeside(*Left);
+	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+}
+
+void AEnemyTieParasite::LandBeside(const AActor& Left)
+{
+	// Out of the worker's body, or it would be stuck in there.
+	const double Apart = Left.GetSimpleCollisionRadius() + GetSimpleCollisionRadius() + 1.0;
+	for (const FVector& Side : {Left.GetActorForwardVector(), Left.GetActorRightVector(), -Left.GetActorRightVector(), -Left.GetActorForwardVector()})
+	{
+		const FVector Beside(FVector2D(Left.GetActorLocation() + Apart * Side), GetActorLocation().Z);
+		if (TeleportTo(Beside, FRotator(0.0, Side.Rotation().Yaw, 0.0)))
+		{
+			return;
+		}
+	}
+}
+
+void AEnemyTieParasite::HandleHostGone(AActor* Gone, const EEndPlayReason::Type Reason)
+{
+	if (Reason == EEndPlayReason::Destroyed)
+	{
+		ClimbOff();
+	}
+}
+
+void AEnemyTieParasite::OnRep_Host()
+{
+	// On every machine: on a neck it is a tie, whoever shoots at it hits the worker.
+	SetActorEnableCollision(Host == nullptr);
+}
+
+void AEnemyTieParasite::EndPlay(const EEndPlayReason::Type Reason)
+{
+	// The worker is free again, whatever took the parasite away.
+	if (HasAuthority() && Host && !Host->IsActorBeingDestroyed())
+	{
+		Host->OnEndPlay.RemoveDynamic(this, &AEnemyTieParasite::HandleHostGone);
+		if (Drive.IsValid())
+		{
+			Drive->DestroyComponent();
+		}
+	}
+	Super::EndPlay(Reason);
+}
+
+#if WITH_EDITOR
+EDataValidationResult AEnemyTieParasite::IsDataValid(FDataValidationContext& Context) const
+{
+	if (SeekRange <= 0.f || HostSocket.IsNone())
+	{
+		Context.AddError(INVTEXT("The parasite finds no worker or no place on them: Seek Range, Host Socket."));
+	}
+	if (Sting->RestLength <= 0.f)
+	{
+		Context.AddError(INVTEXT("It is not said how long the tie is: Sting -> Rest Length."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif
