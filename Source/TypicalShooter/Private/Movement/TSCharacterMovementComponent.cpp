@@ -43,6 +43,19 @@ void UTSCharacterMovementComponent::SetOwnVelocity(const FVector& NewVelocity)
 	Velocity += NewVelocity - GetOwnVelocity();
 }
 
+void UTSCharacterMovementComponent::StopMovementImmediately()
+{
+	if (MovementMode == MOVE_None)
+	{
+		Super::StopMovementImmediately();
+		return;
+	}
+	SetOwnVelocity(IsFalling() ? FVector(0.0, 0.0, GetOwnVelocity().Z) : FVector::ZeroVector);
+	// The rest of what the engine does here.
+	UpdateComponentVelocity();
+	StopActiveMovement();
+}
+
 float UTSCharacterMovementComponent::GetMaxSpeed() const
 {
 	return Super::GetMaxSpeed() * CombineActiveModifiers().SpeedMultiplier;
