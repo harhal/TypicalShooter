@@ -6,6 +6,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Push/HitPush.h"
 #include "EnemyRocket.generated.h"
 
 class AEnemyCharacter;
@@ -50,6 +51,10 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rocket", meta = (ClampMin = "0", ClampMax = "1"))
 	float BlastEdgeShare = 0.f;
+
+	/** In the middle too, with the same share at the edge. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rocket")
+	FHitPush BlastPush;
 
 	/** It explodes this high over the floor. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rocket", meta = (ClampMin = "0", Units = "cm"))

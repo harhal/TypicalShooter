@@ -135,7 +135,8 @@
 
 Контур: `Content/UI/Materials/Common/Common/Common/M_PP_InteractionOutline` (Post Process, после тонмаппинга; параметры `Thickness` —
 толщина в текселях, по умолчанию 2, `OutlineColor` — золотой, «интерактивное» по [арт-направлению](../ArtDirection.md)):
-соседние сэмплы `CustomStencil` минус центр. Подключён в `PostProcessSettings.WeightedBlendables` камеры
+соседние сэмплы `CustomStencil` минус центр. Тот же материал почти белым обводит оглушённых врагов по метке `StunnedStencil`
+([PushAndStun](PushAndStun.md) R20). Подключён в `PostProcessSettings.WeightedBlendables` камеры
 `First Person Camera` у `BP_FirstPersonCharacter`. Требует в Project Settings → Rendering «Custom Depth-Stencil Pass»
 = Enabled with Stencil (`r.CustomDepth=3` в `DefaultEngine.ini`).
 

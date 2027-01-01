@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
 #include "GameplayTagContainer.h"
+#include "UI/CombatHud/EnemyBarsLook.h"
 #include "UI/Style/HudStyleSettings.h"
 #include "CombatHudSettings.generated.h"
 
@@ -158,9 +159,21 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Key Card")
 	EHudColor KeyCardIconColor = EHudColor::Text;
 
+	/** The bars over the enemies (push and stun R19). */
+	UPROPERTY(Config, EditAnywhere, Category = "Enemy Bars", meta = (ShowOnlyInnerProperties))
+	FEnemyBarsLook EnemyBars;
+
+	/** What marks a stunned body in the custom stencil: the Stunned Stencil of M_PP_InteractionOutline, which has its colour and width. */
+	UPROPERTY(Config, EditAnywhere, Category = "Enemy Bars", meta = (ClampMin = 1, ClampMax = 255))
+	int32 StunnedStencil = 0;
+
 	/** The bar of the boss the team fights (BossCentaur R27), slate units, without its frame. */
 	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))
 	FVector2D BossBarSize = FVector2D::ZeroVector;
+
+	/** Of his stun bar under it, as wide; the rest of its look is of the bars over the enemies. */
+	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))
+	float BossStunThickness = 0.f;
 
 	/** The notch where a phase begins, as high as the bar. */
 	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))

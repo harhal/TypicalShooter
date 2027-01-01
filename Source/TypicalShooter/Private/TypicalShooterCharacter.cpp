@@ -7,6 +7,7 @@
 #include "Blood/BleedingComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Carry/HandsComponent.h"
+#include "Push/PushRelayComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "EnhancedInputComponent.h"
@@ -105,6 +106,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 
 	InteractionComponent = CreateDefaultSubobject<UInteractionComponent>(TEXT("Interaction Component"));
 	Hands = CreateDefaultSubobject<UHandsComponent>(TEXT("Hands"));
+	PushRelay = CreateDefaultSubobject<UPushRelayComponent>(TEXT("Push Relay"));
 
 	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("Inventory Component"));
 	InventoryAreas = CreateDefaultSubobject<UInventoryAreasComponent>(TEXT("Inventory Areas"));

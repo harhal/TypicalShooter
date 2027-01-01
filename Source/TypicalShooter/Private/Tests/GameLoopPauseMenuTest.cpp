@@ -15,13 +15,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopPauseMenuItemsTest, "TypicalShooter.Ga
 bool FGameLoopPauseMenuItemsTest::RunTest(const FString& Parameters)
 {
 	const FPauseMenuState Run = FPauseMenuState::Make(true);
-	TestTrue(TEXT("In a run: resume, key bindings, clock out, quit"), Run.Items == TArray<EPauseMenuItem>{
-		EPauseMenuItem::Resume, EPauseMenuItem::KeyBindings, EPauseMenuItem::ClockOut, EPauseMenuItem::Quit});
+	TestTrue(TEXT("In a run: resume, key bindings, enemy bars, clock out, quit"), Run.Items == TArray<EPauseMenuItem>{
+		EPauseMenuItem::Resume, EPauseMenuItem::KeyBindings, EPauseMenuItem::EnemyBars, EPauseMenuItem::ClockOut, EPauseMenuItem::Quit});
 	TestTrue(TEXT("Resume is selected first"), Run.GetSelectedItem() == EPauseMenuItem::Resume);
 	TestTrue(TEXT("The items page first"), Run.Page == EPauseMenuPage::Items);
 	const FPauseMenuState Lobby = FPauseMenuState::Make(false);
 	TestTrue(TEXT("Not in a run: no clock out"), Lobby.Items == TArray<EPauseMenuItem>{
-		EPauseMenuItem::Resume, EPauseMenuItem::KeyBindings, EPauseMenuItem::Quit});
+		EPauseMenuItem::Resume, EPauseMenuItem::KeyBindings, EPauseMenuItem::EnemyBars, EPauseMenuItem::Quit});
 	TestEqual(TEXT("Clock out label"), PauseMenuTexts::Label(EPauseMenuItem::ClockOut).ToString(), FString(TEXT("CLOCK OUT")));
 	TestEqual(TEXT("The confirmation"), PauseMenuTexts::ConfirmTitle().ToString(), FString(TEXT("CLOCK OUT?")));
 	TestEqual(TEXT("The warning"), PauseMenuTexts::ConfirmWarning().ToString(), FString(TEXT("ALL LOOT FOUND WILL BE LOST")));
@@ -40,9 +40,10 @@ bool FGameLoopPauseMenuSelectionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Up at the top stays"), State.GetSelectedItem() == EPauseMenuItem::Resume);
 	State.Step(1);
 	TestTrue(TEXT("Down: key bindings"), State.GetSelectedItem() == EPauseMenuItem::KeyBindings);
-	State.Step(1);
-	State.Step(1);
-	State.Step(1);
+	for (int32 Press = 0; Press <= State.Items.Num(); ++Press)
+	{
+		State.Step(1);
+	}
 	TestTrue(TEXT("Down at the bottom stays"), State.GetSelectedItem() == EPauseMenuItem::Quit);
 	State.Select(EPauseMenuItem::ClockOut);
 	TestTrue(TEXT("Hover selects"), State.GetSelectedItem() == EPauseMenuItem::ClockOut);
@@ -59,6 +60,8 @@ bool FGameLoopPauseMenuActionsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Resume closes"), State.Confirm() == EPauseMenuAction::Close);
 	State.Select(EPauseMenuItem::KeyBindings);
 	TestTrue(TEXT("Key bindings"), State.Confirm() == EPauseMenuAction::OpenKeyBindings);
+	State.Select(EPauseMenuItem::EnemyBars);
+	TestTrue(TEXT("Enemy bars: a switch"), State.Confirm() == EPauseMenuAction::SwitchEnemyBars);
 	State.Select(EPauseMenuItem::Quit);
 	TestTrue(TEXT("Quit"), State.Confirm() == EPauseMenuAction::Quit);
 

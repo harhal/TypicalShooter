@@ -12,6 +12,7 @@ FLinearColor UHudStyleSettings::GetColor(const EHudColor Color) const
 	case EHudColor::Interactive: return Interactive;
 	case EHudColor::Danger: return Danger;
 	case EHudColor::Hell: return Hell;
+	case EHudColor::Stunned: return Stunned;
 	}
 	return Text;
 }

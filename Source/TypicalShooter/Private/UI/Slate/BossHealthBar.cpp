@@ -2,6 +2,7 @@
 
 #include "Shooting/HealthDisplay.h"
 #include "UI/CombatHud/CombatHudSettings.h"
+#include "UI/Slate/StunBar.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
@@ -42,6 +43,12 @@ void SBossHealthBar::Construct(const FArguments& InArgs)
 					SAssignNew(Notches, SCanvas)
 				]
 			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+			[
+				SAssignNew(StunBar, SStunBar)
+				.Size(FVector2D(Settings.BossBarSize.X, Settings.BossStunThickness))
+				.Now(InArgs._Now)
+			]
 		]
 	];
 	SetBoss(FHudBoss());
@@ -51,6 +58,7 @@ void SBossHealthBar::SetBoss(const FHudBoss& InBoss)
 {
 	const bool bSameNotches = Boss.PhaseMarks == InBoss.PhaseMarks;
 	Boss = InBoss;
+	StunBar->SetStun(Boss.Stun);
 	if (!bSameNotches)
 	{
 		BuildNotches();

@@ -9,10 +9,10 @@
 #include "Enemies/EnemyTankComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
 #include "NeoPlasma/NeoPlasmaCore.h"
 #include "Net/UnrealNetwork.h"
+#include "Push/PushableComponent.h"
 
 AEnemyCentaur::AEnemyCentaur(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.DoNotCreateDefaultSubobject(TEXT("Head Weak Spot")))
@@ -54,25 +54,10 @@ void AEnemyCentaur::BeginPlay()
 	}
 }
 
-bool AEnemyCentaur::Stun()
-{
-	if (!HasAuthority() || IsDead() || IsStaggered())
-	{
-		return false;
-	}
-	GetStagger()->Stagger(StunTime * UEnemyPhasesComponent::Of(this).StunScale);
-	return true;
-}
-
 void AEnemyCentaur::HandleStaggered(const FGameplayTag Tag, const int32 Count)
 {
 	const bool bStunned = Count > 0;
-	if (HasAuthority() && !IsDead())
-	{
-		MoveBucket(bStunned ? EEnemyCentaurBucket::Floor : EEnemyCentaurBucket::Guard);
-		// Without a movement mode it does not turn to its target either.
-		GetCharacterMovement()->SetMovementMode(bStunned ? MOVE_None : MOVE_Walking);
-	}
+	MoveBucket(bStunned ? EEnemyCentaurBucket::Floor : EEnemyCentaurBucket::Guard);
 	OnStunChanged(bStunned, false);
 }
 
@@ -165,9 +150,9 @@ EDataValidationResult AEnemyCentaur::IsDataValid(FDataValidationContext& Context
 	{
 		Context.AddError(INVTEXT("The boss fights the same to the end: Phases -> Later."));
 	}
-	if (StunTime <= 0.f)
+	if (GetPushable()->Settings.StunDuration <= 0.f)
 	{
-		Context.AddError(INVTEXT("A broken ram does not stun the boss: Stun Time."));
+		Context.AddError(INVTEXT("A broken ram does not stun the boss: Pushable -> Stun Duration."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }
