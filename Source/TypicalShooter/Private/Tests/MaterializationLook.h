@@ -12,7 +12,7 @@
 
 namespace MaterializationLook
 {
-	inline float Read(const UMaterialInterface& Material, const TCHAR* Name)
+	inline float ReadScalar(const UMaterialInterface& Material, const TCHAR* Name)
 	{
 		float Value = 0.f;
 		Material.GetScalarParameterValue(FHashedMaterialParameterInfo(Name), Value);
@@ -22,7 +22,7 @@ namespace MaterializationLook
 	/** Some material of the part knows how to be cut. */
 	inline bool IsCut(const UMeshComponent& Part)
 	{
-		return Part.GetMaterials().ContainsByPredicate([](const UMaterialInterface* Material) { return Material && Read(*Material, TEXT("MaterializeCell")) > 0.f; });
+		return Part.GetMaterials().ContainsByPredicate([](const UMaterialInterface* Material) { return Material && ReadScalar(*Material, TEXT("MaterializeCell")) > 0.f; });
 	}
 
 	/** The parts of Actor that are seen. */

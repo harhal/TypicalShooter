@@ -56,7 +56,7 @@ namespace MaterializationEnemiesTest
 		{
 			for (const UMaterialInterface* Material : Part->GetMaterials())
 			{
-				if (Material && Read(*Material, TEXT("MaterializeCell")) > 0.f && !FMath::IsNearlyEqual(Read(*Material, Name), Value, 0.01f))
+				if (Material && ReadScalar(*Material, TEXT("MaterializeCell")) > 0.f && !FMath::IsNearlyEqual(ReadScalar(*Material, Name), Value, 0.01f))
 				{
 					return false;
 				}
@@ -72,7 +72,7 @@ namespace MaterializationEnemiesTest
 		{
 			for (const UMaterialInterface* Material : Part->GetMaterials())
 			{
-				if (Material && Read(*Material, TEXT("MaterializeCell")) > 0.f && Material->GetBlendMode() == BLEND_Opaque)
+				if (Material && ReadScalar(*Material, TEXT("MaterializeCell")) > 0.f && Material->GetBlendMode() == BLEND_Opaque)
 				{
 					return true;
 				}
