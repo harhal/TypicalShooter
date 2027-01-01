@@ -47,7 +47,7 @@
 
 ## План итераций
 - [x] 1. Компонент: состояния появления и исчезновения, удаление в конце, мёртвый не исчезает (R11, R12) — тест: `TypicalShooter.Materialization.AppearsAndVanishes`
-- [ ] 2. Сеть: начало прохода по времени сервера (R13) — тест: `TypicalShooter.Materialization.LateJoinerSeesTheRest`
+- [x] 2. Сеть: начало прохода по времени сервера (R13) — тест: `TypicalShooter.Materialization.LateJoinerSeesTheRest`
 - [ ] 3. Враг ждёт конца появления и не получает урона (R9, R10), попадание в неуязвимого — событие на каждой машине для R17 — тест: `TypicalShooter.Enemies.Appearing.WaitsAndTakesNoDamage`
 - [ ] 4. Волны и миньоны появляются через круг, пересборка уровня без него (R8, R14) — тест: `TypicalShooter.Enemies.Appearing.WaveCountsItAtOnce`
 - [ ] 5. Срез в материалах, знак, шлейф, искры, свет, размер по габаритам (R1–R6) — проверка: съёмка в редакторе против превью
@@ -57,12 +57,13 @@
 ## Как устроено
 - **Проход** — [`UMaterializationComponent`](../../Source/TypicalShooter/Public/Materialization/MaterializationComponent.h), компонент любого актора. Сервер запоминает вид прохода и время начала; круг дошёл до верха — `OnDone`,
   погас после `Vanish` — актор удаляется. Об акторе компонент ничего не знает; наследник может запретить исчезновение (`CanVanish`) и добавить свои правила (`HandleStarted`, `HandleDone`).
+- **Сеть** — по сети едут только вид прохода и время начала по часам сервера. Каждая машина сама считает, сколько прошло: вошедший посреди прохода получает `OnStarted` с этим временем, вошедший после — ничего.
 
 ## Настройка контента
 - Project Settings → Game → Materialization: `Draw Time`, `Rise Time`, `Fade Time` — одни для всех.
 
 ## Тесты
-`TypicalShooter.Materialization.*` (`MaterializationTest.cpp`): проходы на пустом акторе, что и когда сообщается, удаление, кому нельзя исчезать. Слушатель событий — `TestMaterializationListener.h`.
+`TypicalShooter.Materialization.*` (`MaterializationTest.cpp`): проходы на пустом акторе, что и когда сообщается, удаление, кому нельзя исчезать. `MaterializationNetTest.cpp` (PIE, слушающий сервер и клиент): вошедший посреди прохода и после него. Слушатель событий — `TestMaterializationListener.h`.
 
 ---
 _Сверено с кодом: 2027-01-01_

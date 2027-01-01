@@ -59,6 +59,8 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Materialization")
 	FMaterializationDone OnDone;
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -74,7 +76,10 @@ private:
 	void Finish();
 	void RemoveOwner();
 
-	UPROPERTY()
+	UFUNCTION()
+	void OnRep_Start();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Start)
 	FMaterializationStart Start;
 
 	EMaterializationPass Going = EMaterializationPass::None;

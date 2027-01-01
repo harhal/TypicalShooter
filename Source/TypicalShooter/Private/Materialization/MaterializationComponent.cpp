@@ -3,12 +3,20 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Materialization/MaterializationSettings.h"
+#include "Net/UnrealNetwork.h"
 #include "ServerClock.h"
 #include "TimerManager.h"
 
 UMaterializationComponent::UMaterializationComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(true);
+}
+
+void UMaterializationComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UMaterializationComponent, Start);
 }
 
 void UMaterializationComponent::BeginPlay()
@@ -41,7 +49,17 @@ bool UMaterializationComponent::Begin(const EMaterializationPass Pass)
 	{
 		Follow();
 	}
+	GetOwner()->ForceNetUpdate();
 	return true;
+}
+
+void UMaterializationComponent::OnRep_Start()
+{
+	// Before BeginPlay: that does it.
+	if (HasBegunPlay())
+	{
+		Follow();
+	}
 }
 
 void UMaterializationComponent::Follow()

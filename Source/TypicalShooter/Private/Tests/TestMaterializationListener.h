@@ -1,7 +1,9 @@
-// Remembers what a materialization circle told its blueprint, and a component whose actor may not vanish.
+// Remembers what a materialization circle told its blueprint; a component whose actor may not vanish; an actor that every machine sees
+// and that remembers what it was told there.
 
 #pragma once
 
+#include "GameFramework/Actor.h"
 #include "Materialization/MaterializationComponent.h"
 #include "TestMaterializationListener.generated.h"
 
@@ -35,4 +37,31 @@ class TYPICALSHOOTER_API UTestStayingMaterialization : public UMaterializationCo
 
 protected:
 	virtual bool CanVanish() const override { return false; }
+};
+
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API ATestMaterializingActor : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ATestMaterializingActor()
+	{
+		bReplicates = true;
+		bAlwaysRelevant = true;
+		Circle = CreateDefaultSubobject<UMaterializationComponent>(TEXT("Circle"));
+	}
+
+	virtual void PostInitializeComponents() override
+	{
+		Super::PostInitializeComponents();
+		Heard = NewObject<UTestMaterializationListener>(this);
+		Heard->Listen(*Circle);
+	}
+
+	UPROPERTY()
+	TObjectPtr<UMaterializationComponent> Circle;
+
+	UPROPERTY()
+	TObjectPtr<UTestMaterializationListener> Heard;
 };
