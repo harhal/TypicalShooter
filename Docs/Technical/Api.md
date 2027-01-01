@@ -166,7 +166,7 @@ C++ хранит состояние и правила, поведение пиш
 - `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
 
 ## Толчок — `Push/`
-- `UPushableComponent::Take(FPush)` — сервер: толкнуть врага (`AEnemyCharacter::GetPushable`); сколько принять, решают числа его типа.
+- `FPush::ApplyTo(Target)` — сервер: единственный способ толкнуть кого угодно. Враг принимает по числам своего типа (`UPushableComponent`), другой персонаж и предмет с физикой — целиком. Не звать `LaunchCharacter`.
 - `UTSCharacterMovementComponent::SetOwnVelocity` / `GetOwnVelocity` — скорость персонажа без идущих толчков. Кто задаёт скорость сам (рывок, полёт), пишет её сюда, а не в `Velocity`.
 - Подробности — [PushAndStun.md](../Features/PushAndStun.md).
 

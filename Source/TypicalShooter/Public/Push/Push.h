@@ -1,10 +1,11 @@
-// One push as its source asks for it (push and stun R1); who is pushed decides how much of it to accept.
+// One push as its source asks for it, and the one way to give it (push and stun R1): an enemy accepts it by the numbers of its
+// type, any other character and a thing rolling about take it whole (R6, R18).
 
 #pragma once
 
 #include "CoreMinimal.h"
 
-struct FPush
+struct TYPICALSHOOTER_API FPush
 {
 	/** Away from the source; only its horizontal part counts. */
 	FVector Direction = FVector::ZeroVector;
@@ -14,4 +15,7 @@ struct FPush
 
 	/** Upward speed, cm/s; shrinks in the same share as the push. */
 	float Lift = 0.f;
+
+	/** Server: pushes Target if it is one to be pushed. */
+	void ApplyTo(AActor& Target) const;
 };
