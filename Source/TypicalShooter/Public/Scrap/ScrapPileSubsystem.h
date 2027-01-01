@@ -7,6 +7,7 @@
 #include "ScrapPileSubsystem.generated.h"
 
 class AScrapPile;
+struct FHitResult;
 
 UCLASS()
 class TYPICALSHOOTER_API UScrapPileSubsystem : public UWorldSubsystem
@@ -16,6 +17,9 @@ class TYPICALSHOOTER_API UScrapPileSubsystem : public UWorldSubsystem
 public:
 	/** Server: a pile on the floor under From, turned to Yaw. Null: no floor there, no limit set, or not the server. */
 	AScrapPile* Leave(TSubclassOf<AScrapPile> Class, const FVector& From, double Yaw);
+
+	/** The level's floor under From, at most UScrapSettings::FloorReach down. */
+	static bool FindFloor(const UWorld& World, const FVector& From, FHitResult& OutFloor);
 
 	/** The oldest first. */
 	TArray<AScrapPile*> GetPiles() const;

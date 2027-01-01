@@ -5,15 +5,19 @@
 #include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapSettings.h"
 
+bool UScrapPileSubsystem::FindFloor(const UWorld& World, const FVector& From, FHitResult& OutFloor)
+{
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(ScrapFloor), false);
+	const FVector Under = From - GetDefault<UScrapSettings>()->FloorReach * FVector::UpVector;
+	return World.LineTraceSingleByObjectType(OutFloor, From, Under, FCollisionObjectQueryParams(ECC_WorldStatic), Query) && !OutFloor.bStartPenetrating;
+}
+
 AScrapPile* UScrapPileSubsystem::Leave(const TSubclassOf<AScrapPile> Class, const FVector& From, const double Yaw)
 {
 	UWorld& World = GetWorldRef();
-	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
+	const int32 MaxPiles = GetDefault<UScrapSettings>()->MaxPiles;
 	FHitResult Floor;
-	const FCollisionQueryParams Query(SCENE_QUERY_STAT(ScrapFloor), false);
-	const FVector Under = From - Settings.FloorReach * FVector::UpVector;
-	if (!Class || Settings.MaxPiles <= 0 || World.GetNetMode() == NM_Client
-		|| !World.LineTraceSingleByObjectType(Floor, From, Under, FCollisionObjectQueryParams(ECC_WorldStatic), Query) || Floor.bStartPenetrating)
+	if (!Class || MaxPiles <= 0 || World.GetNetMode() == NM_Client || !FindFloor(World, From, Floor))
 	{
 		return nullptr;
 	}
@@ -25,7 +29,7 @@ AScrapPile* UScrapPileSubsystem::Leave(const TSubclassOf<AScrapPile> Class, cons
 	if (Pile)
 	{
 		Piles.Add(Pile);
-		RemoveOldest(Settings.MaxPiles);
+		RemoveOldest(MaxPiles);
 	}
 	return Pile;
 }

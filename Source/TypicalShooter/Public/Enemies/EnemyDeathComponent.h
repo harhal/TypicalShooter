@@ -35,8 +35,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Death")
 	bool IsDown() const { return bDown; }
 
-	/** Server: it died; bFalls: it is in the air and can fall. Takes its movement over. */
-	void Begin(bool bFalls);
+	/** Server: it died; bFalls: it is in the air and can fall. Takes its movement over. Returns how long it is going to fall, s. */
+	float Begin(bool bFalls);
 
 	/** Every machine: nobody runs into the dead body; while it falls only the level stops it. */
 	void RemoveCollision() const;
@@ -53,6 +53,7 @@ private:
 	UFUNCTION()
 	void HandleLanded(const FHitResult& Floor);
 
+	float EstimateFallTime() const;
 	void LieDown();
 
 	UFUNCTION()

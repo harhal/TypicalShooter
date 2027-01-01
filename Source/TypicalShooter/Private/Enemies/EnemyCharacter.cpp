@@ -279,14 +279,14 @@ void AEnemyCharacter::Die()
 	Gas->CancelAllAbilities();
 
 	// A ragdoll falls by itself.
-	Death->Begin(!GetCharacterMovement()->IsMovingOnGround() && !DeathRagdoll->bRagdollOnDeath);
+	const float FallTime = Death->Begin(!GetCharacterMovement()->IsMovingOnGround() && !DeathRagdoll->bRagdollOnDeath);
 	RemoveDeadCollision();
 	if (AController* OwnController = GetController())
 	{
 		OwnController->StopMovement();
 	}
 	DetachFromControllerPendingDestroy();
-	SetLifeSpan(bBodyStays ? 0.f : DeathLifeSpan);
+	SetLifeSpan(bBodyStays ? 0.f : FallTime + DeathLifeSpan);
 	if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
 	{
 		Director->Unregister(this);
