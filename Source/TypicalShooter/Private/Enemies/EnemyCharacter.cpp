@@ -8,6 +8,7 @@
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyAIController.h"
+#include "Enemies/EnemyDeathComponent.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
@@ -52,6 +53,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
+	Death = CreateDefaultSubobject<UEnemyDeathComponent>(TEXT("Death"));
 	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 	BodyHits = CreateDefaultSubobject<UEnemyBodyHitsComponent>(TEXT("Body"));
@@ -261,7 +263,7 @@ void AEnemyCharacter::OnRep_Dead()
 
 void AEnemyCharacter::RemoveDeadCollision()
 {
-	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Death->RemoveCollision();
 	EnemyHitBodies::Disable(*this);
 }
 
@@ -276,8 +278,8 @@ void AEnemyCharacter::Die()
 	Abilities->EndAll();
 	Gas->CancelAllAbilities();
 
-	GetCharacterMovement()->StopMovementImmediately();
-	GetCharacterMovement()->DisableMovement();
+	// A ragdoll falls by itself.
+	Death->Begin(!GetCharacterMovement()->IsMovingOnGround() && !DeathRagdoll->bRagdollOnDeath);
 	RemoveDeadCollision();
 	if (AController* OwnController = GetController())
 	{
@@ -294,6 +296,15 @@ void AEnemyCharacter::Die()
 	OnBodyDied();
 	DiedDelegate.Broadcast(this);
 	OnDied.Broadcast(this);
+}
+
+void AEnemyCharacter::LifeSpanExpired()
+{
+	if (bDead)
+	{
+		Death->LeaveRemains();
+	}
+	Super::LifeSpanExpired();
 }
 
 void AEnemyCharacter::GrantAttack()
@@ -327,6 +338,10 @@ EDataValidationResult AEnemyCharacter::IsDataValid(FDataValidationContext& Conte
 	if (!bBodyStays && DeathLifeSpan <= 0.f)
 	{
 		Context.AddError(INVTEXT("The dead body never goes away: Death Life Span, or Body Stays."));
+	}
+	if (Death->Composition == EEnemyComposition::None)
+	{
+		Context.AddError(INVTEXT("It is not said what the enemy is made of: Death -> Composition."));
 	}
 	if (AttackAbility && AttackStats.IsEmpty())
 	{
