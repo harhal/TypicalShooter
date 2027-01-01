@@ -40,7 +40,7 @@ Communicate with the user in Russian; code, identifiers and commit messages in E
 
 **Several Claude sessions share this computer.** Start every build, headless run and editor through the queue
 `%LOCALAPPDATA%\UnrealQueue\uq.ps1` (`status` / `build` / `test` / `editor` / `run` / `wait`; manual: "Очередь за Unreal" in
-`Docs/Technical/Tools.md`), in the foreground: on exit code 75 call `wait <id>` again, never end the turn with a job unfinished.
+`Docs/Technical/Tools.md`), in the foreground with a tool timeout of 10 minutes (the work dies with the call): on exit code 75 call `wait <id>` at once.
 The raw commands below are what it runs.
 
 Build editor target from the command line (close the editor first or use Live Coding instead):

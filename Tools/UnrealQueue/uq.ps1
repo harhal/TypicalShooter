@@ -1,27 +1,28 @@
-# Shared queue for Unreal: every build, test run and editor that a Claude session starts goes through it.
-# Each job has its own hidden supervisor process, so the queue moves on even when the session that asked is gone.
+# Shared queue for Unreal: every build, headless run and editor that a Claude session starts goes through it.
+# There are no background processes: a build or a run lives inside the call that started it and dies with it. A place in the
+# queue is a folder on disk, so it survives the moment between two calls. Only an open editor outlives its call.
 # Arguments are words or key=value (never -name: PowerShell splits "-x:y"). Works on Windows PowerShell 5.1 and pwsh.
 $ErrorActionPreference = 'Stop'
 $Script:OnWindows = $env:OS -eq 'Windows_NT'
-# WMI starts the supervisor with the user's plain environment, so UQ_* settings of the caller come as words.
-$Words = @(foreach ($Word in $args) {
-    if ([string]$Word -cmatch '^(UQ_[A-Z_]+)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2]) } else { $Word }
-})
+$Words = @($args)
+$Script:CallStarted = [DateTime]::UtcNow
 
 $Settings = @{
     Engine       = 'C:\Program Files\Epic Games\UE_5.8'
     McpPort      = 8000
     PollSeconds  = 5
-    CallMinutes  = 9     # one foreground call ends before the 10 minute limit of the sessions' tools
+    CallMinutes  = 9.5   # one call ends before the 10 minute limit of the sessions' tools
     QueueMinutes = 60    # a job gives up when it could not start for this long
+    HoldSeconds  = 45    # a place holds up those behind it for this long between two calls of its session
+    AwayMinutes  = 5     # a place whose session does not call for this long is dropped
     MaxTests     = 2     # headless runs side by side
     TestMemoryGb = 6     # free memory a second headless run needs (one takes about 4.5)
     KeepDays     = 7
-    # Limit: minutes of work; Idle: minutes without a new log line before the job counts as hung (0 = not watched)
-    build  = @{ Limit = 30; Idle = 10 }   # usually 1-3 minutes
-    test   = @{ Limit = 30; Idle = 8 }    # both suites: 6-8 minutes
-    run    = @{ Limit = 30; Idle = 0 }
-    editor = @{ Limit = 30; Idle = 0 }
+    # Need: a job starts only when its call has this many minutes left; Idle: minutes without a new log line = hung (0 = not watched)
+    build  = @{ Need = 5; Idle = 8 }      # usually 1-3 minutes
+    test   = @{ Need = 9; Idle = 5 }      # both suites: 6-8 minutes
+    run    = @{ Need = 5; Idle = 0 }
+    EditorMinutes = 30   # after that an editor is asked to close as soon as somebody waits for it
 }
 if ($env:UQ_ENGINE) { $Settings.Engine = $env:UQ_ENGINE }
 if ($env:UQ_POLL) { $Settings.PollSeconds = [double]$env:UQ_POLL }
@@ -36,14 +37,17 @@ uq.ps1 build  <worktree> name=<thread> [target=]    build the editor target
 uq.ps1 test   <worktree> name=<thread> [filter=]    headless tests (default: both full suites)
 uq.ps1 editor <worktree> name=<thread> [minutes=]   editor with Unreal MCP; end it with "done <id>"
 uq.ps1 run    <worktree> name=<thread> command="<command line>" [kind=build|test]   anything else that starts Unreal
-uq.ps1 wait   <id>                                  wait on, up to 9 minutes per call
-uq.ps1 done | cancel | extend <id> name=<thread> [minutes=]
-Common options: limit=<minutes of work> idle=<minutes without log> queue=<minutes to wait for a turn> max=<minutes per call> extra="<more arguments>"
-Exit codes: 0 succeeded (editor: ready), 1 failed, 2 wrong usage, 75 not finished yet: call "wait <id>" again.
+uq.ps1 wait   <id>                                  go on after exit code 75: same place in the queue
+uq.ps1 done   <id> name=<thread> [force=yes]        close your editor (force: lose what is not saved)
+uq.ps1 cancel | extend <id> name=<thread> [minutes=]
+Common options: need=<minutes the work may take> idle=<minutes without log> queue=<minutes to wait for a turn> max=<minutes per call> extra="<more arguments>"
+Call it in the foreground with a tool timeout of 10 minutes: the work ends with the call.
+Exit codes: 0 succeeded (editor: ready), 1 failed, 2 wrong usage, 75 no turn yet or not enough time left: call "wait <id>" again AT ONCE.
 '@
 
 # ---------- small helpers ----------
 function Get-Now { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
+function Get-MinutesLeft { $Max - ([DateTime]::UtcNow - $Script:CallStarted).TotalMinutes }
 function Get-Age([double]$Since) { [Math]::Round(((Get-Now) - $Since) / 60, 1) }
 function Stop-Usage([string]$Message) { [Console]::Out.WriteLine("$Message`n`n$Usage"); exit 2 }
 
@@ -127,7 +131,7 @@ function Get-Descendants($All, [int[]]$Roots) {
 function Get-Outsiders($Running) {
     if ($env:UQ_IGNORE_OUTSIDERS) { return @() }
     $All = Get-AllProcesses
-    $Own = Get-Descendants $All @($Running | ForEach-Object { $_.status.supervisor })
+    $Own = Get-Descendants $All @($Running | ForEach-Object { $_.status.caller; $_.status.editor })
     foreach ($Process in $All) {
         if ($Own.ContainsKey($Process.Id)) { continue }
         $Kind = $null
@@ -160,11 +164,11 @@ function Get-Job([string]$Id) {
     $Job = Read-Json (Join-Path $Dir 'job.json')
     $Status = Read-Json (Join-Path $Dir 'status.json')
     if (-not $Job -or -not $Status) { return $null }
-    if ($Status.state -in 'queued', 'running') {
-        $Starting = -not $Status.supervisor -and ((Get-Now) - $Job.created) -lt 60
-        if (-not $Starting -and -not (Test-Alive $Status.supervisor $Status.supervisorStarted)) {
-            $Status.state = 'lost'; $Status.message = 'its supervisor process is gone'
-        }
+    if ($Status.state -eq 'running' -and -not (Test-Alive $(if ($Status.editor) { $Status.editor } else { $Status.caller }) $Status.processStarted)) {
+        $Status.state = 'lost'; $Status.message = if ($Status.editor) { 'the editor is closed' } else { 'the call it ran in is gone' }
+    }
+    if ($Status.state -eq 'queued' -and ((Get-Now) - $Status.seen) -gt $Settings.AwayMinutes * 60) {
+        $Status.state = 'lost'; $Status.message = "its session did not call for $($Settings.AwayMinutes) min"
     }
     $Job | Add-Member -NotePropertyName status -NotePropertyValue $Status -Force
     return $Job
@@ -201,7 +205,8 @@ function Get-FreeMemoryGb {
     return (Get-CimInstance Win32_OperatingSystem -Property FreePhysicalMemory).FreePhysicalMemory / 1MB
 }
 
-# What a queued job waits for; nothing when it may start. A job held only by an outsider does not hold up those behind it.
+# What a queued job waits for; nothing when it may start. A job held only by an outsider does not hold up those behind it,
+# and neither does one whose session is away.
 function Get-Blocker($Job, $Active, $Outsiders) {
     $Running = @($Active | Where-Object { $_.status.state -eq 'running' })
     foreach ($Other in $Running) {
@@ -223,6 +228,7 @@ function Get-Blocker($Job, $Active, $Outsiders) {
         if ($Other.id -eq $Job.id) { break }
         if ($Other.status.state -ne 'queued' -or -not (Get-Conflict $Job $Other)) { continue }
         if (@($Outsiders | Where-Object { Get-OutsiderConflict $Other $_ }).Count) { continue }
+        if (((Get-Now) - $Other.status.seen) -gt $Settings.HoldSeconds) { continue }
         return "$(Get-Title $Other) is earlier in the queue"
     }
 }
@@ -235,14 +241,14 @@ function Get-UsualMinutes($Job) {
     if ($Values.Count) { return $Values[[Math]::Floor($Values.Count / 2)] }
 }
 
-# ---------- supervisor: one hidden process per job ----------
+# ---------- work inside the call ----------
 function Save-Status($Job) { Write-Json (Join-Path (Get-JobDir $Job.id) 'status.json') $Job.status }
 
 function Complete-Job($Job, [string]$State, [string]$Message) {
     $Job.status.state = $State; $Job.status.message = $Message; $Job.status.ended = Get-Now
     Save-Status $Job
     [IO.File]::WriteAllText((Join-Path (Get-JobDir $Job.id) 'ended'), $State)
-    if ($State -eq 'succeeded' -and $Job.kind -ne 'editor') {
+    if ($State -eq 'succeeded') {
         $Minutes = (($Job.status.ended - $Job.status.started) / 60).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture)
         Invoke-Locked { [IO.File]::AppendAllText($HistoryFile, "$($Job.kind)`t$($Job.label)`t$Minutes`n") }
     }
@@ -250,34 +256,74 @@ function Complete-Job($Job, [string]$State, [string]$Message) {
 
 function Test-Flag($Job, [string]$Flag) { Test-Path -LiteralPath (Join-Path (Get-JobDir $Job.id) $Flag) }
 
+# True when it is this job's turn; otherwise the call has ended the job or has to be repeated.
 function Wait-Turn($Job) {
+    $Shown = $null
     while ($true) {
         if (Test-Flag $Job 'cancel') { Complete-Job $Job 'cancelled' 'cancelled while waiting'; return $false }
+        $Enough = (Get-MinutesLeft) -ge [Math]::Min($Job.need, $Max - 0.5)
         $Blocker = Invoke-Locked {
             $Active = @(Get-ActiveJobs)
             $Outsiders = @(Get-Outsiders @($Active | Where-Object { $_.status.state -eq 'running' }))
             $Found = Get-Blocker $Job $Active $Outsiders
-            if (-not $Found) { $Job.status.state = 'running'; $Job.status.started = Get-Now; $Job.status.message = ''; Save-Status $Job }
+            $Job.status.seen = Get-Now
+            $Job.status.message = [string]$Found
+            if (-not $Found -and $Enough) {
+                $Job.status.state = 'running'; $Job.status.started = Get-Now
+                $Job.status.caller = $PID; $Job.status.processStarted = Get-StartTime $PID
+            }
+            Save-Status $Job
             $Found
         }
-        if (-not $Blocker) { return $true }
-        $Job.status.message = $Blocker
-        Save-Status $Job
+        if (-not $Blocker) {
+            if (-not $Enough) { Exit-Unfinished $Job 'It is your turn, but this call has too little time left for the work.' }
+            return $true
+        }
+        Request-EditorClose $Job
+        $Key = $Blocker -replace 'running [\d.,]+ min', ''
+        if ($Key -ne $Shown) { "$(Get-Title $Job): $(Get-Progress $Job)" | Out-Host; $Shown = $Key }
         if ((Get-Age $Job.created) -ge $Job.queue) {
             Complete-Job $Job 'gave-up' "did not get a turn in $($Job.queue) min, held by: $Blocker"; return $false
         }
+        if ((Get-MinutesLeft) -le 0.1) { Exit-Unfinished $Job (Get-Progress $Job) }
         Start-Sleep -Seconds $Settings.PollSeconds
     }
 }
 
+function Exit-Unfinished($Job, [string]$Why) {
+    "NOT STARTED YET. $Why`nCall at once, in the foreground, the place is kept for $($Settings.HoldSeconds) s: wait $($Job.id)" | Out-Host
+    exit 75
+}
+
+# Windows kills everything in this job object when the process of the call dies, however it dies.
+function New-KillGroup {
+    if (-not $Script:OnWindows) { return $null }
+    Add-Type -Namespace UnrealQueue -Name Native -MemberDefinition @'
+[DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr CreateJobObject(IntPtr Attributes, string Name);
+[DllImport("kernel32.dll", SetLastError = true)] public static extern bool SetInformationJobObject(IntPtr Job, int Class, byte[] Info, int Length);
+[DllImport("kernel32.dll", SetLastError = true)] public static extern bool AssignProcessToJobObject(IntPtr Job, IntPtr Process);
+'@
+    $Group = [UnrealQueue.Native]::CreateJobObject([IntPtr]::Zero, $null)
+    # JOBOBJECT_EXTENDED_LIMIT_INFORMATION (64 bit): LimitFlags at 16 = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    $Info = New-Object byte[] 144
+    [BitConverter]::GetBytes([int]0x2000).CopyTo($Info, 16)
+    if (-not [UnrealQueue.Native]::SetInformationJobObject($Group, 9, $Info, $Info.Length)) { throw 'The job object refused its limits' }
+    return $Group
+}
+
 function Start-Work($Job) {
+    $Group = New-KillGroup
     $Info = New-Object Diagnostics.ProcessStartInfo
     $Info.UseShellExecute = $false
     $Info.WorkingDirectory = $Job.worktree
     $Info.CreateNoWindow = $true
     if ($Script:OnWindows) { $Info.FileName = 'cmd.exe'; $Info.Arguments = "/d /s /c `"$($Job.command) > `"$($Job.out)`" 2>&1`"" }
     else { $Info.FileName = '/bin/sh'; $Info.ArgumentList.Add('-c'); $Info.ArgumentList.Add("( $($Job.command) ) > '$($Job.out)' 2>&1") }
-    return [Diagnostics.Process]::Start($Info)
+    $Process = [Diagnostics.Process]::Start($Info)
+    if ($Group -and -not [UnrealQueue.Native]::AssignProcessToJobObject($Group, $Process.Handle) -and -not $Process.HasExited) {
+        Stop-Tree $Process.Id; throw 'The work could not be tied to this call'
+    }
+    return $Process
 }
 
 function Test-Port {
@@ -285,31 +331,20 @@ function Test-Port {
     try { return $Client.ConnectAsync('127.0.0.1', $Settings.McpPort).Wait(1000) } catch { return $false } finally { $Client.Dispose() }
 }
 
-# An editor past its time is closed only when somebody waits for it.
-function Test-Wanted($Job) {
-    return @(Get-ActiveJobs | Where-Object { $_.id -ne $Job.id -and $_.status.state -eq 'queued' -and (Get-Conflict $_ $Job) }).Count -gt 0
-}
-
-# Why a running job must end now. Time is counted in steps, so a computer that slept does not time jobs out.
+# Why a running job must end now.
 function Get-StopReason($Job, $Clock) {
     if (Test-Flag $Job 'cancel') { return 'cancelled' }
-    if (Test-Flag $Job 'done') { return 'done' }
-    $ExtendFile = Join-Path (Get-JobDir $Job.id) 'extend'
-    $Limit = [double]$Job.limit
-    if (Test-Path -LiteralPath $ExtendFile) { $Limit += (Read-Json $ExtendFile) }
-    if ($Clock.Work -ge $Limit * 60 -and ($Job.kind -ne 'editor' -or (Test-Wanted $Job))) { return 'timed-out' }
+    if ((Get-MinutesLeft) -le 0.1) { return 'timed-out' }
     if ($Job.idle -gt 0 -and $Clock.Quiet -ge $Job.idle * 60) { return 'hung' }
 }
 
 function Watch-Work($Job, $Process) {
-    $Clock = @{ Work = 0.0; Quiet = 0.0; Size = -1; Last = [DateTime]::UtcNow }
+    $Clock = @{ Quiet = 0.0; Size = -1; Last = [DateTime]::UtcNow }
     while (-not $Process.WaitForExit([int]($Settings.PollSeconds * 1000))) {
-        $Step = [Math]::Min(([DateTime]::UtcNow - $Clock.Last).TotalSeconds, 30)
+        $Clock.Quiet += [Math]::Min(([DateTime]::UtcNow - $Clock.Last).TotalSeconds, 30)
         $Clock.Last = [DateTime]::UtcNow
-        $Clock.Work += $Step; $Clock.Quiet += $Step
         $Size = Get-LogSize $Job
         if ($Size -ne $Clock.Size) { $Clock.Size = $Size; $Clock.Quiet = 0.0 }
-        if ($Job.kind -eq 'editor' -and -not $Job.status.ready -and ($env:UQ_IGNORE_OUTSIDERS -or (Test-Port))) { $Job.status.ready = $true; Save-Status $Job }
         $Reason = Get-StopReason $Job $Clock
         if ($Reason) { Stop-Tree $Process.Id; return $Reason }
     }
@@ -328,8 +363,7 @@ function Get-TestResults($Job) {
 function Complete-Work($Job, [string]$Reason, $Process) {
     switch ($Reason) {
         'cancelled' { return Complete-Job $Job 'cancelled' 'cancelled while running' }
-        'done' { return Complete-Job $Job 'succeeded' 'ended by its session' }
-        'timed-out' { return Complete-Job $Job 'timed-out' "stopped after its limit of $($Job.limit) min" }
+        'timed-out' { return Complete-Job $Job 'timed-out' "stopped: the call ran out of time after $(Get-Age $Job.status.started) min. A build goes on where it stopped when repeated; split tests with filter=" }
         'hung' { return Complete-Job $Job 'hung' "stopped: no new log line for $($Job.idle) min" }
     }
     $Code = $Process.ExitCode
@@ -343,32 +377,37 @@ function Complete-Work($Job, [string]$Reason, $Process) {
     Complete-Job $Job $(if ($Good) { 'succeeded' } else { 'failed' }) $Message
 }
 
-function Invoke-Supervisor([string]$Id) {
-    $Job = Get-Job $Id
-    $Job.status.supervisor = $PID; $Job.status.supervisorStarted = Get-StartTime $PID
-    Save-Status $Job
-    try {
-        if (-not (Wait-Turn $Job)) { return }
-        $Process = Start-Work $Job
-        Complete-Work $Job (Watch-Work $Job $Process) $Process
-    } catch {
-        if ($Process -and -not $Process.HasExited) { Stop-Tree $Process.Id }
-        Complete-Job $Job 'failed' "queue error: $_ $($_.ScriptStackTrace)"
+# ---------- editor: the only thing that outlives its call ----------
+function Close-Editor($Job) {
+    try { $Process = Get-Process -Id $Job.status.editor } catch { return }
+    if ($env:UQ_TEST_EDITOR) { Stop-Process -Id $Process.Id -Force } else { [void]$Process.CloseMainWindow() }
+}
+
+# Asks an editor past its time to close, as a click on its cross would: unsaved changes keep it open with the usual question.
+function Request-EditorClose($Job) {
+    foreach ($Other in (Get-ActiveJobs)) {
+        if (-not $Other.status.editor -or $Other.status.state -ne 'running' -or -not (Get-Conflict $Job $Other)) { continue }
+        $ExtendFile = Join-Path (Get-JobDir $Other.id) 'extend'
+        $Minutes = $Other.minutes + $(if (Test-Path -LiteralPath $ExtendFile) { Read-Json $ExtendFile } else { 0 })
+        if ((Get-Age $Other.status.started) -lt $Minutes -or (Test-Flag $Other 'asked')) { continue }
+        [IO.File]::WriteAllText((Join-Path (Get-JobDir $Other.id) 'asked'), $Job.id)
+        "$(Get-Title $Other) is past its $Minutes min: asked it to close" | Out-Host
+        Close-Editor $Other
     }
 }
 
-# Created by WMI on Windows: the supervisor is then no child of the calling session and outlives it.
-function Start-Supervisor([string]$Id) {
-    $Shell = (Get-Process -Id $PID).Path
-    if (-not $Script:OnWindows) {
-        Start-Process -FilePath 'setsid' -ArgumentList $Shell, '-NoProfile', '-File', $PSCommandPath, 'supervise', $Id -RedirectStandardOutput /dev/null -RedirectStandardError "$(Get-JobDir $Id)/supervisor.txt"
-        return
+function Open-Editor($Job) {
+    if ($env:UQ_TEST_EDITOR -and $Script:OnWindows) { $Process = Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList "-NoProfile -Command Start-Sleep $env:UQ_TEST_EDITOR" -PassThru }
+    elseif ($env:UQ_TEST_EDITOR) { $Process = Start-Process -FilePath '/bin/sh' -ArgumentList '-c', "`"exec sleep $env:UQ_TEST_EDITOR >/dev/null 2>&1`"" -PassThru }
+    else { $Process = Start-Process -FilePath (Join-Path $Settings.Engine 'Engine/Binaries/Win64/UnrealEditor.exe') -ArgumentList $Job.command -WorkingDirectory $Job.worktree -PassThru }
+    Invoke-Locked { $Job.status.editor = $Process.Id; $Job.status.processStarted = Get-StartTime $Process.Id; Save-Status $Job }
+    while (-not ($env:UQ_TEST_EDITOR -or (Test-Port))) {
+        if ($Process.HasExited) { Complete-Job $Job 'failed' 'the editor closed before it was ready'; return }
+        if ((Get-MinutesLeft) -le 0.1) { "The editor is open, but Unreal MCP does not answer yet: look at $($Job.log)" | Out-Host; exit 1 }
+        Start-Sleep -Seconds 2
     }
-    $Line = "`"$Shell`" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$PSCommandPath`" supervise $Id"
-    foreach ($Entry in (Get-ChildItem env:UQ_*)) { $Line += " `"$($Entry.Name)=$($Entry.Value.TrimEnd('\'))`"" }
-    $Startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
-    $Made = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $Line; CurrentDirectory = $Root; ProcessStartupInformation = $Startup }
-    if ($Made.ReturnValue -ne 0) { throw "The supervisor did not start: WMI code $($Made.ReturnValue)" }
+    "$(Get-Title $Job): the editor is ready, Unreal MCP on port $($Settings.McpPort). After $($Job.minutes) min it is asked to close as soon as somebody waits for it. End it with: done $($Job.id) name=`"$($Job.name)`"" | Out-Host
+    exit 0
 }
 
 # ---------- commands ----------
@@ -382,7 +421,7 @@ function Get-CommandLine([string]$Verb, [string]$Project, [string]$Log, $Options
     switch ($Verb) {
         'build' { return "`"$Batch`" $($Options.target) Win64 Development `"-Project=$Project`" -WaitMutex $Extra" }
         'test' { return "`"$(Join-Path $Binaries 'UnrealEditor-Cmd.exe')`" `"$Project`" `"-ExecCmds=Automation RunTests $($Options.filter);Quit`" -unattended -nopause -NullRHI `"$NoMcp`" `"-abslog=$Log`" $Extra" }
-        'editor' { return "`"$(Join-Path $Binaries 'UnrealEditor.exe')`" `"$Project`" `"-abslog=$Log`" $Extra" }
+        'editor' { return "`"$Project`" `"-abslog=$Log`" $Extra" }
         'run' { return [string]$Options.command }
     }
 }
@@ -402,14 +441,15 @@ function Add-Job([string]$Verb, [string]$Path, $Options) {
     if (-not $Options.target -and $ProjectFile) { $Options.target = "$($ProjectFile.BaseName)Editor" }
     if (-not $Options.filter) { $Options.filter = 'TypicalShooter.+HarhalHexagonalGrid.' }
     $Kind = if ($Verb -ne 'run') { $Verb } elseif ($Options.kind) { $Options.kind } else { 'test' }
-    if ($Kind -notin 'build', 'test', 'editor') { Stop-Usage "Unknown kind: $Kind" }
-    if ($Options.minutes) { $Options.limit = $Options.minutes }
+    if ($Kind -notin 'build', 'test' -and $Verb -ne 'editor') { Stop-Usage "Unknown kind: $Kind" }
 
     New-Item -ItemType Directory -Force -Path $JobsDir | Out-Null
     Remove-OldJobs
     $Pick = { param($Key, $Default) if ($null -ne $Options[$Key]) { [double]::Parse($Options[$Key], [Globalization.CultureInfo]::InvariantCulture) } else { $Default } }
-    $Limit = & $Pick 'limit' $Settings[$Verb].Limit
-    $Idle = & $Pick 'idle' $Settings[$Verb].Idle
+    $Defaults = if ($Verb -eq 'editor') { @{ Need = 5; Idle = 0 } } else { $Settings[$Verb] }
+    $Need = & $Pick 'need' $Defaults.Need
+    $Idle = & $Pick 'idle' $Defaults.Idle
+    $Minutes = & $Pick 'minutes' $Settings.EditorMinutes
     $Queue = & $Pick 'queue' $Settings.QueueMinutes
     $Id = Invoke-Locked {
         do { $Name = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff'); Start-Sleep -Milliseconds 2 } while (Test-Path -LiteralPath (Get-JobDir $Name))
@@ -420,14 +460,13 @@ function Add-Job([string]$Verb, [string]$Path, $Options) {
         $Label = switch ($Verb) { 'test' { $Options.filter } 'build' { Split-Path $Worktree -Leaf } default { $Verb } }
         $Job = [ordered]@{
             id = $Name; name = $Options.name; kind = $Kind; label = $Label; worktree = $Worktree; created = Get-Now
-            limit = $Limit; idle = $Idle; queue = $Queue; log = $Log; out = (Join-Path $Dir 'out.txt')
+            need = $Need; idle = $Idle; minutes = $Minutes; queue = $Queue; log = $Log; out = (Join-Path $Dir 'out.txt')
             command = (Get-CommandLine $Verb $(if ($ProjectFile) { $ProjectFile.FullName }) $Log $Options)
         }
-        Write-Json (Join-Path $Dir 'status.json') ([ordered]@{ state = 'queued'; message = ''; supervisor = 0; supervisorStarted = 0; started = 0; ended = 0; ready = $false })
+        Write-Json (Join-Path $Dir 'status.json') ([ordered]@{ state = 'queued'; message = ''; caller = 0; editor = 0; processStarted = 0; seen = Get-Now; started = 0; ended = 0 })
         Write-Json (Join-Path $Dir 'job.json') $Job
         $Name
     }
-    Start-Supervisor $Id
     return $Id
 }
 
@@ -448,31 +487,25 @@ function Get-Progress($Job) {
     if ($Job.status.state -eq 'queued') { return "waiting $(Get-Age $Job.created) of at most $($Job.queue) min for: $($Job.status.message)" }
     $Usual = Get-UsualMinutes $Job
     $UsualText = if ($null -ne $Usual) { ", usually $Usual" } else { '' }
-    return "running $(Get-Age $Job.status.started) min$UsualText, at most $($Job.limit)"
+    return "running $(Get-Age $Job.status.started) min$UsualText"
 }
 
-function Wait-Job([string]$Id, [double]$Minutes) {
-    $Until = (Get-Now) + $Minutes * 60
-    $Shown = ''
-    while ($true) {
-        $Job = Get-Job $Id
-        if (-not $Job) { Stop-Usage "No such job: $Id" }
-        if ($Job.status.state -notin 'queued', 'running') {
-            Show-Result $Job | Out-Host
-            exit $(if ($Job.status.state -eq 'succeeded') { 0 } else { 1 })
+function Invoke-Job([string]$Id) {
+    $Job = Get-Job $Id
+    if (-not $Job) { Stop-Usage "No such job: $Id" }
+    if ($Job.status.state -eq 'running') { "$(Get-Title $Job) is running already" | Out-Host; exit 1 }
+    if ($Job.status.state -eq 'queued' -and (Wait-Turn $Job)) {
+        try {
+            $Process = $null
+            if ($Job.kind -eq 'editor') { Open-Editor $Job }
+            else { $Process = Start-Work $Job; Complete-Work $Job (Watch-Work $Job $Process) $Process }
+        } catch {
+            if ($Process -and -not $Process.HasExited) { Stop-Tree $Process.Id }
+            Complete-Job $Job 'failed' "queue error: $_ $($_.ScriptStackTrace)"
         }
-        if ($Job.kind -eq 'editor' -and $Job.status.ready) {
-            "$(Get-Title $Job): the editor is ready, MCP on port $($Settings.McpPort). After $($Job.limit) min it is closed WITHOUT SAVING as soon as somebody waits for it; end it with: done $Id name=`"$($Job.name)`"" | Out-Host
-            exit 0
-        }
-        $Key = "$($Job.status.state) $($Job.status.message -replace 'running [\d.,]+ min', '')"
-        if ($Key -ne $Shown) { "$(Get-Title $Job): $(Get-Progress $Job)" | Out-Host; $Shown = $Key }
-        if ((Get-Now) -ge $Until) {
-            "NOT FINISHED. $(Get-Progress $Job)`nIt goes on by itself. Call now, in the foreground: wait $Id" | Out-Host
-            exit 75
-        }
-        Start-Sleep -Seconds ([Math]::Min(2, $Settings.PollSeconds))
     }
+    Show-Result $Job | Out-Host
+    exit $(if ($Job.status.state -eq 'succeeded') { 0 } else { 1 })
 }
 
 function Show-Status {
@@ -486,11 +519,24 @@ function Show-Status {
     foreach ($Job in $Active) { if ($Job.status.state -eq 'queued') { $Place++; "NEXT $Place   $(Get-Title $Job) in $(Split-Path $Job.worktree -Leaf): $(Get-Progress $Job)" } }
 }
 
+function Stop-Editor($Job, [bool]$Force) {
+    Close-Editor $Job
+    for ($Try = 0; $Try -lt 30 -and (Get-Job $Job.id).status.state -eq 'running'; $Try++) { Start-Sleep -Seconds 1 }
+    if ((Get-Job $Job.id).status.state -eq 'running') {
+        if (-not $Force) { 'The editor is still open, probably with unsaved changes: save them and repeat, or add force=yes to lose them.'; exit 1 }
+        Stop-Tree $Job.status.editor
+    }
+    Complete-Job $Job 'closed' 'ended by its session'
+    "$(Get-Title $Job): closed"
+}
+
 # Only the session that asked for a job may end or extend it.
 function Set-JobFlag([string]$Flag, [string]$Id, $Options) {
     $Job = Get-Job $Id
     if (-not $Job) { Stop-Usage "No such job: $Id" }
     if ($Options.name -ne $Job.name) { Stop-Usage "This job belongs to '$($Job.name)'." }
+    if ($Job.status.editor -and $Flag -ne 'extend') { Stop-Editor $Job ($Options.force -eq 'yes'); return }
+    if ($Flag -eq 'done') { 'Only an open editor needs this.'; return }
     if ($Flag -eq 'extend') {
         if (-not $Options.minutes) { Stop-Usage 'minutes=<n> is required.' }
         $File = Join-Path (Get-JobDir $Id) 'extend'
@@ -499,19 +545,15 @@ function Set-JobFlag([string]$Flag, [string]$Id, $Options) {
         "Extended by $($Options.minutes) min."
         return
     }
+    if ($Job.status.state -eq 'queued') { Complete-Job $Job 'cancelled' 'cancelled while waiting' }
     [IO.File]::WriteAllText((Join-Path (Get-JobDir $Id) $Flag), '')
-    for ($Try = 0; $Try -lt 60; $Try++) {
-        $Job = Get-Job $Id
-        if ($Job.status.state -notin 'queued', 'running') { "$(Get-Title $Job): $($Job.status.state). $($Job.status.message)"; return }
-        Start-Sleep -Seconds 1
-    }
-    "$(Get-Title $Job) is still ending."
+    "$(Get-Title $Job): $Flag"
 }
 
 $Options = @{}
 $Plain = @()
 foreach ($Word in $Words) {
-    if ([string]$Word -match '(?s)^(name|target|filter|minutes|limit|idle|queue|max|extra|command|kind|log)=(.*)$') { $Options[$Matches[1]] = $Matches[2] } else { $Plain += [string]$Word }
+    if ([string]$Word -match '(?s)^(name|target|filter|minutes|need|idle|queue|max|extra|command|kind|log|force)=(.*)$') { $Options[$Matches[1]] = $Matches[2] } else { $Plain += [string]$Word }
 }
 $Verb = [string]$Plain[0]
 $Subject = [string]$Plain[1]
@@ -521,9 +563,8 @@ $Max = if ($null -ne $Options.max) { [double]$Options.max } else { $Settings.Cal
 
 switch ($Verb) {
     'status' { Show-Status }
-    'supervise' { Invoke-Supervisor $Subject }
-    { $_ -in 'build', 'test', 'editor', 'run' } { Wait-Job (Add-Job $Verb $Subject $Options) $Max }
-    'wait' { Wait-Job $Subject $Max }
+    { $_ -in 'build', 'test', 'editor', 'run' } { Invoke-Job (Add-Job $Verb $Subject $Options) }
+    'wait' { Invoke-Job $Subject }
     { $_ -in 'done', 'cancel', 'extend' } { Set-JobFlag $Verb $Subject $Options }
     default { Stop-Usage "Unknown command: $Verb" }
 }
