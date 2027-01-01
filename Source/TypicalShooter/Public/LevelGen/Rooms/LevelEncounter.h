@@ -31,6 +31,28 @@ struct TYPICALSHOOTER_API FLevelEncounterEnemy
 	int32 MinLevel = 1;
 };
 
+/** Comes with every wave beside its budget and does not fight in the group: nobody waits for its death (BloodAndLeech R10a). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelEncounterCompanion
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
+	TSubclassOf<AEnemyCharacter> EnemyClass;
+
+	/** With each wave. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))
+	int32 Count = 1;
+
+	/** Comes from this level on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1, ClampMax = 100))
+	int32 MinLevel = 1;
+
+	/** No more of them live on the level at once. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))
+	int32 MaxAlive = 1;
+};
+
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULevelEncounter : public UPrimaryDataAsset
 {
@@ -39,6 +61,9 @@ class TYPICALSHOOTER_API ULevelEncounter : public UPrimaryDataAsset
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
 	TArray<FLevelEncounterEnemy> Enemies;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
+	TArray<FLevelEncounterCompanion> Companions;
 
 	/** A fight has MinWaves-MaxWaves waves. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))

@@ -14,7 +14,7 @@
 namespace EnemiesDeathLookTest
 {
 	/** Robots that wait for a new body and keep the old death until then. */
-	const TArray<FString> Waiting = {TEXT("BP_Enemy_CyberDog_C"), TEXT("BP_Enemy_Leech_C")};
+	const TArray<FString> Waiting = {TEXT("BP_Enemy_CyberDog_C")};
 
 	TArray<UClass*> AllTypes()
 	{

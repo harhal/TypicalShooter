@@ -12,7 +12,8 @@ namespace BalanceEncounterPrivate
 		TArray<FBalanceEnemy> Enemies;
 		for (const FEnemyWaveEntry& Entry : Wave.Enemies)
 		{
-			if (Entry.EnemyClass)
+			// Companions of a wave do not fight (BloodAndLeech R10a).
+			if (Entry.EnemyClass && Entry.EnemyClass.GetDefaultObject()->bFightsInGroup)
 			{
 				const FBalanceEnemy Enemy = BalanceEnemies::Resolve(Entry.EnemyClass, Level);
 				for (int32 Index = 0; Index < Entry.Count; ++Index)

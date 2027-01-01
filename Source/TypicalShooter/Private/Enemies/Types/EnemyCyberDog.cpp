@@ -10,7 +10,7 @@
 AEnemyCyberDog::AEnemyCyberDog()
 {
 	GetLook()->bTintBodyMesh = false; // the mesh keeps its own palette texture
-	GetDeathRagdoll()->bRagdollOnDeath = true; // until its new body comes with a death of its own
+	GetDeathRagdoll()->bRagdollOnDeath = true; // until the scavenger takes its place
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	CombatOrientation = EEnemyOrientationMode::OrientToMovement; // a dog runs where it goes
 	AllowedRoles = {EEnemyRole::Pressure, EEnemyRole::Flank};

@@ -18,6 +18,9 @@ namespace EnemyTypesTestContent
 	/** The shooter that fights in the arenas, the robot; not one of GetTypeNames(). */
 	inline const TCHAR* Enforcer = TEXT("Enforcer");
 
+	/** The service robot that takes the cyber dog's place (ScavengerBody.md); in no arena yet, so not one of GetTypeNames(). */
+	inline const TCHAR* Scavenger = TEXT("Scavenger");
+
 	inline const TCHAR* CyberDog = TEXT("CyberDog");
 	inline const TCHAR* ImpDrone = TEXT("ImpDrone");
 	inline const TCHAR* Caster = TEXT("Caster");
