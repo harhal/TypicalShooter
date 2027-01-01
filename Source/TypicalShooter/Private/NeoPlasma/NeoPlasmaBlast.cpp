@@ -13,6 +13,7 @@ void FNeoPlasmaBlast::Explode(AActor& Holder, const FVector& Center, const float
 	Blast.Radius = Radius;
 	Blast.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage * DamageScale);
 	Blast.Damage.Instigator = Source;
+	Blast.Push = Push;
 	Blast.Damage.Tags.AddTag(ShootingTags::Damage_Trait_HurtsShooter); // everybody near, who set it off too (R4)
 	FRadialDamageExplosion Radial;
 	Radial.EdgeDamageShare = EdgeShare;

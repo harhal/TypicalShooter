@@ -18,6 +18,9 @@ namespace ItemAttackStats
 	/** False if the item needs more power than it has: it does not fire (R48). */
 	TYPICALSHOOTER_API bool HasRequiredPower(const FItemBuildValues& Values);
 
-	/** The explosion of a shot: the item's explosion damage (physical) and radius, the behaviour of an upgrade or else Own. */
+	/** What a hit pushes and stuns with (push and stun R14); none where the item has no such property. */
+	TYPICALSHOOTER_API FHitPush ResolvePush(const FItemBuildValues& Values);
+
+	/** The explosion of a shot: the item's explosion damage (physical), push, stun and radius, the behaviour of an upgrade or else Own. */
 	TYPICALSHOOTER_API FShotExplosion ResolveExplosion(const FItemBuildValues& Values, const TInstancedStruct<FExplosionBehavior>& Own);
 }

@@ -38,6 +38,15 @@ Communicate with the user in Russian; code, identifiers and commit messages in E
 - Runtime check: `EditorAppToolset.StartPIE/StopPIE` + `LogsToolset.GetLogEntries`;
   C++ changes while the editor is open: `LiveCodingToolset.CompileLiveCoding`.
 
+**Several Claude sessions share this computer.** Start every build, headless run and editor through the queue
+`%LOCALAPPDATA%\UnrealQueue\uq.ps1` (`status` / `build` / `test` / `editor` / `run` / `wait`; manual: "Очередь за Unreal" in
+`Docs/Technical/Tools.md`), in the foreground with a tool timeout of 10 minutes (the work dies with the call): on exit code 75 call `wait <id>` at once.
+The raw commands below are what it runs.
+
+**Save usage limits.** Everything printed into the context is paid for again and again: search first (`grep -n`), then read only the
+needed lines; no whole-file `cat`, cut long output and logs (`head`, `tail`, a filter). One session does one task: do not
+repeat the reading or checks another session already did for it. This never means fewer tests or checks.
+
 Build editor target from the command line (close the editor first or use Live Coding instead):
 
 ```powershell
@@ -205,7 +214,9 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Containers, interaction (`ItemsContainer`, `Interaction/`) | world containers; candidate list in the HUD, E uses the selected one | `ItemsContainer.md`, `Interaction.md` |
 | Inventory screen, UI (`UI/`) | MVP (model interfaces → presenters → Slate views), screen built in C++, client requests via RPC | `InventoryUI.md` |
 | Bases and upgrades (`ItemBuild/`, `ItemAbilities/`, `Weapons/`, `Shield/`, `Curses/`, `Stats/`, editor `ItemEditor/`) | an item in a slot is a base, items at its ports upgrade it; heat instead of ammo; item abilities and their triggers | `ItemUpgrades.md` |
+| Office workers (`OfficeWorkers/`) | background people put together from parts of a kit by a seed, the same on every machine | `OfficeWorkers.md` |
 | Shooting (`Shooting/`) | projectiles, damage and its receivers for everyone; the attribute attack is the enemies' | `Shooting.md` |
+| Push and stun (`Push/`, bars `UI/CombatHud/EnemyBars*`) | one common way to push anybody; what an enemy does not accept builds up as stun; bars over the enemies, an outline by the custom stencil | `PushAndStun.md` |
 | NeoPlasma cores, things in the hands (`NeoPlasma/`, `Carry/`) | one rolling, exploding core dropped by drones and carried by hand; its blast leaves a burning pool | `NeoPlasma.md` |
 | Blood, leech (`Blood/`, `Enemies/Types/EnemyLeech`) | wounds leave puddles; the leech robot drinks them and bites who shoots it | `BloodAndLeech.md` |
 | Loot (`Loot/`) | finds rolled from item definitions, modifiers, rarities, tables; seeded and deterministic | `LootGeneration.md` |

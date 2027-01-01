@@ -93,7 +93,7 @@ bool FNeoPlasmaCarryTakeTest::RunTest(const FString& Parameters)
 	const FVector Held = S.Core->GetActorLocation() - S.Player->GetActorLocation();
 	TestTrue(FString::Printf(TEXT("Goes with the player, in front (%s)"), *Held.ToString()), Held.X > 30.0 && Held.X < 120.0 && FMath::Abs(Held.Y) < 30.0);
 
-	ANeoPlasmaCore* Second = NeoPlasmaTest::Drop(S.F, FVector(500.0, 200.0, 0.0));
+	ANeoPlasmaCore* Second = NeoPlasmaTest::Drop(S.F, FVector(500.0, 0.9 * S.Core->Blast.Radius, 0.0));
 	TestFalse(TEXT("One at a time"), S.Hands->Take(Second));
 	const ACharacter* Other = S.SpawnPlayer(FVector(500.0, -200.0, 100.0));
 	TestFalse(TEXT("Not out of another's hands"), UHandsComponent::Find(Other)->Take(S.Core.Get()));
@@ -101,6 +101,9 @@ bool FNeoPlasmaCarryTakeTest::RunTest(const FString& Parameters)
 	NeoPlasmaTest::Shoot(*Second);
 	S.F.Tick(0.5f);
 	TestTrue(TEXT("A blast on the player does not set it off"), S.Core.IsValid() && S.Hands->GetCarried() == S.Core.Get());
+	NeoPlasmaTest::Shoot(*NeoPlasmaTest::Drop(S.F, S.Player->GetActorLocation() + FVector(0.0, 0.3 * S.Core->Blast.Radius, 0.0)));
+	S.F.Tick(0.5f);
+	TestTrue(TEXT("... even one so near that its push knocks it out of the hands (push and stun R18)"), S.Core.IsValid() && !S.Hands->GetCarried());
 	return true;
 }
 

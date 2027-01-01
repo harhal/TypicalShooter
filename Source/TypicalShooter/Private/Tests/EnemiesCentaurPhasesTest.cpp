@@ -17,6 +17,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
+#include "Push/PushableComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 
 namespace EnemiesCentaurPhasesTest
@@ -186,10 +187,10 @@ bool FEnemiesCentaurPhasesThirdTest::RunTest(const FString& Parameters)
 	Scene.F.Tick(Scene.GetBlowsTime(*Numbers) + Numbers->RecoverTime * 0.95f);
 	TestTrue(TEXT("The pause after a slam is shorter"), !Slam->IsActive() && Slam->WasCompleted());
 
-	Scene.Boss->Stun();
-	Scene.F.Tick(Scene.Boss->StunTime * 1.05f);
+	Scene.Boss->GetPushable()->StunAtOnce();
+	Scene.F.Tick(Scene.Boss->GetPushable()->Settings.StunDuration * 1.05f);
 	TestTrue(TEXT("A stun is longer"), Scene.Boss->IsStaggered());
-	Scene.F.Tick(Scene.Boss->StunTime);
+	Scene.F.Tick(Scene.Boss->GetPushable()->Settings.StunDuration);
 	TestFalse(TEXT("... but ends"), Scene.Boss->IsStaggered());
 	return true;
 }

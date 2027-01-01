@@ -65,7 +65,7 @@
   снарядов связки стрелка ещё могут выпустить. `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
 - `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.
-- `Shooting/ShotExplosion.h` — `FShotExplosion::Explode(World, Center, Curse, Source)`: взрыв чего угодно (сервер); без радиуса или
+- `Shooting/ShotExplosion.h` — `FShotExplosion::Explode(World, Center, Curse, Source)`: взрыв чего угодно (сервер): урон и толчок `Push` от центра; без радиуса или
   поведения ничего не делает; `Source` (из чего взрыв) не ранит. Новый вид взрыва — наследник `FExplosionBehavior`.
 - `Weapons/ActiveWeaponComponent.h` — оружие в руках: `GetActiveSlot`, `SelectAt(место в ряду)`, `Step(±1)`; команды можно звать и на
   клиенте, событие — `GetChangedDelegate`. Абилку оружия в руках выдаёт `UWeaponAbilityComponent`, вручную её не давать.
@@ -160,10 +160,26 @@ C++ хранит состояние и правила, поведение пиш
 - `UHandsComponent` (`Carry/`, на персонаже): `Take(Thing)`, `PutDown()`, `Drop()` — сервер; `RequestPutDown(Pawn)` — с клиента, ложь = руки пусты; `GetCarried()`, событие
   `OnHandsChanged` — на всех машинах. Носить можно любой актор с `ICarriable`; актор с `ICarriableHolder` по E отдаёт такие вещи из себя по одной и принимает
   обратно. `CanUse(Pawn, Target)` — сделает ли E что-нибудь с целью сейчас (на любой машине), `UseOn(Pawn, Target)` — сервер: взять, вынуть или вставить. Способность, которой нужны руки, блокируется тегом `CarryTags::State_HandsFull`.
-- `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
+- `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв с толчком (`Push`) и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
 - `UPlasmedEffect::Give(Actor, Status, Source)` — сервер: повесить или продлить статус «в неоплазме». «Есть ли он» — тег `NeoPlasmaTags::State_Plasmed` у ASC, на любой машине.
 - `FNeoPlasmaBattery` — ядра внутри хозяина (контейнер, бак босса): `Fill()` на сервере до начала игры, `TakeOut`, `PutIn`, `Spend`. Хозяин реплицирует её и показывает изменения сам.
 - `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
+
+## Толчок — `Push/`
+- `FPush::ApplyTo(Target)` — сервер: единственный способ толкнуть кого угодно. Враг принимает по числам своего типа (`UPushableComponent`), другой персонаж и предмет с физикой — целиком. Не звать `LaunchCharacter`.
+- `UTSCharacterMovementComponent::SetOwnVelocity` / `GetOwnVelocity` — скорость персонажа без идущих толчков. Кто задаёт скорость сам (рывок, полёт), пишет её сюда, а не в `Velocity`. `StopMovementImmediately` останавливает так же: только собственное движение.
+- `UPushableComponent::StunAtOnce` — сервер: оглушить сразу, мимо накопленного, сопротивления и защиты; `false`, если уже оглушён, мёртв или неуязвим.
+- `FHitPush` (`Push/HitPush.h`) — толчок и оглушение, которые несёт удар: `ApplyTo(цель, направление)` сам зовёт `FPush`, `Scale` ослабляет. Поле `Push` у `FShotVolley`, `FProjectileShotParams` и `FShotExplosion`; пустое ничего не делает.
+- `FPush::Stun` — оглушение самого удара; копится вместе с непринятым толчком. Оглушён ли враг — `UEnemyStaggerComponent::IsStunned` (тег `Enemy.State.Stunned`, на всех машинах); он же всегда и `IsStaggered`.
+- `UPushRelayComponent` — сообщает клиенту толкнутого игрока, что толчок начался и как далеко зашёл; зовёт его сам `FPush::ApplyTo`.
+- Подробности — [PushAndStun.md](../Features/PushAndStun.md).
+
+## Сотрудники офиса — `OfficeWorkers/`
+- `OfficeWorkerLooks::Pick(Kit, HandSet, Seed)` — облик из набора `UOfficeWorkerKit`; одинаковые набор, заданное руками и сид дают одинаковый облик на любой
+  машине. `HandSet`: `None` значит «без этой части», отсутствие слота — «случайно».
+- `UOfficeWorkerKit::FindPart(слот, имя)`, `GoTogether(...)` — часть и правила сочетаний.
+- `AOfficeWorker::PickLook(сид)`, `SetActivity(занятие)` — только сервер; облик и занятие видны на всех машинах. `GetLook()`, `GetActivity()`, `GetPartMesh(слот)` —
+  на любой. Занятие должно быть ассетом: созданное на лету клиент не узнает.
 
 ## Кровь — `Blood/`
 - `UBloodSettings::GetRules()` — все числа крови одним ассетом; null, если проект его не задал.
@@ -183,6 +199,11 @@ C++ хранит состояние и правила, поведение пиш
 ## Стиль UI — `UI/Style/HudStyle.h`
 - Цвета, шрифты и рамки — `HudStyle::Color`, `Font`, `FrameBrush`, `CellBrush`, `ButtonStyle`; свои цвета в виджетах не заводить.
 - Виджет HUD с данными пешки — наследник `UPawnHudWidget`.
+- `UEnemyBarsSubsystem::Track(Enemy)` / `Forget` — полосы над любым актором с `IHealth_Model`, на каждой машине. Что показать сейчас, отвечает `FEnemyBars` по времени сервера.
+- `IStun_Model::GetHudStun()` — оглушение врага на любой машине: `FHudStun` отвечает по времени сервера (`IsStunned`, `IsGuarded`, `GetBuildup`, `GetStunLeft`, `IsLit`).
+- `ActorStencil::Set(Actor, Value)` — метит видимое тело в custom stencil для контура постобработки: 1 — выбранный предмет, `Stunned Stencil` — оглушённый, 0 — снять.
+- `ServerClock::Now(World)` — часы сервера, одинаковые на всех машинах; в мире без состояния игры — время мира.
+- `UPlayerOptions::Get()` — что игрок этой машины выбрал в меню; сеттеры сразу сохраняют в `GameUserSettings.ini`.
 - [HudStyle.md](../Features/HudStyle.md)
 
 ## Тесты — `Private/Tests/`
@@ -191,4 +212,4 @@ C++ хранит состояние и правила, поведение пиш
 - [Testing.md](../Testing.md)
 
 ---
-_Сверено с кодом: 2026-12-31_
+_Сверено с кодом: 2027-01-01_

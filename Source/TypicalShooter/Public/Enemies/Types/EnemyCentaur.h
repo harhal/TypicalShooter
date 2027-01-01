@@ -40,19 +40,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Centaur")
 	FVector BucketOverheadOffset = FVector::ZeroVector;
 
-	/** How long a broken ram stuns it. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Centaur", meta = (ClampMin = "0", Units = "s"))
-	float StunTime = 0.f;
-
-	/**
-	 * Server: stuns it for StunTime (R17): what it was doing breaks off, the bucket falls to the floor, it neither walks nor
-	 * turns; then it takes the bucket up again. Stunned is IsStaggered. False for the dead and while it is stunned: a stun is
-	 * not made longer.
-	 */
-	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Centaur")
-	bool Stun();
-
-	/** Every machine: a stun began or ended. bInstant: it began before the centaur appeared here. */
+	/** Every machine: a stun (UPushableComponent) began or ended; the bucket lies on the floor meanwhile (R17). bInstant: it began before the centaur appeared here. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
 	void OnStunChanged(bool bStunned, bool bInstant);
 

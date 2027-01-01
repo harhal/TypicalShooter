@@ -16,6 +16,7 @@ class UAttackAttributeSet;
 class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
 class UEnemyAbilitiesComponent;
+class UEnemyDeathComponent;
 class UStateTree;
 class UEnemyBodyHitsComponent;
 class UEnemyStaggerComponent;
@@ -24,6 +25,8 @@ class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
 class UHealthComponent;
 class UPlasmedLookComponent;
+class UPushableComponent;
+class UStunOutlineComponent;
 class AEnemyCharacter;
 
 /** How an enemy turns while moving (locomotion R14). */
@@ -63,6 +66,7 @@ public:
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void LifeSpanExpired() override;
 
 	/** Before BeginPlay (deferred spawn): health, damage and behaviour grow with it (Run R8-R10). Clamped to 1-100. */
 	void SetEnemyLevel(int32 Level);
@@ -190,6 +194,12 @@ public:
 
 	UEnemyStaggerComponent* GetStagger() const { return Stagger; }
 
+	/** What it is made of and what is left of it (death effects). */
+	UEnemyDeathComponent* GetDeath() const { return Death; }
+
+	/** What it takes of pushes; its numbers are per enemy class (push and stun R3). */
+	UPushableComponent* GetPushable() const { return Pushable; }
+
 	UDeathRagdollComponent* GetDeathRagdoll() const { return DeathRagdoll; }
 
 	/** Tells every machine the hits it takes, so its animation can show them (enemy hit reactions R3). A type whose body
@@ -264,9 +274,19 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyDeathComponent> Death;
+
 	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyStaggerComponent> Stagger;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UPushableComponent> Pushable;
+
+	/** The outline of a stunned body (push and stun R20). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UStunOutlineComponent> StunOutline;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UEnemyBodyHitsComponent> BodyHits;

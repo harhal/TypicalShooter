@@ -97,7 +97,7 @@
 - [x] 7а. Отключение ячеек (R21–R26) — тест: `TypicalShooter.ItemBuild.Outage.*`, `Ichor.Plasmed.DisablesCellsWhileItHolds`, `.Replicates`, `Loot.Content.FuseIsFound`
 - [x] 7б. Схема сетки в HUD и надпись под ней, пометки на экране инвентаря (R19, R25, R27) — тест: `TypicalShooter.CombatHud.GridMap.*`, `Inventory.UI.Cell.DisabledAndProtected`, `HudStyle.Flow`; вид — снимки
 - [ ] 8. Полёт от толчка (R2) — тест: `TypicalShooter.Leech.Throw.PushedOneBites`
-- [ ] 9. Горящий труп демона (R6) — тест: `TypicalShooter.Ichor.DemonBurns` + ручная проверка
+- [ ] 9. Горящий труп демона (R6) — делается в [DeathEffects](DeathEffects.md), итерация 3
 - [ ] 10. Сквозной сценарий и сеть с поздним входом (R17) — тест: `TypicalShooter.Ichor.Flow` (PIE, слушающий сервер и клиент)
 
 ## Как устроено

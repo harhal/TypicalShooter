@@ -5,8 +5,8 @@
 #include "Blood/BloodTankComponent.h"
 #include "Enemies/Types/EnemyLeech.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
+#include "Movement/TSCharacterMovementComponent.h"
 #include "Shooting/HealthComponent.h"
 
 UEnemyLeechBiteAbility::UEnemyLeechBiteAbility()
@@ -83,7 +83,7 @@ void UEnemyLeechBiteAbility::Jump(AEnemyLeech& Leech, APawn& Victim)
 	}
 	else
 	{
-		Leech.GetCharacterMovement()->Velocity = JumpSpeed * JumpDirection;
+		Leech.GetCharacterMovement<UTSCharacterMovementComponent>()->SetOwnVelocity(JumpSpeed * JumpDirection);
 	}
 }
 
@@ -106,10 +106,10 @@ void UEnemyLeechBiteAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 	{
 		Leech->GetTelegraph()->Cancel();
 		Leech->LetGo();
-		UCharacterMovementComponent* Movement = Leech->GetCharacterMovement();
+		UTSCharacterMovementComponent* Movement = Leech->GetCharacterMovement<UTSCharacterMovementComponent>();
 		if (Movement->MovementMode == MOVE_Flying)
 		{
-			Movement->StopMovementImmediately();
+			Movement->SetOwnVelocity(FVector::ZeroVector); // a push goes on
 			Movement->SetMovementMode(MOVE_Falling);
 		}
 	}

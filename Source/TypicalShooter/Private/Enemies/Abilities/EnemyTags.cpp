@@ -3,6 +3,7 @@
 namespace EnemyTags
 {
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Staggered, "Enemy.State.Staggered", "Staggered: no attack goes on or starts");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Stunned, "Enemy.State.Stunned", "Stunned by pushes and stun: staggered for seconds");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Ritual, "Enemy.Ability.Ritual", "The summoner's ritual");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Mark, "Enemy.Ability.Mark", "The caster's mark");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Link, "Enemy.Ability.Link", "The buffer's link");

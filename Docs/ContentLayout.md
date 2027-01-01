@@ -3,7 +3,7 @@
 Где лежит каждый ассет в `Content/`. Живой документ: обновляется в конце каждой фичи перед PR, вместе с остальной
 документацией (шаг в `.claude/skills/feature-workflow`). Фича, которая ввела раскладку, — [ContentLayout](Features/ContentLayout.md).
 
-_Сверено с контентом: 2026-12-31_
+_Сверено с контентом: 2027-01-01_
 
 ## Правило
 
@@ -12,7 +12,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 ```
 
 - **Домен** — крупная область игры: `Levels`, `Enemies`, `Items`, `UI`, `Characters`, `Weapons`, `Input`, `Framework`,
-  `Prototyping`, `Balance`, `Story`, `NeoPlasma`, `Blood`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
+  `Prototyping`, `Balance`, `Story`, `NeoPlasma`, `Blood`, `Scrap`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
 - **Тип** — вид ассета. В `Levels` его задаёт префикс имени (таблица ниже), в остальных доменах — таблицы ниже.
 - Ассет вне комнат и биомов лежит в `Common/Common/Common`; уровни
   ниже типа сохранены, чтобы ассет, который станет своим для яруса или биома (лут биома, враг яруса), просто сменил место.
@@ -52,16 +52,25 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 
 | Тип | Что |
 |-----|-----|
-| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (метка и огонь кастера), дочерний `BP_EnemyRitualCircle` (круг призывательницы), эффекты головы Enforcer `BP_Enforcer_HeadBurst` (осколки) и `BP_ElectricArcs` (дуги); `Common/Test/Common/BP_Boss` (заглушка босса); босс яруса — `<Ярус>/Common/Common/BP_Boss_<Имя>` (`BP_Boss_Centaur` его волна `BP_EnemyShockwave` и ракета `BP_BossRocket`) |
+| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (метка и огонь кастера), дочерний `BP_EnemyRitualCircle` (круг призывательницы), эффекты головы Enforcer `BP_Enforcer_HeadBurst` (осколки) и `BP_ElectricArcs` (дуги), компонент `BP_DemonBurn` (демон сгорает после смерти); `Common/Test/Common/BP_Boss` (заглушка босса); босс яруса — `<Ярус>/Common/Common/BP_Boss_<Имя>` (`BP_Boss_Centaur` его волна `BP_EnemyShockwave` и ракета `BP_BossRocket`) |
 | `AI` | деревья StateTree: общая часть `ST_Enemy_Positioning` (роли, движение, укрытия) и дерево босса яруса `<Ярус>/Common/Common/ST_Boss_<Имя>`, дерево типа `ST_Enemy_<Тип>`, которое её вкладывает (кроме `ST_Enemy_Leech`; `ST_Enemy_Shooter` — у всех стрелков и боссов) |
 | `Abilities` | абилки босса яруса `<Ярус>/Common/Common/GA_Boss_<Приём>` (`GA_Boss_Slam`, `GA_Boss_Ram`, `GA_Boss_Rockets`); абилки противников `GA_Enemy_<Действие>` (граф атаки и её числа): `GA_Enemy_Ritual`, `GA_Enemy_Mark`, `GA_Enemy_Link`, `GA_Enemy_Lunge`, `GA_Enemy_TakeOff`, `GA_Enemy_Dash`; без графа, одни числа — `GA_Enemy_Drink`, `GA_Enemy_LeechBite` |
-| `Meshes` | гончая-робот на своём скелете `SK_RoboHound` / `PA_RoboHound`: `SKM_RoboHound` и её модуль `SM_RoboHound_Module`; тела стрелков на скелете `SK_Mannequin`: `SKM_Enforcer` / `PA_Enforcer` (без головы: она — `SM_Enforcer_Head`, срез шеи `SM_Enforcer_NeckStump`, осколки `SM_Enforcer_HeadShard_*`); паук-дрон `SKM_Arachnomant` на своём скелете `SK_Arachnomant` / `PA_Arachnomant`; дуги `SM_ElectricArc_01..03` (исходники — `SourceArt/Characters`); баффер на своём скелете `SK_WarManager` / `PA_WarManager`, по частям: `SKM_WarManager_Demon` / `_Chair` / `_Tablet` / `_Cup` / `_Jacket` / `_Screens`; призывательница на своём скелете `SK_HumanResources` / `PA_HumanResources`: `SKM_HumanResources_Demon` / `_Coat` / `_Megaphone`; кастер на своём скелете `SK_CoachAffirmator` / `PA_CoachAffirmator`: `SKM_CoachAffirmator_Demon` / `_Platform` / `_Halo`; босс яруса — `Tier1/Common/Common`: `SKM_Centaur`, его броня `SKM_Centaur_Armour`, `SK_Centaur` / `PA_Centaur` |
-| `Animations` | клипы гончей `A_RoboHound_*`, её ходьба `BS_RoboHound_Locomotion` и анимационный блюпринт `ABP_RoboHound`; клипы дрона `A_Arachnomant_*` (заданы в `BP_Enemy_ImpDrone` → `Body Animation`); клипы баффера `A_WarManager_*` и его анимационный блюпринт `ABP_WarManager`; клипы призывательницы `A_HumanResources_*` и её анимационный блюпринт `ABP_HumanResources`; клипы кастера `A_CoachAffirmator_*` и его анимационный блюпринт `ABP_CoachAffirmator`; слои качания от попаданий `ABP_Humanoid_HitRocking`, `ABP_ImpDrone_HitRocking` и `ABP_RoboHound_HitRocking` с общей пружиной `BFL_HitRocking` (заданы в блюпринтах врагов → `Body` → `Hit Layer`); клипы босса `A_Centaur_*`, его ходьба `BS_Centaur_Locomotion` и анимационный блюпринт `ABP_Centaur` в `Tier1/Common/Common` |
-| `Materials` / `Textures` | `M_EnemyPBR` (общий материал с текстурами) → `MI_Enforcer`, `T_Enforcer_BaseColor` (альфа — маска свечения) / `_ORM` / `_Normal`, и `MI_Arachnomant` с `T_Arachnomant_*` и `MI_RoboHound` с `T_RoboHound_*` так же; `MI_ElectricArc` (дуги, от `MI_LevelTheme_Lit`); `MI_WarManager` с `T_WarManager_*`, `MI_HumanResources` с `T_HumanResources_*` и `MI_CoachAffirmator` с `T_CoachAffirmator_*` от `M_EnemyPBR`; волосы `MI_WarManager_Hair`, `MI_HumanResources_Hair`, `MI_CoachAffirmator_Hair` от `M_HairStrands`; `M_Hologram` (светящиеся экраны) → `MI_WarManager_Screens` с `T_WarManager_Screens`; босс — `MI_Centaur` с `T_Centaur_*` в `Tier1/Common/Common` |
-| `Effects` | системы Niagara из крупных пикселей `NS_PixelBlast`, `NS_PixelSparks`, `NS_PixelDust`, `NS_PixelLeak`, `NS_PixelVolley`; их материал `M_FX_PixelSprite` → `MI_FX_Pixel*` и кадры `T_FX_Pixel*` лежат в `Materials` / `Textures` (исходники — `SourceArt/Effects`) |
+| `Meshes` | гончая-робот на своём скелете `SK_RoboHound` / `PA_RoboHound`: `SKM_RoboHound` и её модуль `SM_RoboHound_Module`; тела стрелков на скелете `SK_Mannequin`: `SKM_Enforcer` / `PA_Enforcer` (без головы: она — `SM_Enforcer_Head`, срез шеи `SM_Enforcer_NeckStump`, осколки `SM_Enforcer_HeadShard_*`), он же, разрезанный на части, на своём скелете — `SKM_Enforcer_Parts` / `SK_Enforcer_Parts`; паук-дрон `SKM_Arachnomant` на своём скелете `SK_Arachnomant` / `PA_Arachnomant`; дуги `SM_ElectricArc_01..03` (исходники — `SourceArt/Characters`); баффер на своём скелете `SK_WarManager` / `PA_WarManager`, по частям: `SKM_WarManager_Demon` / `_Chair` / `_Tablet` / `_Cup` / `_Jacket` / `_Screens`; призывательница на своём скелете `SK_HumanResources` / `PA_HumanResources`: `SKM_HumanResources_Demon` / `_Coat` / `_Megaphone`; кастер на своём скелете `SK_CoachAffirmator` / `PA_CoachAffirmator`: `SKM_CoachAffirmator_Demon` / `_Platform` / `_Halo`; босс яруса — `Tier1/Common/Common`: `SKM_Centaur`, его броня `SKM_Centaur_Armour`, `SK_Centaur` / `PA_Centaur` |
+| `Animations` | `A_Enforcer_FallApart` и `ABP_Enforcer_Parts` (робот рассыпается); клипы гончей `A_RoboHound_*`, её ходьба `BS_RoboHound_Locomotion` и анимационный блюпринт `ABP_RoboHound`; клипы дрона `A_Arachnomant_*` (заданы в `BP_Enemy_ImpDrone` → `Body Animation`); клипы баффера `A_WarManager_*` и его анимационный блюпринт `ABP_WarManager`; клипы призывательницы `A_HumanResources_*` и её анимационный блюпринт `ABP_HumanResources`; клипы кастера `A_CoachAffirmator_*` и его анимационный блюпринт `ABP_CoachAffirmator`; слои качания от попаданий `ABP_Humanoid_HitRocking`, `ABP_ImpDrone_HitRocking` и `ABP_RoboHound_HitRocking` с общей пружиной `BFL_HitRocking` (заданы в блюпринтах врагов → `Body` → `Hit Layer`); клипы босса `A_Centaur_*`, его ходьба `BS_Centaur_Locomotion` и анимационный блюпринт `ABP_Centaur` в `Tier1/Common/Common` |
+| `Materials` / `Textures` | `MF_Burn` (край огня, общая функция `M_EnemyPBR`, `M_HairStrands`, `M_Hologram`); `M_EnemyPBR` (общий материал с текстурами) → `MI_Enforcer` и погасший `MI_Enforcer_Dark`, `T_Enforcer_BaseColor` (альфа — маска свечения) / `_ORM` / `_Normal`, и `MI_Arachnomant` с `T_Arachnomant_*` и `MI_RoboHound` с `T_RoboHound_*` так же; `MI_ElectricArc` (дуги, от `MI_LevelTheme_Lit`); `MI_WarManager` с `T_WarManager_*`, `MI_HumanResources` с `T_HumanResources_*` и `MI_CoachAffirmator` с `T_CoachAffirmator_*` от `M_EnemyPBR`; волосы `MI_WarManager_Hair`, `MI_HumanResources_Hair`, `MI_CoachAffirmator_Hair` от `M_HairStrands`; `M_Hologram` (светящиеся экраны) → `MI_WarManager_Screens` с `T_WarManager_Screens`; босс — `MI_Centaur` с `T_Centaur_*` в `Tier1/Common/Common` |
+| `Effects` | системы Niagara из крупных пикселей `NS_PixelBlast`, `NS_PixelSparks`, `NS_PixelEmbers` (искры горящего демона), `NS_PixelDust`, `NS_PixelLeak`, `NS_PixelVolley`; их материал `M_FX_PixelSprite` → `MI_FX_Pixel*` и кадры `T_FX_Pixel*` лежат в `Materials` / `Textures` (исходники — `SourceArt/Effects`) |
 | `Sounds` | звуки босса яруса `<Ярус>/Common/Common`: записи `S_<Имя>_*`, выбор из них `MS_<Имя>_*` (пресеты `MS_Boss_AnyOf`), затухание `SA_Boss`, пределы одновременных `SCon_*` (исходники — `SourceArt/Characters/<Имя>/Sounds`) |
 
 Всё — в `Common/Common/Common`, кроме боссов (см. `Blueprints`).
+
+## Scrap
+
+То, что остаётся от роботов ([DeathEffects](Features/DeathEffects.md)). Папка — ярус робота, как у врага.
+
+| Тип | Что |
+|-----|-----|
+| `Blueprints` | груды `BP_ScrapPile_<Робот>` от `AScrapPile`; `_Headless` — робот погиб от попадания в голову |
+| `Meshes` | их меши `SM_ScrapPile_<Робот>` (исходники — рядом с роботом в `SourceArt/Characters`) |
 
 ## Остальные домены
 
@@ -73,7 +82,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Comics` | `DA_Comic_*` (страницы и событие, на котором их показывают; список — Project Settings → Game → Story) |
 | `Items` | `Blueprints` | `BP_ItemsContainer` и виды контейнеров `BP_Container_*` |
 | | `Materials` | `MI_Container_*` (цвета видов контейнеров) |
-| | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам, пистолет, гранатомёт, гаусс и его апгрейды, предохранитель `DA_Item_Fuse`; Project Settings → Game → Game Items) |
+| | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам, пистолет, гранатомёт, гаусс и апгрейды оружия, предохранитель `DA_Item_Fuse`; Project Settings → Game → Game Items) |
 | | `LootModifiers` | `DA_ItemMod_*` (что редкость добавляет предмету) |
 | | `Rarities` | `DA_Rarity_*` |
 | | `LootTables` | `DA_LootTable_*` |
@@ -82,14 +91,16 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `UI` | `Widgets` | `BP_HUD`, `BP_InteractionHint`, `BP_InteractionItem`, `BP_KeyHint` |
 | | `Fonts` | `F_VT323`, `FF_VT323_Regular` |
 | | `Textures` | `T_UI_Frame`, `T_UI_CellSeal`, `T_UI_KeyCard`, рамка и гексагон предмета `T_UI_ItemFrame` / `T_UI_ItemPlate`, стрелка выхода `T_UI_PortArrow` (сглаженная: её поворачивают), белые значки 7×7 ролей `T_Role_*` и видов предметов `T_Kind_*` |
-| | `Materials` | `M_PP_InteractionOutline` |
-| `Characters` | `Blueprints` | `BP_FirstPersonCharacter` |
+| | `Materials` | `M_PP_InteractionOutline` (контур выбранного предмета и оглушённого врага) |
+| `Characters` | `Blueprints` | `BP_FirstPersonCharacter`, сотрудник офиса `BP_OfficeWorker` |
 | | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_StompJump`, `GA_Rebirth`, `GA_SoulRebirth` |
-| | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin` |
-| | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*`; ходьба с винтовкой `BS_Rifle_Locomotion` |
+| | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin`; сотрудники на `SK_Mannequin`: тела `SKM_OfficeWorker_<тело>`, части `SKM_OfficeWorker_Hair_*` / `_Beard_*` / `_Glasses_*` / `_Head_*` (исходники — `SourceArt/Characters/OfficeWorkers`) |
+| | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*` (`MF_Unarmed_Idle` — покой сотрудников); ходьба с винтовкой `BS_Rifle_Locomotion` |
 | | `AnimSets` | `DA_AnimSet_*` |
+| | `Kits` | `DA_OfficeWorkerKit` (части, палитры и правила облика сотрудников) |
+| | `Activities` | `DA_OfficeWorkerActivity_*` (занятия сотрудников) |
 | | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
-| | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (параметр `Tint`) и атлас `T_HairStrands_*` |
+| | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (цвет `Tint`, средний цвет нарисованных прядей `TintSource`) и атлас `T_HairStrands_*`; сотрудники: `M_OfficeWorker` → `MI_OfficeWorker_<тело>`, `MI_OfficeWorker_HeadParts` с `T_OfficeWorker_*`, волосы, брови и бороды `MI_OfficeWorker_Hair` / `_Brows` / `_Beard_*` от `M_HairStrands` |
 | `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_PistolAttack`, `GA_GrenadeLauncherAttack`, `GA_GaussAttack`, `GA_SplitterAttack`, `GA_WeaponCooling`, `GA_Shield`, `GA_NovaShield`, `GA_ShieldCooling` |
 | | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`), дым заклинившего оружия `MI_WeaponSmoke` |
 | `Input` | `Actions` | `IA_*` (игры и шаблонные) |

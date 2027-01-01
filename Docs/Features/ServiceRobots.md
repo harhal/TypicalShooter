@@ -117,7 +117,7 @@
 - [ ] 1. Груз и правила выдачи (R3) — тест: `TypicalShooter.Recycling.Rules`
 - [ ] 2. Станция: отсек, поглощение, переработка, лоток, блокировка (R1, R2, R4, R5a, R6) — тест: `TypicalShooter.Recycling.Station.*`
 - [ ] 3. Проба SmartObjects: клещ сдаёт жидкость (R22) — тест: `TypicalShooter.Recycling.LeechBringsLiquid`
-- [ ] 4. Груды хлама, предел (R13, R14) — тест: `TypicalShooter.Recycling.Remains.*`
+- [ ] 4. Груды хлама, предел (R13, R14) — делается раньше, в [DeathEffects](DeathEffects.md), итерация 4; здесь остаётся сдать груду в станцию
 
 **Этап B — мирные роботы.**
 - [ ] 5. Повод напасть, два состояния, огни, волны (R7–R9, R11, R12) — тест: `TypicalShooter.ServiceRobots.Alert.*`

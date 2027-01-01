@@ -15,6 +15,7 @@ bool FEnemiesDiesAtZeroHealthTest::RunTest(const FString& Parameters)
 	AEnemyCharacter* Enemy = EnemiesTest::SpawnEnemy(F);
 	TSharedRef<int32> Deaths = MakeShared<int32>(0);
 	Enemy->GetDiedDelegate().AddLambda([Deaths](AEnemyCharacter*) { ++*Deaths; });
+	F.Tick(0.5f); // lands
 
 	EnemiesTest::Hit(Enemy, 10.f);
 	TestFalse(TEXT("Alive while health is left"), Enemy->IsDead());

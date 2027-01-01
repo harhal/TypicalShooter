@@ -29,6 +29,7 @@ class UMovementAttributeSet;
 class UMovementAttributesComponent;
 class UInteractionComponent;
 class UHandsComponent;
+class UPushRelayComponent;
 class UInventoryComponent;
 class UItemBuildComponent;
 class UActiveWeaponComponent;
@@ -98,6 +99,9 @@ protected:
 	/** What is carried in the hands, no item (NeoPlasma R5). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="User Interaction", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UHandsComponent> Hands;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UPushRelayComponent> PushRelay;
 
 	/** The player's own items. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
