@@ -199,6 +199,9 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AItemsContainer>> RewardContainers;
 
+	/** Left by its fights, they go on here; destroyed with the arena. */
+	TArray<TWeakObjectPtr<AEnemyCharacter>> Companions;
+
 	/** Of the fight that waits for the players. */
 	TArray<FEnemyWave> WaitingWaves;
 

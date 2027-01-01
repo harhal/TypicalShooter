@@ -4,10 +4,9 @@
 #include "Blood/BloodPuddleSubsystem.h"
 #include "Blood/BloodTankComponent.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyPrey.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
-#include "Engine/CollisionProfile.h"
+#include "Enemies/Types/LeechBodyComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
@@ -16,18 +15,14 @@
 #include "Shooting/ShotDamage.h"
 
 AEnemyLeech::AEnemyLeech(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer.DoNotCreateDefaultSubobject(TEXT("Head Weak Spot")))
+	: Super(ObjectInitializer.DoNotCreateDefaultSubobject(TEXT("Head Weak Spot")).SetDefaultSubobjectClass<ULeechBodyComponent>(TEXT("Body")))
 {
 	bFightsInGroup = false;
 	bCanRetreat = false;
 	CombatOrientation = EEnemyOrientationMode::OrientToMovement;
 	Tank = CreateDefaultSubobject<UBloodTankComponent>(TEXT("Tank"));
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
-	TankLevel = CreateDefaultSubobject<USceneComponent>(TEXT("Tank Level"));
-	TankLevel->SetupAttachment(GetCapsuleComponent());
-	TankBlood = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Tank Blood"));
-	TankBlood->SetupAttachment(TankLevel);
-	TankBlood->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	Body = CastChecked<ULeechBodyComponent>(GetBodyHits());
 }
 
 void AEnemyLeech::BeginPlay()
@@ -43,6 +38,15 @@ void AEnemyLeech::BeginPlay()
 		{
 			Receiver->GetDamageReceivedDelegate().AddUObject(this, &AEnemyLeech::HandleDamage);
 		}
+	}
+}
+
+void AEnemyLeech::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (HasAuthority())
+	{
+		Body->Follow(*this);
 	}
 }
 
@@ -103,9 +107,6 @@ void AEnemyLeech::HandleDamage(const FShotDamage& Damage, const FHitResult& Hit)
 
 void AEnemyLeech::HandleTankChanged()
 {
-	const float Share = Tank->GetFilledShare();
-	TankLevel->SetVisibility(Share > 0.f, true);
-	TankLevel->SetRelativeScale3D(FVector(FMath::Max(Share, UE_KINDA_SMALL_NUMBER), 1.f, 1.f));
 	GetCharacterMovement()->MaxWalkSpeed = Speed * (Tank->IsFull() ? FullSpeedShare : 1.f);
 }
 
@@ -131,6 +132,7 @@ bool AEnemyLeech::HoldOn(APawn& Victim)
 	GetCharacterMovement()->SetMovementMode(MOVE_None);
 	AttachToComponent(Victim.GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
 	SetActorRelativeLocation(HoldOffset);
+	SetActorRelativeRotation(FRotator(0.0, (-HoldOffset).Rotation().Yaw, 0.0));
 	return true;
 }
 
