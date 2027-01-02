@@ -14,19 +14,13 @@
 
 namespace LevelRoomStationsImpl
 {
-	/** Degrees from one face to the next. */
-	double GetFaceStep()
-	{
-		return FMath::RadiansToDegrees(UE_DOUBLE_TWO_PI) / HexFaces::Num;
-	}
-
 	/** The faces that look along Yaw: one, or the two beside a corner. */
 	int32 GetFacesAlong(const double Yaw)
 	{
 		int32 Mask = 0;
 		for (int32 Face = 0; Face < HexFaces::Num; ++Face)
 		{
-			const bool bAlong = FMath::Abs(FMath::FindDeltaAngleDegrees(Yaw, Face * GetFaceStep())) < GetFaceStep() * 0.5 + UE_KINDA_SMALL_NUMBER;
+			const bool bAlong = FMath::Abs(FMath::FindDeltaAngleDegrees(Yaw, Face * HexFaces::StepDegrees)) < HexFaces::StepDegrees * 0.5 + UE_KINDA_SMALL_NUMBER;
 			Mask |= bAlong ? 1 << Face : 0;
 		}
 		return Mask;
@@ -52,17 +46,17 @@ namespace LevelRoomStationsImpl
 		FVector Away = FVector::ZeroVector;
 		for (int32 Face = 0; Face < HexFaces::Num; ++Face)
 		{
-			Away -= Open & 1 << Face ? FVector::ZeroVector : FRotator(0.0, Face * GetFaceStep(), 0.0).Vector();
+			Away -= Open & 1 << Face ? FVector::ZeroVector : FRotator(0.0, Face * HexFaces::StepDegrees, 0.0).Vector();
 		}
 		TOptional<double> Best;
 		double BestShare = 0.0;
 		// Towards every face and every corner.
 		for (int32 Turn = 0; Turn < HexFaces::Num * 2; ++Turn)
 		{
-			const double Yaw = Turn * GetFaceStep() * 0.5;
+			const double Yaw = Turn * HexFaces::StepDegrees * 0.5;
 			const double Share = FRotator(0.0, Yaw, 0.0).Vector() | Away;
 			const int32 Ahead = GetFacesAlong(Yaw);
-			const bool bFits = (Inside & Ahead) == Ahead && !(Open & GetFacesAlong(Yaw + HexFaces::Half * GetFaceStep()));
+			const bool bFits = (Inside & Ahead) == Ahead && !(Open & GetFacesAlong(Yaw + HexFaces::Half * HexFaces::StepDegrees));
 			if (bFits && (!Best || Share > BestShare))
 			{
 				Best = Yaw;

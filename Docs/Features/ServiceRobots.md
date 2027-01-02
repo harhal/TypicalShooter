@@ -162,7 +162,7 @@
 - `ServiceRobotAlert` — чистая функция: сначала стрелявший, пока робот помнит обиду, затем тот, на кого нападает охрана; заехавший в станцию не нападает.
 - `UServiceRobotAlertComponent` решает на сервере и помнит обиду (`GrudgeTime`, `GrudgeRadius`; 10 с и 10 м). Пока робот нападает, у него тег `Enemy.State.Hostile`, он состоит в группе директора и берёт жетон атаки, как гончая.
 - Кто охрана — Project Settings → Service Robots (`UServiceRobotSettings::Guards`): Enforcer и босс-кентавр. В волне без охраны роботы мирные, пока в них не стреляют.
-- Огни — событие `OnAttackingChanged` в `BP_Enemy_Scavenger`: `EmissiveStrength` 0,25 — работает, 3 — нападает.
+- Огни — событие `OnAttackingChanged` в `BP_Enemy_Scavenger`: `EmissiveStrength` 0,1 — работает, 24 — нападает (краска огней тёмная, [ScavengerBody](ScavengerBody.md)).
 - Волна: мусорщик появляется вне группы (`bFightsInGroup`), поэтому волна его не ждёт, как спутника ([BloodAndLeech](BloodAndLeech.md) R10a). Но куплен он из бюджета, на месте гончей: запись `Enemies` в `DA_Encounter_*`
   с `MaxAlive` 2. Сверх предела на уровне его место в волне занимает другой враг того же состава за ту же цену (`FEnemyWaveEntry::Substitute`), выбранный при броске волн. Волна из одних мусорщиков кончается сразу.
 

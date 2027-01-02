@@ -97,7 +97,9 @@
 - `BP_Enemy_Scavenger` (копия `BP_Enemy_CyberDog`): меш `SKM_Scavenger`, части `Glass` и `Lamp` повторяют его позу, `TankCell1`–`TankCell4` — пустые места под содержимое бака на кости `tank`;
   эти связи ставит Construction Script. Меш опущен на 47 см при полувысоте капсулы 45: капсула стоит на 2 см выше пола.
 - `ABP_Scavenger` — фазы атаки слотовыми монтажами, ходьба `BS_Scavenger_Locomotion`; мёртвому фазы не меняет, чтобы не сбить падение. `ABP_Scavenger_HitRocking` — слой качания от попаданий (`Body` → `Hit Layer`).
-- Огни — `EmissiveStrength` в `MI_Scavenger`, лампа — он же в `MI_Scavenger_Lamp` (0 — погашена). Содержимое бака — меши `SM_Scavenger_Fill*` с `MI_Scavenger_Fill`. Переключать их будет поведение.
+- Огни — `EmissiveStrength` в `MI_Scavenger`, лампа — он же в `MI_Scavenger_Lamp` (0 — погашена). Содержимое бака — меши `SM_Scavenger_Fill*` с `MI_Scavenger_Fill`. Краска огней в текстуре тёмная (в 8 раз темнее свечения), поэтому
+  погашенные не краснеют на солнце, а сила большая: 8 в материале, 24 — нападает, 0,1 — работает (`OnAttackingChanged`). Проверено на аренах `Lvl_Rooms` в тени и на солнце 2027-01-02. Полоска на лбу горит всегда: это
+  общая метка слабого места.
 - Смерть — компонент `Spill` ([DeathEffects](DeathEffects.md)): `AM_Scavenger_Death`, `MI_Scavenger_Burning`, 32 детали `SKM_Scavenger_SpareParts` с клипом `A_Scavenger_SpillParts`, груда 0,5. Лампа горит вместе с обшивкой, стекло пропадает с началом огня.
 - Появление из круга ([Materialization](Materialization.md)): срез по клеткам есть у тела, лампы, содержимого и стекла (`M_Scavenger_Glass`).
 - Импорт делают скрипты скилла `enemy-modeling`, блюпринты и материалы собраны и правятся в редакторе. `SourceArt/Characters/Scavenger/Scripts/spill.py` собирает запчасти.
@@ -120,8 +122,7 @@
 - Листа DM-PR в репозитории нет.
 
 ## Открытые задачи
-- [ ] Итерация 6.
-- [ ] Тусклые и яркие огни (ServiceRobots R11): в темноте разница ясная, на прямом солнце слабая (проверено в игре 2027-01-02). Посмотреть в свете арен и, если не читаются, притушить основу в текстуре.
+Нет; удаление гончей — в [ServiceRobots](ServiceRobots.md).
 
 ---
 _Сверено с кодом: 2027-01-02_
