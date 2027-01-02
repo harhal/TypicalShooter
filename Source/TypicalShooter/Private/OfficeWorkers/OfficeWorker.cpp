@@ -8,6 +8,7 @@
 #include "Net/UnrealNetwork.h"
 #include "OfficeWorkers/OfficeWorkerActivity.h"
 #include "OfficeWorkers/OfficeWorkerDressing.h"
+#include "Materialization/MaterializationComponent.h"
 #include "OfficeWorkers/OfficeWorkerKit.h"
 #include "OfficeWorkers/OfficeWorkerLooks.h"
 
@@ -15,6 +16,8 @@ AOfficeWorker::AOfficeWorker()
 {
 	bReplicates = true;
 	SetReplicatingMovement(true);
+
+	Materialization = CreateDefaultSubobject<UMaterializationComponent>(TEXT("Materialization"));
 
 	Obstacle = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Obstacle"));
 	Obstacle->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
@@ -50,6 +53,7 @@ void AOfficeWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(AOfficeWorker, Look);
 	DOREPLIFETIME(AOfficeWorker, Activity);
 	DOREPLIFETIME(AOfficeWorker, bNeckGlowing);
+	DOREPLIFETIME(AOfficeWorker, bLed);
 }
 
 void AOfficeWorker::BeginPlay()
@@ -84,6 +88,14 @@ void AOfficeWorker::SetNeckGlowing(bool bGlowing)
 	{
 		bNeckGlowing = bGlowing;
 		OnRep_NeckGlowing();
+	}
+}
+
+void AOfficeWorker::SetLed(const bool bNowLed)
+{
+	if (HasAuthority())
+	{
+		bLed = bNowLed;
 	}
 }
 

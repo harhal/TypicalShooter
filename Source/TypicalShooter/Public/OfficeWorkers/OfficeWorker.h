@@ -38,11 +38,21 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Office Worker")
 	bool IsNeckGlowing() const { return bNeckGlowing; }
 
+	/** Somebody leads them by the collar: they walk and stand so on every machine (TieParasite R5a). */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Office Worker")
+	void SetLed(bool bNowLed);
+
+	UFUNCTION(BlueprintPure, Category = "Office Worker")
+	bool IsLed() const { return bLed; }
+
 	/** What the worker does now; the animation blueprint asks. */
 	UFUNCTION(BlueprintPure, Category = "Office Worker")
 	UOfficeWorkerActivity* GetActivity() const { return Activity; }
 
 	const UOfficeWorkerKit* GetKit() const { return Kit; }
+
+	/** The circle they appear and vanish in. */
+	class UMaterializationComponent* GetMaterialization() const { return Materialization; }
 
 	/** The mesh of a slot; the parts follow the pose of the body. */
 	UFUNCTION(BlueprintPure, Category = "Office Worker")
@@ -63,6 +73,9 @@ private:
 
 	UFUNCTION()
 	void OnRep_NeckGlowing();
+
+	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
+	TObjectPtr<UMaterializationComponent> Materialization;
 
 	/** What stops everybody. */
 	UPROPERTY(VisibleAnywhere, Category = "Office Worker")
@@ -121,4 +134,7 @@ private:
 
 	UPROPERTY(VisibleInstanceOnly, ReplicatedUsing = OnRep_NeckGlowing, Category = "Office Worker")
 	bool bNeckGlowing = false;
+
+	UPROPERTY(VisibleInstanceOnly, Replicated, Category = "Office Worker")
+	bool bLed = false;
 };

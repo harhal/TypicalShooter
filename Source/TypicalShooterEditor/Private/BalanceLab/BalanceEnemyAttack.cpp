@@ -7,13 +7,16 @@
 #include "Enemies/Abilities/EnemyGripAbility.h"
 #include "Enemies/Abilities/EnemyLungeAbility.h"
 #include "Enemies/Abilities/EnemyMarkAbility.h"
+#include "Enemies/Abilities/EnemyTieStingAbility.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyPlasmaPool.h"
+#include "Enemies/Types/EnemyTieParasite.h"
 #include "NeoPlasma/NeoPlasmaCore.h"
 #include "NeoPlasma/PlasmedEffect.h"
+#include "OfficeWorkers/OfficeWorker.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotExplosion.h"
@@ -135,6 +138,20 @@ namespace BalanceEnemyAttacksPrivate
 		Cycle.Length = Mark.MarkDelay + Mark.Cooldown;
 		return Cycle;
 	}
+
+	/** The tie parasite strikes from its worker if it comes on one, else from the floor; the tip meets the player near its full length. */
+	FBalanceAttackCycle MakeSting(const AEnemyTieParasite& Parasite, const int32 Level)
+	{
+		const UEnemyTieStingAbility* Sting = UEnemyTieStingAbility::Find(*Parasite.GetAbilities(), Parasite.HostClass != nullptr);
+		if (!Sting)
+		{
+			return FBalanceAttackCycle();
+		}
+		FBalanceAttackCycle Cycle = MakeCycle(Sting->Damage, Level);
+		Cycle.HitTimes = { Sting->RaiseTime + Sting->ExtendTime };
+		Cycle.Length = Cycle.HitTimes[0] + Sting->RetractTime + Sting->Cooldown;
+		return Cycle;
+	}
 }
 
 FBalanceAttackCycle BalanceEnemyAttacks::Resolve(const AEnemyCharacter& Defaults, const int32 Level)
@@ -152,6 +169,10 @@ FBalanceAttackCycle BalanceEnemyAttacks::Resolve(const AEnemyCharacter& Defaults
 	if (const UEnemyDashAbility* Dash = Drone ? FindAbility<UEnemyDashAbility>(Defaults) : nullptr)
 	{
 		return MakeBlast(*Drone, *Dash, Level);
+	}
+	if (const AEnemyTieParasite* Parasite = Cast<AEnemyTieParasite>(&Defaults))
+	{
+		return MakeSting(*Parasite, Level);
 	}
 	if (const UEnemyMarkAbility* Mark = FindAbility<UEnemyMarkAbility>(Defaults))
 	{

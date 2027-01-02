@@ -4,6 +4,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "GameFramework/Character.h"
 #include "Push/PushMovement.h"
+#include "Push/PushReceiver.h"
 #include "Push/PushRelayComponent.h"
 #include "Push/PushSettings.h"
 #include "Push/PushableComponent.h"
@@ -31,6 +32,10 @@ void FPush::ApplyTo(AActor& Target) const
 		{
 			Relay->Tell(Velocity, Lift, Settings->Rules.PushDuration);
 		}
+	}
+	else if (IPushReceiver* Receiver = Target.FindComponentByInterface<IPushReceiver>())
+	{
+		Receiver->ReceivePush(*this);
 	}
 	else if (UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Target.GetRootComponent()); Body && Body->IsSimulatingPhysics())
 	{

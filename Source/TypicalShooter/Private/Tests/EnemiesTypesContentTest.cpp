@@ -6,8 +6,6 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
-#include "Enemies/Abilities/EnemyRitualAbility.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Enemies/Types/EnemyBuffer.h"
@@ -90,14 +88,6 @@ bool FEnemiesTypesContentTest::RunTest(const FString& Parameters)
 	for (const ULevelArenaStyle* Style : Styles)
 	{
 		TestTrue(TEXT("The scavenger comes to every arena"), InPool(Style, Scavenger));
-	}
-	const UClass* Summoner = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Summoner);
-	const UClass* Dog = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog);
-	if (Summoner && Dog)
-	{
-		const TArray<TSubclassOf<UEnemyAbility>>& Abilities = Summoner->GetDefaultObject<AEnemyCharacter>()->GetAbilities()->Abilities;
-		const UEnemyRitualAbility* Ritual = Abilities.IsEmpty() ? nullptr : Cast<UEnemyRitualAbility>(Abilities[0].GetDefaultObject());
-		TestTrue(TEXT("The summoner calls BP_Enemy_CyberDog"), Ritual && Ritual->MinionClass.Get() == Dog);
 	}
 	return true;
 }

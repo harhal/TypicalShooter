@@ -7,7 +7,7 @@ def task(f,kind,name,o=None):
 def ui(sk,anim=False,pa=False):
     o=u.FbxImportUI(); T=u.FBXImportType.FBXIT_ANIMATION if anim else u.FBXImportType.FBXIT_SKELETAL_MESH
     [o.set_editor_property(k,v) for k,v in dict(automated_import_should_detect_type=False,mesh_type_to_import=T,original_import_type=T,import_mesh=not anim,import_animations=anim,import_as_skeletal=True,import_materials=False,import_textures=False,create_physics_asset=pa).items()]; sk and o.set_editor_property('skeleton',sk)
-    d=o.skeletal_mesh_import_data; [d.set_editor_property(k,v) for k,v in dict(normal_import_method=u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS,normal_generation_method=u.FBXNormalGenerationMethod.MIKK_T_SPACE,update_skeleton_reference_pose=False,use_t0_as_ref_pose=False).items()]
+    d=o.skeletal_mesh_import_data; [d.set_editor_property(k,v) for k,v in dict(import_morph_targets=True,normal_import_method=u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS,normal_generation_method=u.FBXNormalGenerationMethod.MIKK_T_SPACE,update_skeleton_reference_pose=False,use_t0_as_ref_pose=False).items()]
     if anim: d=o.anim_sequence_import_data; [d.set_editor_property(k,v) for k,v in dict(animation_length=u.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME,import_bone_tracks=True,remove_redundant_keys=False).items()]
     return o
 names=[('Textures',f'T_{N}_{k}') for k in('BaseColor','ORM','Normal')]+[('Materials','MI_'+N)]+[('Meshes',p) for p in J['parts']]+[('Animations',f'A_{N}_{c}') for c in J['clips']]

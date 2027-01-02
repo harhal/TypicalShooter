@@ -224,6 +224,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Push and stun (`Push/`, bars `UI/CombatHud/EnemyBars*`) | one common way to push anybody; what an enemy does not accept builds up as stun; bars over the enemies, an outline by the custom stencil | `PushAndStun.md` |
 | NeoPlasma cores, things in the hands (`NeoPlasma/`, `Carry/`) | one rolling, exploding core dropped by drones and carried by hand; its blast leaves a burning pool | `NeoPlasma.md` |
 | Blood, leech (`Blood/`, `Enemies/Types/EnemyLeech`) | wounds leave puddles; the leech robot drinks them and bites who shoots it | `BloodAndLeech.md` |
+| Tie parasite (`Enemies/Types/EnemyTieParasite`, `OfficeWorkers/OfficeWorkerDriveComponent`) | a robot tie that sits on a worker's neck and drives them; the worker is only its transport | `TieParasite.md` |
 | Loot (`Loot/`) | finds rolled from item definitions, modifiers, rarities, tables; seeded and deterministic | `LootGeneration.md` |
 | Movement, animation (`Movement/`, `Animation/`) | sprint ability, movement attributes, body and first person arms anim instances | `Locomotion.md` |
 | Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and five types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `RoboHoundBody.md`, boss of level 1: `BossCentaur.md` |

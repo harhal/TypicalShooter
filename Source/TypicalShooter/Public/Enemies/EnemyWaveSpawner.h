@@ -48,6 +48,7 @@ struct TYPICALSHOOTER_API FEnemyWave
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnemyWaveStarted, int32, WaveIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEnemyWavesCleared);
 DECLARE_MULTICAST_DELEGATE(FOnEnemyWavesCleared);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnWaveEnemySpawned, AEnemyCharacter&);
 
 UCLASS()
 class TYPICALSHOOTER_API AEnemyWaveSpawner : public AActor
@@ -95,6 +96,9 @@ public:
 	FEnemyWavesCleared OnAllWavesCleared;
 
 	FOnEnemyWavesCleared& GetAllWavesClearedDelegate() { return AllWavesCleared; }
+
+	/** An enemy of a wave stands there; not for the summoned ones. */
+	FOnWaveEnemySpawned& GetEnemySpawnedDelegate() { return EnemySpawned; }
 
 	UFUNCTION(BlueprintPure, Category = "Waves")
 	bool IsCleared() const { return bCleared; }
@@ -155,6 +159,7 @@ private:
 	TArray<TWeakObjectPtr<AEnemyCharacter>> Companions;
 
 	FOnEnemyWavesCleared AllWavesCleared;
+	FOnWaveEnemySpawned EnemySpawned;
 	bool bCleared = false;
 	int32 WaveIndex = -1;
 	int32 WavesStarted = 0;

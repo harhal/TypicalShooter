@@ -120,6 +120,12 @@ namespace EnemiesCentaurFlowTest
 			return Boss.IsValid() ? Text + Boss->GetActorLocation().ToString() : TEXT("no boss");
 		}
 
+		bool IsCard(const ELevelKeyCardState State) const
+		{
+			const ALevelKeyCard* Card = Builder->GetKeyCard();
+			return Card && Card->GetCardState() == State && !Card->IsHidden();
+		}
+
 		bool IsBarShown() const { return World->GetSubsystem<UBossStatusSubsystem>()->GetHudBoss().IsFighting(); }
 	};
 
@@ -167,6 +173,7 @@ bool FEnemiesCentaurFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, Fight, TEXT("His health bar is shown"), 1.0, [Fight]() { return Fight->IsBarShown(); });
 	WaitUntil(this, Fight, TEXT("He uses every attack on his arena"), 90.0, [Fight]() { return Fight->UsesEveryAttack(); });
 	WaitUntil(this, Fight, TEXT("Both tanks blown up: he fights on"), 1.0, [Fight]() { return Fight->BlowUpTanks(); });
+	WaitUntil(this, Fight, TEXT("The key card still hangs on him"), 1.0, [Fight]() { return Fight->IsCard(ELevelKeyCardState::OnBoss); });
 	WaitUntil(this, Fight, TEXT("Shot down"), 1.0, [Fight]()
 	{
 		Fight->Boss->GetHealth()->Lose(Fight->Boss->GetHealth()->GetMaxHealth());
@@ -174,8 +181,7 @@ bool FEnemiesCentaurFlowTest::RunTest(const FString& Parameters)
 	});
 	WaitUntil(this, Fight, TEXT("The bar is gone, the key card lies on the arena"), 10.0, [Fight]()
 	{
-		const ALevelKeyCard* Card = Fight->Builder->GetKeyCard();
-		return !Fight->IsBarShown() && Card && Card->GetCardState() == ELevelKeyCardState::Lying;
+		return !Fight->IsBarShown() && Fight->IsCard(ELevelKeyCardState::Lying);
 	});
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	PlayerMortalityTestGuard::RestoreMortality();
