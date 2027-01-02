@@ -30,7 +30,7 @@ struct TYPICALSHOOTER_API FLevelEncounterEnemy
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1, ClampMax = 100))
 	int32 MinLevel = 1;
 
-	/** No more of them live on the level at once, another enemy of the encounter takes the place; 0 = no limit. Required for
+	/** No more of them live in one arena at once, another enemy of the encounter takes the place; 0 = no limit. Required for
 	 *  one that does not fight in the group: a wave does not wait for its death (ServiceRobots R12). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 0))
 	int32 MaxAlive = 0;

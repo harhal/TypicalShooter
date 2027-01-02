@@ -142,9 +142,25 @@ bool AEnemyWaveSpawner::IsBelowLimit(const FEnemyWaveEntry& Entry) const
 		return true;
 	}
 	int32 Living = 0;
-	for (TActorIterator<AEnemyCharacter> It(GetWorld(), Entry.EnemyClass); It; ++It)
+	const auto Count = [&Living, &Entry](const AEnemyCharacter* Enemy)
 	{
-		Living += It->IsDead() ? 0 : 1;
+		Living += IsValid(Enemy) && Enemy->IsA(Entry.EnemyClass) && !Enemy->IsDead() ? 1 : 0;
+	};
+	if (Entry.bLimitOnWholeLevel)
+	{
+		for (TActorIterator<AEnemyCharacter> It(GetWorld(), Entry.EnemyClass); It; ++It)
+		{
+			Count(*It);
+		}
+		return Living < Entry.MaxAlive;
+	}
+	for (const AEnemyCharacter* Enemy : Alive)
+	{
+		Count(Enemy);
+	}
+	for (const TWeakObjectPtr<AEnemyCharacter>& Companion : Companions)
+	{
+		Count(Companion.Get());
 	}
 	return Living < Entry.MaxAlive;
 }

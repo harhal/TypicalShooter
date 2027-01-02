@@ -98,7 +98,7 @@ namespace LevelArenaWavesPrivate
 		{
 			if (Companion.EnemyClass && Companion.MinLevel <= Level)
 			{
-				Wave.Enemies.Add({Companion.EnemyClass, Companion.Count, Companion.MaxAlive});
+				Wave.Enemies.Add({Companion.EnemyClass, Companion.Count, Companion.MaxAlive, nullptr, true});
 			}
 		}
 	}

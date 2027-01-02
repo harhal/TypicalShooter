@@ -18,7 +18,7 @@ namespace EnemiesSpawnerCompanionsTest
 	{
 		FEnemyWave Wave;
 		Wave.Enemies.Add({ATestEnemy::StaticClass(), Fighters});
-		Wave.Enemies.Add({ATestEnemyLeech::StaticClass(), Companions, MaxAlive});
+		Wave.Enemies.Add({ATestEnemyLeech::StaticClass(), Companions, MaxAlive, nullptr, true});
 		return Wave;
 	}
 
@@ -110,7 +110,7 @@ bool FEnemiesSpawnerCompanionsLimitTest::RunTest(const FString& Parameters)
 	using namespace EnemiesSpawnerCompanionsTest;
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
-	SpawnSpawner(F, {Wave(1, 2, 3), Wave(1, 2, 3)});
+	SpawnSpawner(F, {Wave(1, 2, 3), Wave(1, 2, 3)}); // the whole level's limit
 	F.Tick(1.2f);
 	TestEqual(TEXT("Below the limit all come"), CountLeeches(F), 2);
 	KillFighters(F);
@@ -141,6 +141,31 @@ bool FEnemiesSpawnerCompanionsInsteadTest::RunTest(const FString& Parameters)
 	F.Tick(1.2f);
 	TestEqual(TEXT("They do not pile up over the waves"), CountLeeches(F), 2);
 	TestEqual(TEXT("Fighters have all three places"), Spawner->GetAliveCount(), 3);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerCompanionsArenasTest, "TypicalShooter.Enemies.Spawner.Companions.LimitOfEachArena", ShootingTest::Flags)
+bool FEnemiesSpawnerCompanionsArenasTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesSpawnerCompanionsTest;
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	FEnemyWave Mixed;
+	Mixed.Enemies.Add({ATestEnemyLeech::StaticClass(), 3, 2, ATestEnemy::StaticClass()});
+	const AEnemyWaveSpawner* First = SpawnSpawner(F, {Mixed});
+	F.Tick(1.2f);
+	TestEqual(TEXT("Two in the first arena"), CountLeeches(F), 2);
+	TestEqual(TEXT("... another enemy has the third's place"), First->GetAliveCount(), 1);
+
+	const AEnemyWaveSpawner* Second = SpawnSpawner(F, {Mixed, Mixed});
+	F.Tick(1.2f);
+	TestEqual(TEXT("Those left behind do not stop the other arena's"), CountLeeches(F), 4);
+	TestEqual(TEXT("... its third place goes to another enemy too"), Second->GetAliveCount(), 1);
+
+	KillFighters(F);
+	F.Tick(1.2f);
+	TestEqual(TEXT("The next wave there brings no more"), CountLeeches(F), 4);
+	TestEqual(TEXT("... but three others"), Second->GetAliveCount(), 3);
 	return true;
 }
 
@@ -200,6 +225,14 @@ bool FEnemiesSpawnerCompanionsArenaTest::RunTest(const FString& Parameters)
 	F.Tick(0.5f);
 	TestTrue(TEXT("The arena is cleared and opens"), Arena->IsCleared());
 	TestEqual(TEXT("The companion goes on"), CountLeeches(F), 1);
+
+	// A second fight here (a puzzle's follow-up): the one left from the first has its place in the arena's limit.
+	FEnemyWave Mixed;
+	Mixed.Enemies.Add({ATestEnemyLeech::StaticClass(), 3, 2, ATestEnemy::StaticClass()});
+	Arena->StartFight({Mixed});
+	F.Tick(0.5f);
+	TestEqual(TEXT("One more fills the arena's limit"), CountLeeches(F), 2);
+	TestEqual(TEXT("Others have the other places"), CountFighters(F), 2);
 
 	Arena->Destroy();
 	TestEqual(TEXT("It goes with the arena (a level being rebuilt)"), CountLeeches(F), 0);

@@ -95,6 +95,7 @@ void ALevelArena::BeginFight(const TArray<FEnemyWave>& InWaves)
 	Spawner->WaveDelay = WaveDelay;
 	Spawner->SpawnRadius = Geometry.TileSize * ULevelGenSettings::Get().SpawnSpread;
 	Spawner->EnemyLevel = EnemyLevel;
+	Spawner->GiveCompanions(MoveTemp(Companions));
 	for (const FTransform& Point : SpawnPoints)
 	{
 		Spawner->SpawnLocations.Add(Point.GetLocation());

@@ -65,7 +65,7 @@ bool FRunEncounterCompanionsBudgetTest::RunTest(const FString& Parameters)
 				TestEqual(TEXT("The fighters are the same"), After[Index].Enemies[0].Count, Before[Index].Enemies[0].Count);
 				const FEnemyWaveEntry& Companion = After[Index].Enemies.Last();
 				TestTrue(TEXT("The companion with its numbers"),
-					Companion.EnemyClass == ATestEnemyLeech::StaticClass() && Companion.Count == 2 && Companion.MaxAlive == 3);
+					Companion.EnemyClass == ATestEnemyLeech::StaticClass() && Companion.Count == 2 && Companion.MaxAlive == 3 && Companion.bLimitOnWholeLevel);
 			}
 		}
 	}
@@ -92,6 +92,7 @@ bool FRunEncounterCompanionsInsteadTest::RunTest(const FString& Parameters)
 				const bool bLimited = Entry.EnemyClass == ATestEnemyLeech::StaticClass();
 				Limited += bLimited ? 1 : 0;
 				TestEqual(TEXT("The limit goes along"), Entry.MaxAlive, bLimited ? 2 : 0);
+				TestFalse(TEXT("It is the arena's, not the level's"), Entry.bLimitOnWholeLevel);
 				TestTrue(TEXT("Its place costs as much: a fighter that fits it"), Entry.Substitute == (bLimited ? ATestEnemy::StaticClass() : nullptr));
 			}
 		}
