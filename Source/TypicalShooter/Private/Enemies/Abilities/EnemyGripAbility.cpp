@@ -123,9 +123,10 @@ void UEnemyGripAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds
 
 void UEnemyGripAbility::Grind()
 {
-	const float Share = FMath::Min(Elapsed / GrindTime, 1.f);
-	const float Due = Share * BiteDamage - Dealt;
-	if (Share >= 1.f || Due >= BiteDamage * DamageInterval / GrindTime)
+	// Whole parts, so that they are the same at any frame rate; the end brings the rest.
+	const float Ground = Elapsed < GrindTime ? FMath::FloorToFloat(Elapsed / DamageInterval) * DamageInterval : GrindTime;
+	const float Due = Ground / GrindTime * BiteDamage - Dealt;
+	if (Due > UE_KINDA_SMALL_NUMBER)
 	{
 		Dealt += Due;
 		Hurt(*Victim, Due);

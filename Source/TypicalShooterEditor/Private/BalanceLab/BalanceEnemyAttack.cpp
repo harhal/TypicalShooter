@@ -4,6 +4,7 @@
 #include "BalanceLab/BalanceSetup.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyDashAbility.h"
+#include "Enemies/Abilities/EnemyGripAbility.h"
 #include "Enemies/Abilities/EnemyLungeAbility.h"
 #include "Enemies/Abilities/EnemyMarkAbility.h"
 #include "Enemies/EnemyCharacter.h"
@@ -82,6 +83,18 @@ namespace BalanceEnemyAttacksPrivate
 		return Cycle;
 	}
 
+	/** The scavenger holds the player to the end: the damage of its bite comes in parts. */
+	FBalanceAttackCycle MakeGrip(const UEnemyGripAbility& Grip, const int32 Level)
+	{
+		FBalanceAttackCycle Bite = MakeBite(Grip, Level);
+		const float Caught = Bite.HitTimes[0];
+		Bite.HitTimes.Reset();
+		AddSteps(Bite.HitTimes, Caught, Grip.GrindTime, FMath::Max(Grip.DamageInterval, UBalanceLabSettings::Get().MinInterval));
+		Bite.Damage.Scale(1.f / FMath::Max(Bite.HitTimes.Num(), 1));
+		Bite.Length += Grip.GrindTime;
+		return Bite;
+	}
+
 	/** The player stays in the pool of plasma the blast leaves until it goes out; the status burns on after that, the same at every level. */
 	void AddPool(FBalanceAttackCycle& Cycle, const FNeoPlasmaBlast& Blast)
 	{
@@ -127,6 +140,10 @@ namespace BalanceEnemyAttacksPrivate
 FBalanceAttackCycle BalanceEnemyAttacks::Resolve(const AEnemyCharacter& Defaults, const int32 Level)
 {
 	using namespace BalanceEnemyAttacksPrivate;
+	if (const UEnemyGripAbility* Grip = FindAbility<UEnemyGripAbility>(Defaults))
+	{
+		return MakeGrip(*Grip, Level);
+	}
 	if (const UEnemyLungeAbility* Lunge = FindAbility<UEnemyLungeAbility>(Defaults))
 	{
 		return MakeBite(*Lunge, Level);
