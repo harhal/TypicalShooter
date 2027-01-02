@@ -24,6 +24,25 @@ bool UScrapPileSubsystem::FindFloor(const UWorld& World, const FVector& From, FH
 
 bool UScrapPileSubsystem::Leave(const float Amount, const FVector& From, const double Yaw)
 {
+	return LeaveHeaps(Amount, {From}, Yaw);
+}
+
+bool UScrapPileSubsystem::LeaveHeaps(const float Amount, const TConstArrayView<FVector> Places, const double Yaw)
+{
+	const TArray<AScrapPile*> Before = GetPiles();
+	TArray<AScrapPile*> Own;
+	bool bLeft = false;
+	for (const FVector& Place : Places)
+	{
+		bLeft |= LeaveHeap(Amount / Places.Num(), Place, Yaw, Own);
+		Own = GetPiles().FilterByPredicate([&Before](AScrapPile* Pile) { return !Before.Contains(Pile); });
+	}
+	RemoveOldest(GetDefault<UScrapSettings>()->MaxPiles);
+	return bLeft;
+}
+
+bool UScrapPileSubsystem::LeaveHeap(const float Amount, const FVector& From, const double Yaw, const TConstArrayView<AScrapPile*> Own)
+{
 	const UWorld& World = GetWorldRef();
 	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
 	UClass* Class = Settings.PileClass.LoadSynchronous();
@@ -40,11 +59,10 @@ bool UScrapPileSubsystem::Leave(const float Amount, const FVector& From, const d
 	while (Left > UE_KINDA_SMALL_NUMBER)
 	{
 		const float Part = FMath::Min(Left, 1.f);
-		AddPile(Class, FindFreeFloor(From, Yaw, Under), Yaw, Part, Source);
+		AddPile(Class, FindFreeFloor(From, Yaw, Under, Own), Yaw, Part, Source);
 		Source.Skipped += Part;
 		Left -= Part;
 	}
-	RemoveOldest(Settings.MaxPiles);
 	return true;
 }
 
@@ -81,20 +99,20 @@ float UScrapPileSubsystem::FillPiles(const float Amount, FScrapSource& Source) c
 	return Poured.Left;
 }
 
-double UScrapPileSubsystem::FindRoom(const FVector& Place) const
+double UScrapPileSubsystem::FindRoom(const FVector& Place, const TConstArrayView<AScrapPile*> Own) const
 {
 	double Room = TNumericLimits<double>::Max();
-	for (const AScrapPile* Pile : GetPiles())
+	for (AScrapPile* Pile : GetPiles())
 	{
-		Room = FMath::Min(Room, FVector::Dist(Pile->GetActorLocation(), Place));
+		Room = Own.Contains(Pile) ? Room : FMath::Min(Room, FVector::Dist(Pile->GetActorLocation(), Place));
 	}
 	return Room;
 }
 
-FHitResult UScrapPileSubsystem::FindFreeFloor(const FVector& From, const double Yaw, const FHitResult& Under) const
+FHitResult UScrapPileSubsystem::FindFreeFloor(const FVector& From, const double Yaw, const FHitResult& Under, const TConstArrayView<AScrapPile*> Own) const
 {
 	const UScrapSettings& Settings = *GetDefault<UScrapSettings>();
-	if (FindRoom(Under.ImpactPoint) >= Settings.FreeDistance)
+	if (FindRoom(Under.ImpactPoint, Own) >= Settings.FreeDistance)
 	{
 		return Under;
 	}
@@ -108,7 +126,7 @@ FHitResult UScrapPileSubsystem::FindFreeFloor(const FVector& From, const double 
 		{
 			continue;
 		}
-		const double Room = FindRoom(Floor.ImpactPoint);
+		const double Room = FindRoom(Floor.ImpactPoint, Own);
 		if (Room > BestRoom + UE_KINDA_SMALL_NUMBER)
 		{
 			BestRoom = Room;

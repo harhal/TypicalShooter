@@ -16,7 +16,6 @@ AEnemyScavenger::AEnemyScavenger()
 	Service = CreateDefaultSubobject<UServiceRobotComponent>(TEXT("Service"));
 	Alert = CreateDefaultSubobject<UServiceRobotAlertComponent>(TEXT("Alert"));
 	bFightsInGroup = false; // until it attacks
-	bCountsInWave = false;
 }
 
 void AEnemyScavenger::BeginPlay()

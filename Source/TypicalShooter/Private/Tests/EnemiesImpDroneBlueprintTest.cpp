@@ -6,8 +6,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Animation/AnimSequence.h"
-#include "Animation/DeathRagdollComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Enemies/EnemyDeathComponent.h"
 #include "Materials/Material.h"
 #include "Tests/EnemyBodyBlueprint.h"
 #include "Tests/NeoPlasmaTestFixture.h"
@@ -118,8 +118,8 @@ bool FEnemiesImpDroneBodyDropsCoreTest::RunTest(const FString& Parameters)
 	}
 	const TWeakObjectPtr<ANeoPlasmaCore> Core = Cores[0];
 	const TWeakObjectPtr<AEnemyCharacter> Body = Drone;
-	F.Tick(2.f);
-	TestTrue(TEXT("The body lies limp"), Body.IsValid() && Body->GetDeathRagdoll()->IsRagdolling() && Body->GetMesh()->GetBoneLocation(TEXT("body")).Z < 100.0);
+	F.Tick(1.f);
+	TestTrue(TEXT("The body fell to the floor and breaks down there"), Body.IsValid() && Body->GetDeath()->IsDown() && Body->GetMesh()->GetBoneLocation(TEXT("body")).Z < 100.0);
 	F.Tick(Body.IsValid() ? Body->DeathLifeSpan : 0.f);
 	TestFalse(TEXT("The body goes away"), Body.IsValid());
 	TestTrue(TEXT("The core lies on the floor"), Core.IsValid() && Core->GetActorLocation().Z > 0.0 && Core->GetActorLocation().Z < 60.0);

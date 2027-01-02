@@ -31,6 +31,7 @@ Communicate with the user in Russian; code, identifiers and commit messages in E
   compile (so new variables enter the class), then recreate. A new widget variable's getter may be
   missing from `find_node_types`, but `create_node "Variables|<BP>|Get<Name>"` still works.
   `read_graph_dsl` adds an unlinked `<Event>_Event_0` for every "Assign On..." node: delete those before saving.
+  So even reading marks the blueprint as changed: read graphs in an editor of your own, not in the one the user has open.
 - `FInstancedStruct` JSON: `{"_structType": "/Script/Module.Struct", "field": ...}` (camelCase).
   Arrays are applied as diffs: `reset_properties` first, then set the full array.
 - Saving: `AssetTools.save_assets` with package paths. Level-placed actors (One File Per Actor) only

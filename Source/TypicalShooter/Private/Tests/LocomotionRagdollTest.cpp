@@ -50,11 +50,12 @@ bool FLocomotionRagdollOnDeathTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
 	AEnemyCharacter* Enemy = EnemiesTest::SpawnEnemy(F);
-	const UDeathRagdollComponent* Ragdoll = Enemy->FindComponentByClass<UDeathRagdollComponent>();
+	UDeathRagdollComponent* Ragdoll = Enemy->FindComponentByClass<UDeathRagdollComponent>();
 	if (!TestNotNull(TEXT("Enemies have a death ragdoll"), Ragdoll))
 	{
 		return false;
 	}
+	Ragdoll->bRagdollOnDeath = true; // enemies die by their clips, the players fall like this
 
 	HitWith(Enemy, 10.f, ProjectileHit(FVector(-100.f, 0.f, 100.f), FVector(0.f, 0.f, 100.f)));
 	TestFalse(TEXT("Alive: no ragdoll"), Ragdoll->IsRagdolling());

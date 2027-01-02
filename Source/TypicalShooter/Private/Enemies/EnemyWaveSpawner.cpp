@@ -5,6 +5,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyMaterializationComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "TimerManager.h"
 #include "TypicalShooter.h"
@@ -64,11 +65,11 @@ void AEnemyWaveSpawner::EndPlay(const EEndPlayReason::Type EndPlayReason)
 				Enemy->Destroy();
 			}
 		}
-		for (const TWeakObjectPtr<AEnemyCharacter>& Enemy : Uncounted)
+		for (const TWeakObjectPtr<AEnemyCharacter>& Companion : TakeCompanions())
 		{
-			if (Enemy.IsValid())
+			if (Companion.IsValid())
 			{
-				Enemy->Destroy();
+				Companion->Destroy();
 			}
 		}
 	}
@@ -97,7 +98,7 @@ void AEnemyWaveSpawner::StartNextWave()
 	++WavesStarted;
 	for (const FEnemyWaveEntry& Entry : Waves[WaveIndex].Enemies)
 	{
-		for (int32 Index = 0; Index < Entry.Count; ++Index)
+		for (int32 Index = 0; Index < Entry.Count && IsBelowLimit(Entry); ++Index)
 		{
 			SpawnEnemy(Entry.EnemyClass);
 		}
@@ -134,6 +135,20 @@ void AEnemyWaveSpawner::MarkCleared()
 	OnAllWavesCleared.Broadcast();
 }
 
+bool AEnemyWaveSpawner::IsBelowLimit(const FEnemyWaveEntry& Entry) const
+{
+	if (Entry.MaxAlive <= 0 || !Entry.EnemyClass)
+	{
+		return true;
+	}
+	int32 Living = 0;
+	for (TActorIterator<AEnemyCharacter> It(GetWorld(), Entry.EnemyClass); It; ++It)
+	{
+		Living += It->IsDead() ? 0 : 1;
+	}
+	return Living < Entry.MaxAlive;
+}
+
 void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass)
 {
 	if (!EnemyClass)
@@ -158,9 +173,9 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 
 void AEnemyWaveSpawner::Track(AEnemyCharacter* Enemy)
 {
-	if (Enemy && !Enemy->bCountsInWave)
+	if (Enemy && !Enemy->bFightsInGroup)
 	{
-		Uncounted.AddUnique(Enemy);
+		Companions.AddUnique(Enemy);
 	}
 	else if (Enemy && !Enemy->IsDead() && !Alive.Contains(Enemy))
 	{

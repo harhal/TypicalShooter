@@ -1,5 +1,5 @@
-// Tests of the centaur boss's model as authored (BossCentaur R31, R33, R35): the skinned body with its loose armour, colliders on
-// the bones, NeoPlasma containers for tanks, the ragdoll of the beaten.
+// Tests of the centaur boss's model as authored (BossCentaur R31, R33): the skinned body with its loose armour, colliders on
+// the bones, NeoPlasma containers for tanks. Its death: EnemiesCentaurDeathTest.cpp.
 
 #include "Misc/AutomationTest.h"
 
@@ -128,39 +128,6 @@ bool FEnemiesCentaurMeshTanksTest::RunTest(const FString& Parameters)
 	Body.F.Tick(0.1f);
 	TestTrue(TEXT("A core comes out of the beaten"), Right->TakeCore() != nullptr);
 	TestEqual(TEXT("One is left to see"), CountShown(*Right, true), 1);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurMeshRagdollTest, "TypicalShooter.Enemies.Centaur.Mesh.FallsDead", ShootingTest::Flags)
-bool FEnemiesCentaurMeshRagdollTest::RunTest(const FString& Parameters)
-{
-	const EnemiesCentaurMeshTest::FBody Body;
-	if (!Body.IsReady(*this))
-	{
-		return false;
-	}
-	const USkeletalMeshComponent* Mesh = Body.Boss->GetMesh();
-	const double Stood = Mesh->GetBoneLocation(TEXT("Body")).Z;
-	const auto GetGlow = [Mesh]()
-	{
-		float Glow = -1.f;
-		Mesh->GetMaterial(0)->GetScalarParameterValue(FName(TEXT("EmissiveStrength")), Glow);
-		return Glow;
-	};
-	TestTrue(TEXT("Its lights are on"), GetGlow() > 0.f);
-	Body.Boss->GetHealth()->Lose(Body.Boss->GetHealth()->GetMaxHealth());
-	Body.F.Tick(4.f);
-	TestTrue(TEXT("A ragdoll"), Mesh->IsAnySimulatingPhysics());
-	TestEqual(TEXT("Its lights went out"), GetGlow(), 0.f);
-	const FVector Lies = Mesh->GetBoneLocation(TEXT("Body"));
-	TestTrue(FString::Printf(TEXT("It fell (%.0f, stood %.0f)"), Lies.Z, Stood), Lies.Z < Stood - 30.0);
-	for (const TCHAR* Bone : {TEXT("Body"), TEXT("Torso"), TEXT("Head"), TEXT("Bucket"), TEXT("HindHoof_L")})
-	{
-		const FVector At = Mesh->GetBoneLocation(Bone);
-		TestTrue(FString::Printf(TEXT("%s lies on the floor with the rest (%s)"), Bone, *At.ToCompactString()), At.Z > -10.0 && FVector::Dist2D(At, Lies) < 450.0);
-	}
-	const UEnemyTankComponent* Tank = Body.GetTank(TEXT("TankLeft"));
-	TestTrue(TEXT("The tanks lie with it, whole"), !Tank->HasExploded() && FVector::Dist(Tank->GetComponentLocation(), Lies) < 200.0);
 	return true;
 }
 

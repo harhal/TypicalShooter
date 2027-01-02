@@ -11,6 +11,12 @@ class TYPICALSHOOTER_API UTestBodyDownListener : public UObject
 	GENERATED_BODY()
 
 public:
+	UPROPERTY()
+	int32 Falls = 0;
+
+	UFUNCTION()
+	void HandleFall() { ++Falls; }
+
 	UFUNCTION()
 	void HandleDown(const bool bInstant) { (bInstant ? Done : JustNow)++; }
 

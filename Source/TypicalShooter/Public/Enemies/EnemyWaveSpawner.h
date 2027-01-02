@@ -1,5 +1,6 @@
 // Spawns enemies in waves (server): the first wave after FirstWaveDelay, each next one WaveDelay after the whole current
-// wave died; after the last wave the list repeats, or (bLoopWaves off) the spawner is cleared.
+// wave died; after the last wave the list repeats, or (bLoopWaves off) the spawner is cleared. Enemies that do not fight in
+// the group (bFightsInGroup off) are companions of a wave: nobody waits for their death (BloodAndLeech R10a).
 
 #pragma once
 
@@ -21,6 +22,10 @@ struct TYPICALSHOOTER_API FEnemyWaveEntry
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wave", meta = (ClampMin = 1))
 	int32 Count = 1;
+
+	/** No more of this class live on the level at once, those left by other fights included; 0 = no limit. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wave", meta = (ClampMin = 0))
+	int32 MaxAlive = 0;
 };
 
 USTRUCT(BlueprintType)
@@ -96,6 +101,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Waves")
 	int32 GetAliveCount() const { return Alive.Num(); }
 
+	/** The living companions are the caller's from now on: they outlive this spawner. */
+	TArray<TWeakObjectPtr<AEnemyCharacter>> TakeCompanions() { return MoveTemp(Companions); }
+
 	/** Console variable TypicalShooter.Enemies.Waves: 0 = spawners that begin play start no waves (tests, debugging). */
 	static bool AreWavesEnabled();
 	static void SetWavesEnabled(bool bEnabled);
@@ -113,6 +121,8 @@ private:
 	bool IsLastWave() const { return !bLoopWaves && WaveIndex + 1 >= Waves.Num(); }
 	void MarkCleared();
 	void SpawnEnemy(TSubclassOf<AEnemyCharacter> EnemyClass);
+	/** Another of the entry's class may live on the level. */
+	bool IsBelowLimit(const FEnemyWaveEntry& Entry) const;
 	/** Count Enemy in the current wave (spawned here or summoned by one of the wave). */
 	void Track(AEnemyCharacter* Enemy);
 	void OnEnemySummoned(AEnemyCharacter* Summoner, AEnemyCharacter* Minion);
@@ -131,8 +141,7 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AEnemyCharacter>> Alive;
 
-	/** Came with the waves, but these do not wait for them (AEnemyCharacter::bCountsInWave). */
-	TArray<TWeakObjectPtr<AEnemyCharacter>> Uncounted;
+	TArray<TWeakObjectPtr<AEnemyCharacter>> Companions;
 
 	FOnEnemyWavesCleared AllWavesCleared;
 	bool bCleared = false;

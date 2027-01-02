@@ -104,13 +104,10 @@ public:
 	/** Server: there is no way to the target it chose; a type that chooses for itself may look for another one. */
 	virtual void SkipTarget(const AActor& Unreachable) {}
 
-	/** One of the group that fights the player: it has a role and waits for the attack token, a buffer may link it. */
+	/** One of the group that fights the player: it has a role and waits for the attack token, a buffer may link it, a wave
+	 *  is over only with its death. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
 	bool bFightsInGroup = true;
-
-	/** The wave it comes with goes on until it is dead; off: the wave does not wait for it. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
-	bool bCountsInWave = true;
 
 	/** Roles the coordinator may give this enemy; empty = any. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
@@ -165,8 +162,8 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
 	bool bBodyStays = false;
 
-	/** Seconds the dead body stays before it is destroyed. */
-	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01, EditCondition = "!bBodyStays"))
+	/** Seconds from the end of its fall until the dead body is destroyed and its remains lie there; of a body that stays: until they do. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
 	float DeathLifeSpan = 0.f;
 
 #if WITH_EDITOR
@@ -279,7 +276,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
 
-	/** Ragdoll of the body on death, pushed along the killing hit (locomotion R20). */
+	/** Off: a type dies by its own clip (DeathEffects R1); only those that still wait for a body of their own ragdoll (locomotion R20). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
 

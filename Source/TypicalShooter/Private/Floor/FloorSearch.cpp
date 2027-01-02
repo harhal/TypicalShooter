@@ -1,5 +1,6 @@
 #include "Floor/FloorSearch.h"
 
+#include "Algo/AllOf.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 
@@ -39,7 +40,8 @@ bool FloorSearch::FindAside(const UWorld& World, const FVector& From, const FVec
 	return !FloorSearchPrivate::TraceLevel(World, From, From + Aside, Wall) && Find(World, From + Aside, Reach, OutFloor);
 }
 
-FVector FloorSearch::FindRoomAside(const UWorld& World, const FVector& From, const FVector& Aside, const double Reach, const FRoom& Room)
+FVector FloorSearch::FindRoomAside(const UWorld& World, const FVector& From, const FVector& Aside, const double Reach, const FRoom& Room,
+	const TConstArrayView<FVector> Beside)
 {
 	FHitResult Under;
 	if (!Find(World, From, Reach, Under))
@@ -49,9 +51,13 @@ FVector FloorSearch::FindRoomAside(const UWorld& World, const FVector& From, con
 	for (int32 Try = Room.Tries; Try > 0; --Try)
 	{
 		const FVector Part = Aside * Try / Room.Tries;
-		FHitResult Floor;
-		if (FindAside(World, From, Part, Reach, Floor)
-			&& FloorSearchPrivate::HasRoom(World, From + Part, Aside.Rotation().Yaw, Under.ImpactPoint.Z, Reach, Room))
+		const auto IsFree = [&](const FVector& Place)
+		{
+			FHitResult Floor;
+			return FindAside(World, From, Place, Reach, Floor)
+				&& FloorSearchPrivate::HasRoom(World, From + Place, Aside.Rotation().Yaw, Under.ImpactPoint.Z, Reach, Room);
+		};
+		if (IsFree(Part) && Algo::AllOf(Beside, [&](const FVector& Other) { return IsFree(Part + Other); }))
 		{
 			return Part;
 		}

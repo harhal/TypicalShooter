@@ -17,6 +17,27 @@
 
 namespace EnemiesDeathPartsTest
 {
+	/** What a robot of its size must show. */
+	struct FRobotType
+	{
+		const TCHAR* Name; // of its type, or the path of a grey one's class
+		/** Enough for a heap. */
+		int32 Pieces;
+		/** A piece lower than this lies, cm over the floor. */
+		double Lies;
+		/** Its bone Top is still over StillUp while the first pieces drop, cm. */
+		const TCHAR* Top;
+		double StillUp;
+	};
+	const FRobotType RobotTypes[] = {{EnemyTypesTestContent::Enforcer, 25, 15.0, TEXT("head"), 45.0}, {EnemyTypesTestContent::ImpDrone, 12, 15.0, TEXT("body"), 15.0},
+		{EnemyTypesTestContent::ShooterPath, 25, 15.0, TEXT("head"), 45.0}, {EnemyTypesTestContent::GreyBossPath, 25, 15.0, TEXT("head"), 60.0},
+		{EnemyTypesTestContent::Scavenger, 25, 15.0, TEXT("head"), 45.0}, {TEXT("Leech"), 16, 3.0, TEXT("head"), 4.0}};
+
+	static UClass* LoadRobot(const TCHAR* Name)
+	{
+		return *Name == TEXT('/') ? LoadClass<AEnemyCharacter>(nullptr, Name) : EnemyTypesTestContent::LoadTypeClass(Name);
+	}
+
 	/** The longest way from one of Points to the nearest of Others, cm. */
 	static double FarthestFromAny(const TArray<FVector>& Points, const TArray<FVector>& Others)
 	{
@@ -34,12 +55,12 @@ namespace EnemiesDeathPartsTest
 	}
 
 	/** Pieces that lie while the rest is still in the body. */
-	static int32 CountOnFloor(const AEnemyCharacter& Robot)
+	static int32 CountOnFloor(const AEnemyCharacter& Robot, const double Lies)
 	{
 		int32 Count = 0;
 		for (const FVector& Place : PlacesOfPieces(Robot))
 		{
-			Count += Place.Z - Robot.GetMesh()->GetComponentLocation().Z < 15.0 ? 1 : 0;
+			Count += Place.Z - Robot.GetMesh()->GetComponentLocation().Z < Lies ? 1 : 0;
 		}
 		return Count;
 	}
@@ -49,9 +70,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesDeathPartsTest, "TypicalShooter.Enemies
 bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathPartsTest;
-	for (const TCHAR* Name : {EnemyTypesTestContent::Enforcer, EnemyTypesTestContent::Scavenger})
+	for (const FRobotType& Type : RobotTypes)
 	{
-		UClass* Class = EnemyTypesTestContent::LoadTypeClass(Name);
+		const TCHAR* Name = Type.Name;
+		UClass* Class = LoadRobot(Name);
 		if (!TestNotNull(Name, Class))
 		{
 			continue;
@@ -72,15 +94,15 @@ bool FEnemiesDeathPartsTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(FString::Printf(TEXT("%s: the plating is still on it"), Name), Robot->GetMesh()->IsVisible() && PlatingBurnt(*Robot) < 0.2f);
 		const int32 Pieces = ListPieces(*Robot).Num();
-		TestTrue(FString::Printf(TEXT("%s: it is %d pieces, enough for a heap"), Name, Pieces), Pieces >= 25);
+		TestTrue(FString::Printf(TEXT("%s: it is %d pieces, enough for a heap"), Name, Pieces), Pieces >= Type.Pieces);
 		F.Tick(0.15f);
 		TestTrue(FString::Printf(TEXT("%s: it takes fire while it still falls"), Name), PlatingBurnt(*Robot) > 0.f);
 		F.Tick(0.35f);
-		const double Head = Robot->GetMesh()->GetBoneLocation(TEXT("head")).Z - Robot->GetMesh()->GetComponentLocation().Z;
-		const int32 Dropped = CountOnFloor(*Robot);
-		TestTrue(FString::Printf(TEXT("%s: pieces drop out while it falls, %d of %d lie, its head is %.0f cm high"), Name, Dropped, Pieces, Head),
-			Dropped >= Pieces / 8 && Dropped < Pieces / 2 && Head > 45.0);
-		F.Tick(1.1f);
+		const double Top = Robot->GetMesh()->GetBoneLocation(Type.Top).Z - Robot->GetMesh()->GetComponentLocation().Z;
+		const int32 Dropped = CountOnFloor(*Robot, Type.Lies);
+		TestTrue(FString::Printf(TEXT("%s: pieces drop out while it falls, %d of %d lie, it is %.0f cm high"), Name, Dropped, Pieces, Top),
+			Dropped >= Pieces / 8 && Dropped < Pieces / 2 && Top > Type.StillUp);
+		F.Tick(Robot->GetLifeSpan() - 0.5f);
 		TestTrue(FString::Printf(TEXT("%s: the pieces fell, top %.0f cm"), Name, TopOfPieces(*Robot)), ShowsParts(*Robot) && TopOfPieces(*Robot) < 50.0);
 		F.Tick(Robot->GetLifeSpan() - 0.1f);
 		TestEqual(FString::Printf(TEXT("%s: the plating is gone before the body is"), Name), PlatingBurnt(*Robot), 1.f);
