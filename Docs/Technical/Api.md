@@ -129,8 +129,9 @@ C++ хранит состояние и правила, поведение пиш
   `ALevelShopOffer`: события `OnSold`, `OnTileStateChanged`; `SetOffer` до `FinishSpawning`.
 - `ALevelElevatorCab`: `StartRide` — сервер, `OnRideChanged`, `GetShaftScroll`. `ALevelExit`: команда `RequestUse`, события
   `OnUsed`, `OnDestinationChanged`, `OnTileStateChanged`, `OnWaitingChanged`. `UHudStyleLibrary::GetHudColor` — палитра HUD для графов.
-- `ALevelKeyCard`: `GetStates()` — его источник приносит карту, а к нему привязывают то, что карта открывает; `GetCardState`, событие
-  `OnCardStateChanged`.
+- `ALevelKeyCard`: сервер — `HangOn(крепление, пол арены)` до `FinishSpawning`, `Fall`, `Take`; `GetStates()` — к нему привязывают то, что карта открывает; `GetCardState`,
+  событие `OnCardStateChanged`. `UKeyCardMountComponent`: `GetLetGoDelegate` — босс отпускает карту (может сказать повторно), `FindIn(класс)` — есть ли крепление.
+  `KeyCardLanding::Find` — место на полу арены (`ALevelArena::GetCardFloor`), всегда что-то возвращает.
 - `ULevelTilePartsLibrary::ShowParts` (узел `Show Parts`) — показать или убрать всё, что висит под компонентом, вместе с коллизией.
 - `ULevelTilePartsLibrary::ShowMaterial` (узел `Show Material`) — материал в цветах темы уровня; в C++ то же делает `FLevelThemeColors::ApplyTo`.
 - `LevelObjectLamps` — ряды ламп блюпринта: `ShowState` (своё состояние), `FollowSources` (питание), `GetStateRows`, `GetPowerRows`.

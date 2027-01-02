@@ -167,6 +167,7 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 		Enemy->AppearInCircle();
 		Enemy->FinishSpawning(Transform);
 		Enemy->ArriveInWave(*this);
+		EnemySpawned.Broadcast(*Enemy);
 	}
 	Track(Enemy);
 }
