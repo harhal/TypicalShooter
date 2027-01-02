@@ -98,7 +98,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	ALevelExit* Exit = Builder->GetExits()[0];
-	TestFalse(TEXT("The main exit waits for the key card (BossArena R12)"), Exit->IsOpen());
+	TestTrue(TEXT("A level without a run has no boss and no key card: the main exit works at once (BossArena R18)"), Exit->IsOpen());
 	TestEqual(TEXT("It stands in the main exit elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()),
 		Layout.GetElevatorCell(Layout.MainExit));
 

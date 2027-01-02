@@ -74,6 +74,9 @@ public:
 	/** Every machine: nobody runs into the dead body; while it falls only the level stops it. */
 	void RemoveCollision() const;
 
+	/** Server, once it is down: where what is left of it comes to lie, the heaps of scrap and the tanks. */
+	TArray<FVector> FindRemainsPlaces() const;
+
 	/** Server: the body goes away. */
 	void LeaveRemains() const;
 
@@ -93,6 +96,7 @@ private:
 	void LieDown();
 	/** To, in the body's own axes, in the world. */
 	FVector TurnToWorld(const FVector2D& To) const;
+	TArray<FVector> FindHeapPlaces() const;
 	void LeaveBesideBody();
 
 	UFUNCTION()

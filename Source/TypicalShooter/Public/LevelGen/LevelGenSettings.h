@@ -124,11 +124,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 1))
 	int32 SlotObjectSeedRange = 1;
 
-	/** The key to the exits a beaten boss leaves (BossArena R7). */
+	/** The key to the exits a boss wears (BossArena R7a). */
 	UPROPERTY(Config, EditAnywhere, Category = "Rewards")
 	TSoftClassPtr<ALevelKeyCard> KeyCardClass;
-
-	/** Where it stands beside the boss's reward, in the frame of its point (+X the way it faces). */
-	UPROPERTY(Config, EditAnywhere, Category = "Rewards", meta = (Units = "cm"))
-	FVector KeyCardOffset = FVector::ZeroVector;
 };

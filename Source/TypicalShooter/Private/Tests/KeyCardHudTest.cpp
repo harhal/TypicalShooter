@@ -36,6 +36,8 @@ bool FKeyCardHudFollowsCardTest::RunTest(const FString& Parameters)
 	Presenter->SetView(View);
 	Presenter->SetModel(Model);
 	ALevelKeyCard* Card = Fixture.World->SpawnActor<AKeyCardTestCard>();
+	Card->Fall(FVector::ZeroVector, 0.0);
+	Fixture.Tick(1.f);
 	TestTrue(TEXT("The card lies there: nothing to show"), Card->GetCardState() == ELevelKeyCardState::Lying && !View->Shown.Last());
 
 	IPlayerInteractive::Execute_Interact(Card, EInteractionType::PickUp);
@@ -51,7 +53,7 @@ bool FKeyCardHudFollowsCardTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The next level's card changes nothing while the taken one is here"), View->Shown.Last());
 	Card->Destroy();
 	TestFalse(TEXT("Gone with its level"), View->Shown.Last());
-	IPlayerInteractive::Execute_Interact(Next, EInteractionType::PickUp);
+	Next->Take();
 	TestTrue(TEXT("The next one shows again"), View->Shown.Last());
 	Presenter->SetModel(nullptr);
 	TestFalse(TEXT("Without a model: nothing"), View->Shown.Last());
