@@ -168,8 +168,8 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
 	bool bBodyStays = false;
 
-	/** Seconds the dead body stays before it is destroyed. */
-	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01, EditCondition = "!bBodyStays"))
+	/** Seconds from the end of its fall until the dead body is destroyed and its remains lie there; of a body that stays: until they do. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
 	float DeathLifeSpan = 0.f;
 
 #if WITH_EDITOR
@@ -282,7 +282,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
 
-	/** Ragdoll of the body on death, pushed along the killing hit (locomotion R20). */
+	/** Off: a type dies by its own clip (DeathEffects R1); only those that still wait for a body of their own ragdoll (locomotion R20). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
 

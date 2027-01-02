@@ -1,7 +1,6 @@
 #include "Enemies/Types/EnemyBuffer.h"
 
 #include "AbilitySystemComponent.h"
-#include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyLinkAbility.h"
@@ -28,10 +27,9 @@ AEnemyBuffer::AEnemyBuffer()
 	Emitter->Kind = EEnemyWeakSpotKind::Core;
 	Emitter->MarkerColor = EHudColor::Danger;
 
-	// Its own textures, a death clip instead of a ragdoll.
+	// Its own textures.
 	Body = CastChecked<UBufferBodyComponent>(GetBodyHits());
 	GetLook()->bTintBodyMesh = false;
-	GetDeathRagdoll()->bRagdollOnDeath = false;
 
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;

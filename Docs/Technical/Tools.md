@@ -32,7 +32,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 ## Настройки проекта
 Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Balance Lab, Balance Lab Look, Character Stats, Combat HUD, Difficulty Level, Editor Look, Enemy Coordination, Enemy Level,
 Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
-Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Cells, Item Editor, Item Info, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Materialization, Meta Progress, NeoPlasma, Push and Stun, Shooting, Shop, State Indicators, Story, Weapon Smoke.
+Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Cells, Item Editor, Item Info, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Materialization, Meta Progress, NeoPlasma, Push and Stun, Service Robots, Shooting, Shop, State Indicators, Story, Weapon Smoke.
 
 Сеть: `NetClientTicksPerSecond=1000` в `Config/DefaultEngine.ini` — сервер обслуживает всех клиентов каждый кадр. С движковыми 200 неподвижный
 объект мог не дойти до вошедшего позже; ловит `NeoPlasma.Container.Replicates`.
@@ -93,6 +93,9 @@ $uq = "$env:LOCALAPPDATA\UnrealQueue\uq.ps1"        # из Git Bash: powershell 
 ## Unreal MCP
 Управление открытым редактором из Claude Code: сервер `http://127.0.0.1:8000/mcp`, запускается вместе с редактором. Приёмы и
 грабли — раздел «Editing assets through Unreal MCP» в [CLAUDE.md](../../CLAUDE.md).
+
+Чтение графа (`read_graph_dsl`) меняет блюпринт: редактор считает его несохранённым, а у каждого узла «Assign On...» появляется лишнее событие `<Событие>_Event_0`, ни с чем не соединённое. После одного только чтения блюпринт
+не сохраняют («Don't Save»), а перед сохранением правки такие события удаляют. За врагами следит `TypicalShooter.Enemies.Blueprints.*`.
 
 ## Купленные паки
 В git попадает только используемая часть пака:

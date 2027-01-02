@@ -26,7 +26,7 @@ bool UEnemyLungeAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* In
 {
 	const AEnemyCyberDog* Dog = Cast<AEnemyCyberDog>(&Enemy);
 	const bool bArriving = Dog && Dog->GetMeleeState() == EEnemyMeleeState::Arrive;
-	return InTarget && !Enemy.IsDead() && !bArriving && FVector::Dist2D(Enemy.GetActorLocation(), InTarget->GetActorLocation()) <= Range
+	return InTarget && InTarget->IsA<APawn>() && !Enemy.IsDead() && !bArriving && FVector::Dist2D(Enemy.GetActorLocation(), InTarget->GetActorLocation()) <= Range
 		&& IsWayFree(Enemy, *InTarget);
 }
 
@@ -75,14 +75,32 @@ void UEnemyLungeAbility::Bite()
 		return;
 	}
 	Dog->SetMeleeState(EEnemyMeleeState::Recover, RecoverTime);
-	AActor* Bitten = GetTarget();
-	const bool bBites = Bitten && EnemyMeleeBite::CanBite(Dog->GetActorLocation(), LungeDirection, Bitten->GetActorLocation(), BiteReach, BiteHalfAngle);
-	if (IShotDamageReceiver* Receiver = bBites ? IShotDamageReceiver::FindOnActor(Bitten) : nullptr)
+	if (AActor* Bitten = FindBitten(*Dog))
 	{
-		FShotDamage Damage;
-		Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, BiteDamage * GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(Dog->GetEnemyLevel()));
-		Damage.Instigator = Dog;
-		Receiver->ReceiveShotDamage(Damage, FHitResult());
+		Hurt(*Bitten, BiteDamage);
+	}
+}
+
+AActor* UEnemyLungeAbility::FindBitten(const AEnemyCharacter& Enemy) const
+{
+	AActor* Wanted = GetTarget();
+	return Wanted && IsBeforeJaws(Enemy, Wanted->GetActorLocation()) ? Wanted : nullptr;
+}
+
+bool UEnemyLungeAbility::IsBeforeJaws(const AEnemyCharacter& Enemy, const FVector& Place) const
+{
+	return EnemyMeleeBite::CanBite(Enemy.GetActorLocation(), LungeDirection, Place, BiteReach, BiteHalfAngle);
+}
+
+void UEnemyLungeAbility::Hurt(AActor& Bitten, const float Damage) const
+{
+	AEnemyCharacter* Enemy = GetEnemy();
+	if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(&Bitten))
+	{
+		FShotDamage Shot;
+		Shot.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage * GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(Enemy->GetEnemyLevel()));
+		Shot.Instigator = Enemy;
+		Receiver->ReceiveShotDamage(Shot, FHitResult());
 	}
 }
 

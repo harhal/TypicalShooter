@@ -58,6 +58,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
+	DeathRagdoll->bRagdollOnDeath = false; // each type has its own death
 	Death = CreateDefaultSubobject<UEnemyDeathComponent>(TEXT("Death"));
 	Materialization = CreateDefaultSubobject<UEnemyMaterializationComponent>(TEXT("Materialization"));
 	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
@@ -308,7 +309,14 @@ void AEnemyCharacter::Die()
 		OwnController->StopMovement();
 	}
 	DetachFromControllerPendingDestroy();
-	SetLifeSpan(bBodyStays ? 0.f : FallTime + DeathLifeSpan);
+	if (bBodyStays)
+	{
+		Death->LeaveRemainsIn(FallTime + DeathLifeSpan);
+	}
+	else
+	{
+		SetLifeSpan(FallTime + DeathLifeSpan);
+	}
 	if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
 	{
 		Director->Unregister(this);
@@ -357,9 +365,9 @@ EDataValidationResult AEnemyCharacter::IsDataValid(FDataValidationContext& Conte
 	{
 		Context.AddError(INVTEXT("The enemy cannot walk: Character Movement -> Max Walk Speed."));
 	}
-	if (!bBodyStays && DeathLifeSpan <= 0.f)
+	if (DeathLifeSpan <= 0.f)
 	{
-		Context.AddError(INVTEXT("The dead body never goes away: Death Life Span, or Body Stays."));
+		Context.AddError(INVTEXT("Nothing says when the dead body goes away or leaves its remains: Death Life Span."));
 	}
 	if (Death->Composition == EEnemyComposition::None)
 	{

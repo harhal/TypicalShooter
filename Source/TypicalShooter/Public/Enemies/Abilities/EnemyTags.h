@@ -19,6 +19,9 @@ namespace EnemyTags
 	/** The imp drone has taken off (enemy tactics R15): its tree does not sneak any more. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Flying);
 
+	/** A service robot has a reason to attack (service robots R8, R9): its tree does not work any more. */
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Hostile);
+
 	/** Asset tags of the abilities, by which the trees and the enemies' own code find them. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Ritual);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Mark);
@@ -34,6 +37,8 @@ namespace EnemyTags
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_HostLeap);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_TieSting);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_TieNip);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Dock);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Shred);
 
 	/** The pauses between their uses. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown_Ritual);

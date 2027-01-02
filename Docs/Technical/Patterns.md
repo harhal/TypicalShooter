@@ -25,9 +25,10 @@
 | Подкласс-песочница | `UEnemyAbility` и абилки типов: `CanReach`, `OnStarted`, `OnEnded`, `TickUse`; `UItemAbility` — абилки предметов | у видов разное поведение на общих операциях | [Subclass Sandbox](https://gameprogrammingpatterns.com/subclass-sandbox.html) |
 | Посредник | `UEnemyDirectorSubsystem` и `FEnemyGroupCoordinator` | группа согласует действия, не зная друг о друге | [Mediator](https://refactoring.guru/design-patterns/mediator) |
 | Состояние | `ST_Enemy_*` (StateTree), выводимое состояние `ULevelStateComponent` | поведение явно делится на режимы | [State](https://gameprogrammingpatterns.com/state.html) |
+| Умное место (Smart Object) | место в отсеке станции: `FBayClaim` ищет ближайшее, занимает, освобождает; принять ли груз, решает `ICargoReceiver` | несколько AI делят места, и место само знает, кому подходит | своё, плагин SmartObjects |
 | Пакет изменений (RAII) | `UInventoryComponent::FScopedLayoutBatch` | несколько правок = одно событие | своё |
 
 Способности, атрибуты и эффекты строятся на GAS: [GASDocumentation](https://github.com/tranek/GASDocumentation).
 
 ---
-_Сверено с кодом: 2026-12-31_
+_Сверено с кодом: 2027-01-02_

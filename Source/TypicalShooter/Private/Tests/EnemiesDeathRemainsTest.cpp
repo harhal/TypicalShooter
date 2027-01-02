@@ -14,6 +14,7 @@
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Tests/ScrapTestFixture.h"
+#include "Tests/TestBodyDownListener.h"
 
 namespace EnemiesDeathRemainsTest
 {
@@ -75,8 +76,13 @@ bool FEnemiesDeathFallsTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
 	AEnemyCharacter* Enemy = Spawn(F, EEnemyComposition::Robot, FVector(0.0, 0.0, 300.0));
+	UTestBodyDownListener* Heard = NewObject<UTestBodyDownListener>(Enemy);
+	Enemy->GetDeath()->OnFall.AddUniqueDynamic(Heard, &UTestBodyDownListener::HandleFall);
+	TestFalse(TEXT("Alive it does not fall"), Enemy->GetDeath()->IsFalling());
 	KillInTheAir(F, *Enemy);
 	TestFalse(TEXT("Dead in the air it is not down yet"), Enemy->GetDeath()->IsDown());
+	TestTrue(TEXT("... it falls"), Enemy->GetDeath()->IsFalling());
+	TestEqual(TEXT("... and that is told once"), Heard->Falls, 1);
 	TestEqual(TEXT("Nobody runs into it"), Enemy->GetCapsuleComponent()->GetCollisionResponseToChannel(ECC_Pawn), ECR_Ignore);
 	const TWeakObjectPtr<AEnemyCharacter> Body = Enemy;
 	for (int32 Step = 0; Step < 120 && Body.IsValid() && !Body->GetDeath()->IsDown(); ++Step)
@@ -88,6 +94,7 @@ bool FEnemiesDeathFallsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TestTrue(TEXT("... on the floor"), FMath::Abs(FeetOf(*Enemy)) < 5.0);
+	TestFalse(TEXT("... and falls no more"), Enemy->GetDeath()->IsFalling());
 	TestEqual(TEXT("No collision any more"), Enemy->GetCapsuleComponent()->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 	F.Tick(0.4f);
 	TestTrue(TEXT("Its time on the floor counts from the landing"), Body.IsValid());

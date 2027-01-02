@@ -52,6 +52,26 @@ bool FScrapPilesFreePlaceTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScrapPilesHeapsOfOneTest, "TypicalShooter.Scrap.Piles.HeapsOfOneBodyMayTouch", ShootingTest::Flags)
+bool FScrapPilesHeapsOfOneTest::RunTest(const FString& Parameters)
+{
+	const ScrapTest::FScene S;
+	const double Near = 0.5 * ScrapTest::FSettingsScope::Get().FreeDistance;
+	const TArray<FVector> Places = {FVector(0.0, 0.0, 50.0), FVector(Near, 0.0, 50.0), FVector(0.0, Near, 50.0)};
+	TestTrue(TEXT("They fall on the floor"), S.Scrap().LeaveHeaps(3.f, Places, 0.0));
+	const TArray<AScrapPile*> Heaps = S.Scrap().GetPiles();
+	if (TestEqual(TEXT("A full heap at every place"), S.Amounts(), TArray<float>({1.f, 1.f, 1.f})))
+	{
+		for (int32 Index = 0; Index < Places.Num(); ++Index)
+		{
+			TestTrue(FString::Printf(TEXT("Heap %d lies right there"), Index), FVector::Dist2D(Heaps[Index]->GetActorLocation(), Places[Index]) < 1.0);
+		}
+	}
+	S.Scrap().LeaveHeaps(1.f, {FVector(-Near, 0.0, 50.0)}, 0.0);
+	TestTrue(TEXT("Scrap of another body goes aside"), FVector::Dist2D(S.Scrap().GetPiles().Last()->GetActorLocation(), Places[0]) > Near + 1.0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScrapPilesWallTest, "TypicalShooter.Scrap.Piles.RestStaysInTheRoom", ShootingTest::Flags)
 bool FScrapPilesWallTest::RunTest(const FString& Parameters)
 {

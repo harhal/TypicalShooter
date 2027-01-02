@@ -206,10 +206,22 @@ C++ хранит состояние и правила, поведение пиш
 
 ## Хлам — `Scrap/`
 - `UScrapPileSubsystem::Leave(количество, откуда, поворот)` — сервер: хлам падает на пол, доливает груды рядом, из остатка делает новые. `false` — пола нет. 1 — полная груда. `GetPiles` — что лежит.
+- `UScrapPileSubsystem::LeaveHeaps(количество, места, поворот)` — сервер: хлам одного тела поровну по нескольким местам; свои груды могут касаться друг друга, чужие раздвигаются. Не легла ни одна — `false`.
 - `AScrapPile::GetAmount` — на любой машине; `Take(сколько)` — сервер: забрать до стольких, отвечает, сколько вышло; пустая груда пропадает сама, ссылку после этого не держать.
+- `UEnemyDeathComponent::OnFall` — на каждой машине: убит в воздухе и падает; потом придёт `OnDown`. Кто подписался поздно, спрашивает `IsFalling`, `IsDown`.
 - Сколько хлама в роботе — `UEnemyDeathComponent::Scrap`. Где ляжет его груда — `FallsTo` (от места робота, в его осях); `GetFallShift` — на любой машине после `OnDown`: насколько тело за время падения должно съехать из-за стены или края.
+- `HeapsAside` — ещё места груд: `Scrap` делится поровну между ними и `FallsTo`. `OnRemainsLeft` / `AreRemainsLeft` — на каждой машине: груды легли, а тело осталось (`bBodyStays`), его вид пора убрать.
+- `UEnemyTankComponent::LiesAt` — где бак ложится после смерти хозяина; `SlideAside(Share)` сдвигает его туда от места в клипе, `GetFallShift` — на сколько (считает сервер).
 - `FloorSearch::FindRoomAside(мир, откуда, куда, глубина, место)` — какую часть пути можно пройти, чтобы там был тот же пол и хватало места.
 - [DeathEffects.md](../Features/DeathEffects.md)
+
+## Переработка — `Recycling/`
+- `UCargoComponent::Add(вид, количество)` — сервер: сколько влезло; `TakeAll` опустошает. `GetChangedDelegate` — на всех машинах.
+- `ICargoReceiver` — куда сдают груз: `Accepts`, `IsFree`, `Absorb(робот)` (сервер; `false` — не взял), место отсека и въезда. Робот после `Absorb` принадлежит приёмнику.
+- `ARecyclingStation`: события блюпринта `OnProcessingStarted(прошло, bInstant)`, `OnProcessingFinished`, `OnRunsLeftChanged` — на всех машинах; `IsLocked`, `GetRunsLeft`, `GetTray` (сервер).
+- `UServiceRobotComponent::ChooseStation(груз)` — сервер: куда идти сдавать, `nullptr` — некуда или уже ждёт рядом; `LeaveStation` освобождает место; `GetDockPhase` — для анимации.
+- `UServiceRobotAlertComponent` (`Enemies/ServiceRobots/`): `Provoke(игрок)` — сервер: робот и роботы рядом обижены; `IsAttacking` — на всех машинах, `GetAttackingChangedDelegate` сообщает о смене; `GetFoe` — сервер.
+- `UCargoCellsComponent` показывает груз мешами владельца сам; `UGivenBonesSubsystem::HasBone(человек)` / `TakeBone` — сервер: одна кость с человека за уровень, у игрока — и после новой жизни.
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
