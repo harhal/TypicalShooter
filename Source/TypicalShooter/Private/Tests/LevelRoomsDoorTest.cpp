@@ -5,8 +5,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/DefaultPawn.h"
+#include "NavAreas/NavArea_Null.h"
 #include "LevelDoorTestContent.h"
 
 namespace LevelRoomsDoorTest
@@ -44,6 +46,26 @@ bool FLevelRoomsDoorAutoTest::RunTest(const FString& Parameters)
 	Pawn->SetActorLocation(FVector(100.f, 0.f, 90.f + 2000.f));
 	Fixture.Tick(0.5f);
 	TestFalse(TEXT("A pawn on another layer does not open it"), Door->IsOpen());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsDoorNavmeshTest, "TypicalShooter.LevelRooms.Door.Navmesh", LevelRoomsDoorTest::Flags)
+bool FLevelRoomsDoorNavmeshTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsDoorTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const auto CutsNavmesh = [](const ALevelDoor& Door)
+	{
+		const UBoxComponent* Doorway = Door.FindComponentByClass<UBoxComponent>();
+		return Doorway && Doorway->IsNavigationRelevant() && Doorway->GetDesiredAreaClass() == UNavArea_Null::StaticClass();
+	};
+	ALevelDoor* Arena = SpawnDoor(*Fixture.World, ELevelDoorState::Arena);
+	TestFalse(TEXT("Shut, but it opens to who comes: there is a way"), CutsNavmesh(*Arena));
+	Arena->SetArenaLocked(true);
+	TestTrue(TEXT("Sealed by a fight: no way"), CutsNavmesh(*Arena));
+	Arena->SetArenaLocked(false);
+	TestFalse(TEXT("After the fight there is one again"), CutsNavmesh(*Arena));
+	TestTrue(TEXT("Without power: no way"), CutsNavmesh(*SpawnDoor(*Fixture.World, ELevelDoorState::Mechanism, FVector(0.f, 1000.f, 0.f))));
 	return true;
 }
 

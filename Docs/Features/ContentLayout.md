@@ -23,7 +23,7 @@
 - R5. `Docs/ContentLayout.md` описывает раскладку и обновляется в конце каждой фичи перед PR (`feature-workflow`).
 - R6. Остальной контент — по той же схеме в `<Домен>/<Тип>/Common/Common/Common`: `Items` (предметы, лут, иконки), `UI`,
   `Characters` (манекены, анимации, персонаж игрока), `Weapons`, `Input`, `Framework` (режим игры, контроллер),
-  `Prototyping` (шаблонные серые меши и материалы); собака — в `Enemies`; купленный пак — `ThirdParty/PA_UrbanCity` со
+  `Prototyping` (шаблонные серые меши и материалы); купленный пак — `ThirdParty/PA_UrbanCity` со
   своей структурой — тестом не проверяется; генераторы `ApplyInputContent` / `ImportHudAssets` /
   `ApplyPowerSourcesContent` на новых путях.
 

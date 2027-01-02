@@ -28,6 +28,10 @@ int32 TileStateNeeds::ForExit()
 
 int32 TileStateNeeds::ForSlotObject(const ELevelSlotKind Kind)
 {
+	if (Kind == ELevelSlotKind::Station)
+	{
+		return 0;
+	}
 	if (Kind == ELevelSlotKind::ShopOffer)
 	{
 		// Awaits its payment.

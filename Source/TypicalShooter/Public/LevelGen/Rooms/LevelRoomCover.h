@@ -23,6 +23,9 @@ namespace LevelRooms
 	/** PlaceCover over the layout's structure alone (LevelCellOccupancy::ClaimStructure). */
 	TYPICALSHOOTER_API void PlaceCover(FLevelRoomLayout& Layout, const FLevelCoverParams& Params);
 
+	/** Cells cover keeps clear of: both cells of a door (bDoors), rewards, mechanisms, both ends of a ramp. */
+	TYPICALSHOOTER_API TSet<FLevelCell> GetCellsKeptClear(const FLevelRoomLayout& Layout, bool bDoors = true);
+
 	/** Cells a cover piece takes: its own (TileOccupancy R3). */
 	TYPICALSHOOTER_API TArray<FLevelCell> GetCoverCells(const FLevelCoverSpot& Spot);
 

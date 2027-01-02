@@ -14,7 +14,7 @@
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Abilities/EnemyTieStingAbility.h"
 #include "Enemies/Types/EnemyCaster.h"
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "GameFramework/Character.h"
@@ -122,7 +122,6 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabSurvivalEnemyTypesTest, "TypicalShoo
 bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabEnemyTypesTest;
-	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog), 100.f, 6.f);
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger), 100.f, 6.f);
 	// Its flight weaves: the dash is a little shorter or longer.
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f); // the blast, then the pool

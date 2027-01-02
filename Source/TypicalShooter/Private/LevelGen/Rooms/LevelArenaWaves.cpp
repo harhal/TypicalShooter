@@ -52,14 +52,22 @@ namespace LevelArenaWavesPrivate
 		return Index == INDEX_NONE ? nullptr : Affordable[Index];
 	}
 
-	void AddEnemy(FEnemyWave& Wave, const TSubclassOf<AEnemyCharacter> Class)
+	/** Who takes the places of Enemy beyond its limit: one without a limit for the same money. */
+	TSubclassOf<AEnemyCharacter> PickSubstitute(const TArray<const FLevelEncounterEnemy*>& Pool, const FLevelEncounterEnemy& Enemy, FRandomStream& Stream)
 	{
-		if (FEnemyWaveEntry* Entry = Wave.Enemies.FindByPredicate([Class](const FEnemyWaveEntry& E) { return E.EnemyClass == Class; }))
+		const FLevelEncounterEnemy* Substitute = PickAffordable(
+			Pool.FilterByPredicate([](const FLevelEncounterEnemy* Other) { return Other->MaxAlive <= 0; }), CostOf(Enemy), Stream);
+		return Substitute ? Substitute->EnemyClass : nullptr;
+	}
+
+	void AddEnemy(FEnemyWave& Wave, const FLevelEncounterEnemy& Enemy, const TArray<const FLevelEncounterEnemy*>& Pool, FRandomStream& Stream)
+	{
+		if (FEnemyWaveEntry* Entry = Wave.Enemies.FindByPredicate([&Enemy](const FEnemyWaveEntry& E) { return E.EnemyClass == Enemy.EnemyClass; }))
 		{
 			++Entry->Count;
 			return;
 		}
-		Wave.Enemies.Add({Class, 1});
+		Wave.Enemies.Add({Enemy.EnemyClass, 1, Enemy.MaxAlive, Enemy.MaxAlive > 0 ? PickSubstitute(Pool, Enemy, Stream) : nullptr});
 	}
 
 	FEnemyWave RollWave(const TArray<const FLevelEncounterEnemy*>& Pool, float Budget, const int32 MaxEnemies, FRandomStream& Stream)
@@ -73,13 +81,13 @@ namespace LevelArenaWavesPrivate
 			{
 				break;
 			}
-			AddEnemy(Wave, Enemy->EnemyClass);
+			AddEnemy(Wave, *Enemy, Pool, Stream);
 			Budget -= CostOf(*Enemy);
 			++Count;
 		}
 		if (Count == 0)
 		{
-			AddEnemy(Wave, Cheapest(Pool)->EnemyClass);
+			AddEnemy(Wave, *Cheapest(Pool), Pool, Stream);
 		}
 		return Wave;
 	}
@@ -90,7 +98,7 @@ namespace LevelArenaWavesPrivate
 		{
 			if (Companion.EnemyClass && Companion.MinLevel <= Level)
 			{
-				Wave.Enemies.Add({Companion.EnemyClass, Companion.Count, Companion.MaxAlive});
+				Wave.Enemies.Add({Companion.EnemyClass, Companion.Count, Companion.MaxAlive, nullptr, true});
 			}
 		}
 	}

@@ -11,6 +11,7 @@
 #include "LevelGen/States/LevelObjectLamps.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Misc/DataValidation.h"
+#include "NavAreas/NavArea_Null.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
@@ -29,6 +30,8 @@ ALevelDoor::ALevelDoor()
 	Doorway = CreateDefaultSubobject<UBoxComponent>(TEXT("Doorway"));
 	Doorway->SetupAttachment(RootComponent);
 	LevelPawnZone::SetUp(*Doorway);
+	Doorway->bDynamicObstacle = true;
+	Doorway->SetAreaClassOverride(UNavArea_Null::StaticClass());
 	Approach = CreateDefaultSubobject<USphereComponent>(TEXT("Approach"));
 	Approach->SetupAttachment(RootComponent);
 	LevelPawnZone::SetUp(*Approach);
@@ -61,6 +64,7 @@ void ALevelDoor::BeginPlay()
 	});
 	ApplyRules();
 	UpdateLamps();
+	UpdateNavmesh();
 	NotifyBlueprint(true);
 	bAppeared = true;
 }
@@ -226,6 +230,7 @@ void ALevelDoor::OnRep_Door()
 void ALevelDoor::Refresh()
 {
 	UpdateLamps();
+	UpdateNavmesh();
 	if (bAppeared)
 	{
 		NotifyBlueprint(false);
@@ -263,6 +268,11 @@ void ALevelDoor::OnTileStateChanged_Implementation(ETileState NewState, bool bIn
 
 void ALevelDoor::OnBecameDestructible_Implementation()
 {
+}
+
+void ALevelDoor::UpdateNavmesh()
+{
+	Doorway->SetCanEverAffectNavigation(!CanOpen());
 }
 
 void ALevelDoor::UpdateLamps()

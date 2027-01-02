@@ -23,9 +23,17 @@ struct TYPICALSHOOTER_API FEnemyWaveEntry
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wave", meta = (ClampMin = 1))
 	int32 Count = 1;
 
-	/** No more of this class live on the level at once, those left by other fights included; 0 = no limit. */
+	/** No more of this class live at once among this spawner's enemies (its arena's, see GiveCompanions); 0 = no limit. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wave", meta = (ClampMin = 0))
 	int32 MaxAlive = 0;
+
+	/** Comes in the place of each one beyond MaxAlive; none = the place stays empty. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wave")
+	TSubclassOf<AEnemyCharacter> Substitute;
+
+	/** MaxAlive counts everyone of the class on the level, those left by other fights included. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wave")
+	bool bLimitOnWholeLevel = false;
 };
 
 USTRUCT(BlueprintType)
@@ -40,6 +48,7 @@ struct TYPICALSHOOTER_API FEnemyWave
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnemyWaveStarted, int32, WaveIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEnemyWavesCleared);
 DECLARE_MULTICAST_DELEGATE(FOnEnemyWavesCleared);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnWaveEnemySpawned, AEnemyCharacter&);
 
 UCLASS()
 class TYPICALSHOOTER_API AEnemyWaveSpawner : public AActor
@@ -88,6 +97,9 @@ public:
 
 	FOnEnemyWavesCleared& GetAllWavesClearedDelegate() { return AllWavesCleared; }
 
+	/** An enemy of a wave stands there; not for the summoned ones. */
+	FOnWaveEnemySpawned& GetEnemySpawnedDelegate() { return EnemySpawned; }
+
 	UFUNCTION(BlueprintPure, Category = "Waves")
 	bool IsCleared() const { return bCleared; }
 
@@ -103,6 +115,9 @@ public:
 
 	/** The living companions are the caller's from now on: they outlive this spawner. */
 	TArray<TWeakObjectPtr<AEnemyCharacter>> TakeCompanions() { return MoveTemp(Companions); }
+
+	/** Left by earlier fights of the same place: this spawner's from now on, its limits count them. */
+	void GiveCompanions(TArray<TWeakObjectPtr<AEnemyCharacter>>&& Left) { Companions.Append(MoveTemp(Left)); }
 
 	/** Console variable TypicalShooter.Enemies.Waves: 0 = spawners that begin play start no waves (tests, debugging). */
 	static bool AreWavesEnabled();
@@ -121,7 +136,7 @@ private:
 	bool IsLastWave() const { return !bLoopWaves && WaveIndex + 1 >= Waves.Num(); }
 	void MarkCleared();
 	void SpawnEnemy(TSubclassOf<AEnemyCharacter> EnemyClass);
-	/** Another of the entry's class may live on the level. */
+	/** Another of the entry's class may live here, or on the level (bLimitOnWholeLevel). */
 	bool IsBelowLimit(const FEnemyWaveEntry& Entry) const;
 	/** Count Enemy in the current wave (spawned here or summoned by one of the wave). */
 	void Track(AEnemyCharacter* Enemy);
@@ -144,6 +159,7 @@ private:
 	TArray<TWeakObjectPtr<AEnemyCharacter>> Companions;
 
 	FOnEnemyWavesCleared AllWavesCleared;
+	FOnWaveEnemySpawned EnemySpawned;
 	bool bCleared = false;
 	int32 WaveIndex = -1;
 	int32 WavesStarted = 0;

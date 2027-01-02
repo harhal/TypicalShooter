@@ -40,6 +40,8 @@ bool FScavengerFindsScrapTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("The station is free for others"), Robot.GetService()->HasClaimed(&Station));
 	Robot.SkipTarget(*Near);
 	TestTrue(TEXT("No way to it: the next one"), Far && Robot.ChooseTarget() == Far);
+	S.Robots.F.Tick(2.5f);
+	TestTrue(TEXT("Later it looks for the way again"), Robot.ChooseTarget() == Near);
 	Robot.GetCargo()->Add(RecyclingTags::Cargo_Scrap, 4.f);
 	TestTrue(TEXT("Full: to the station"), Robot.ChooseTarget() == &Station);
 	return true;

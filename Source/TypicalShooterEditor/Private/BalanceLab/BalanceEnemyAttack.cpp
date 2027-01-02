@@ -77,7 +77,7 @@ namespace BalanceEnemyAttacksPrivate
 		}
 	}
 
-	/** Crouch, lunge, bite, recover. The dog stays next to a standing player: its lunges are the shortest. */
+	/** Crouch, lunge, bite, recover. It stays next to a standing player: its lunges are the shortest. */
 	FBalanceAttackCycle MakeBite(const UEnemyLungeAbility& Lunge, const int32 Level)
 	{
 		FBalanceAttackCycle Cycle = MakeCycle(Lunge.BiteDamage, Level);

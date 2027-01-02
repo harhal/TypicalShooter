@@ -1,6 +1,6 @@
 #include "Enemies/Abilities/EnemyShredAbility.h"
 
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "Misc/DataValidation.h"
 #include "Recycling/CargoComponent.h"
 #include "Recycling/RecyclingTags.h"
@@ -22,9 +22,9 @@ bool UEnemyShredAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* In
 void UEnemyShredAbility::OnStarted(AEnemyCharacter& Enemy)
 {
 	Elapsed = 0.f;
-	if (AEnemyCyberDog* Dog = Cast<AEnemyCyberDog>(&Enemy))
+	if (AEnemyLunger* Lunger = Cast<AEnemyLunger>(&Enemy))
 	{
-		Dog->SetMeleeState(EEnemyMeleeState::Shred, ShredTime);
+		Lunger->SetMeleeState(EEnemyMeleeState::Shred, ShredTime);
 	}
 }
 
@@ -47,9 +47,9 @@ void UEnemyShredAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSecond
 
 void UEnemyShredAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 {
-	if (AEnemyCyberDog* Dog = Cast<AEnemyCyberDog>(&Enemy))
+	if (AEnemyLunger* Lunger = Cast<AEnemyLunger>(&Enemy))
 	{
-		Dog->SetMeleeState(EEnemyMeleeState::Idle, 0.f);
+		Lunger->SetMeleeState(EEnemyMeleeState::Idle, 0.f);
 	}
 	Super::OnEnded(Enemy, bBroken);
 }

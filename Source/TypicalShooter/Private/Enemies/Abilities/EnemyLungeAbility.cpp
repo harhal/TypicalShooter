@@ -1,7 +1,7 @@
 #include "Enemies/Abilities/EnemyLungeAbility.h"
 
 #include "Enemies/EnemyLevelSettings.h"
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "Enemies/Types/EnemyMeleeBite.h"
 #include "Engine/HitResult.h"
 #include "Misc/DataValidation.h"
@@ -17,48 +17,48 @@ namespace EnemyLungeAbilityPrivate
 	}
 }
 
-AEnemyCyberDog* UEnemyLungeAbility::GetDog() const
+AEnemyLunger* UEnemyLungeAbility::GetLunger() const
 {
-	return Cast<AEnemyCyberDog>(GetEnemy());
+	return Cast<AEnemyLunger>(GetEnemy());
 }
 
 bool UEnemyLungeAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const
 {
-	const AEnemyCyberDog* Dog = Cast<AEnemyCyberDog>(&Enemy);
-	const bool bArriving = Dog && Dog->GetMeleeState() == EEnemyMeleeState::Arrive;
+	const AEnemyLunger* Lunger = Cast<AEnemyLunger>(&Enemy);
+	const bool bArriving = Lunger && Lunger->GetMeleeState() == EEnemyMeleeState::Arrive;
 	return InTarget && InTarget->IsA<APawn>() && !Enemy.IsDead() && !bArriving && FVector::Dist2D(Enemy.GetActorLocation(), InTarget->GetActorLocation()) <= Range
 		&& IsWayFree(Enemy, *InTarget);
 }
 
 void UEnemyLungeAbility::Crouch()
 {
-	AEnemyCyberDog* Dog = GetDog();
-	if (!Dog)
+	AEnemyLunger* Lunger = GetLunger();
+	if (!Lunger)
 	{
 		return;
 	}
-	Dog->SetMeleeState(EEnemyMeleeState::WindUp, WindUpTime);
-	const FVector ToTarget = GetTarget() ? EnemyLungeAbilityPrivate::Flat(GetTarget()->GetActorLocation() - Dog->GetActorLocation()) : FVector::ZeroVector;
+	Lunger->SetMeleeState(EEnemyMeleeState::WindUp, WindUpTime);
+	const FVector ToTarget = GetTarget() ? EnemyLungeAbilityPrivate::Flat(GetTarget()->GetActorLocation() - Lunger->GetActorLocation()) : FVector::ZeroVector;
 	if (!ToTarget.IsNearlyZero())
 	{
-		Dog->SetActorRotation(ToTarget.Rotation());
+		Lunger->SetActorRotation(ToTarget.Rotation());
 	}
 }
 
 FEnemyDash UEnemyLungeAbility::AimLunge()
 {
 	FEnemyDash Lunge;
-	AEnemyCyberDog* Dog = GetDog();
-	if (!Dog)
+	AEnemyLunger* Lunger = GetLunger();
+	if (!Lunger)
 	{
 		return Lunge;
 	}
-	const FVector From = Dog->GetActorLocation();
-	const FVector Aim = GetTarget() ? GetTarget()->GetActorLocation() : From + Dog->GetActorForwardVector() * Range;
+	const FVector From = Lunger->GetActorLocation();
+	const FVector Aim = GetTarget() ? GetTarget()->GetActorLocation() : From + Lunger->GetActorForwardVector() * Range;
 	const FVector ToGoal = EnemyLungeAbilityPrivate::Flat(Aim - From);
-	LungeDirection = ToGoal.IsNearlyZero() ? Dog->GetActorForwardVector() : ToGoal.GetSafeNormal();
-	Dog->SetActorRotation(LungeDirection.Rotation());
-	Dog->SetMeleeState(EEnemyMeleeState::Lunge, MaxLungeTime);
+	LungeDirection = ToGoal.IsNearlyZero() ? Lunger->GetActorForwardVector() : ToGoal.GetSafeNormal();
+	Lunger->SetActorRotation(LungeDirection.Rotation());
+	Lunger->SetMeleeState(EEnemyMeleeState::Lunge, MaxLungeTime);
 	Lunge.Direction = LungeDirection;
 	Lunge.Speed = LungeSpeed;
 	Lunge.Goal = From + ToGoal;
@@ -69,13 +69,13 @@ FEnemyDash UEnemyLungeAbility::AimLunge()
 
 void UEnemyLungeAbility::Bite()
 {
-	AEnemyCyberDog* Dog = GetDog();
-	if (!Dog)
+	AEnemyLunger* Lunger = GetLunger();
+	if (!Lunger)
 	{
 		return;
 	}
-	Dog->SetMeleeState(EEnemyMeleeState::Recover, RecoverTime);
-	if (AActor* Bitten = FindBitten(*Dog))
+	Lunger->SetMeleeState(EEnemyMeleeState::Recover, RecoverTime);
+	if (AActor* Bitten = FindBitten(*Lunger))
 	{
 		Hurt(*Bitten, BiteDamage);
 	}
@@ -106,9 +106,9 @@ void UEnemyLungeAbility::Hurt(AActor& Bitten, const float Damage) const
 
 void UEnemyLungeAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 {
-	if (AEnemyCyberDog* Dog = Cast<AEnemyCyberDog>(&Enemy))
+	if (AEnemyLunger* Lunger = Cast<AEnemyLunger>(&Enemy))
 	{
-		Dog->SetMeleeState(EEnemyMeleeState::Idle, 0.f);
+		Lunger->SetMeleeState(EEnemyMeleeState::Idle, 0.f);
 	}
 	Super::OnEnded(Enemy, bBroken);
 }

@@ -121,7 +121,7 @@ void ATestEnemyCaster::BeginPlay()
 	Super::BeginPlay();
 }
 
-ATestEnemyCyberDog::ATestEnemyCyberDog()
+ATestEnemyLunger::ATestEnemyLunger()
 {
 	TestEnemiesPrivate::SetUp(*this);
 	GetCapsuleComponent()->InitCapsuleSize(40.f, 45.f);
@@ -133,9 +133,9 @@ ATestEnemyCyberDog::ATestEnemyCyberDog()
 	ArriveTime = 0.8f;
 }
 
-void ATestEnemyCyberDog::BeginPlay()
+void ATestEnemyLunger::BeginPlay()
 {
-	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Lunge")});
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Grip")});
 	Super::BeginPlay();
 }
 

@@ -33,7 +33,7 @@ class TYPICALSHOOTER_API UDeathRagdollComponent : public UActorComponent
 public:
 	UDeathRagdollComponent();
 
-	/** Off for a body whose physics asset is unusable or that plays its own death clip (the cyber dog). */
+	/** Off for a body whose physics asset is unusable or that plays its own death clip. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ragdoll")
 	bool bRagdollOnDeath = true;
 

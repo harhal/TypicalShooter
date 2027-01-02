@@ -1,4 +1,4 @@
-// The enemy types side by side in Play In Editor on Lvl_TestSandbox (enemy tactics R20): summoner, cyber dog, imp drone,
+// The enemy types side by side in Play In Editor on Lvl_TestSandbox (enemy tactics R20): summoner, scavenger, imp drone,
 // BP_Enemy (shooter), caster and buffer stand in a row in front of the player, without AI. Every type has its
 // grey box look built, the shooter's mannequin is painted in the body colour. In a rendering editor it saves Saved/Screenshots/WindowsEditor/EnemyTypesFlow_Lineup.png and the
 // same view in shades of grey, EnemyTypesFlow_LineupGrey.png (the art direction's check: enemies still stand out).
@@ -64,7 +64,7 @@ namespace EnemiesTypesLineupFlowTest
 		bool SpawnLineup()
 		{
 			using namespace EnemyTypesTestContent;
-			const TArray<UClass*> Classes = {LoadTypeClass(Summoner), LoadTypeClass(CyberDog), LoadTypeClass(ImpDrone),
+			const TArray<UClass*> Classes = {LoadTypeClass(Summoner), LoadTypeClass(Scavenger), LoadTypeClass(ImpDrone),
 				LoadClass<AEnemyCharacter>(nullptr, ShooterPath), LoadTypeClass(Caster), LoadTypeClass(Buffer)};
 			const FVector Forward = Player->GetActorForwardVector().GetSafeNormal2D();
 			const FVector Right = FVector::CrossProduct(FVector::UpVector, Forward);

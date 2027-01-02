@@ -90,10 +90,10 @@ void UWeaponSmokeComponent::Draw()
 	{
 		const UWeaponSmokeSettings& Look = *GetDefault<UWeaponSmokeSettings>();
 		Meshes = NewObject<UInstancedStaticMeshComponent>(GetOwner());
+		Meshes->SetCanEverAffectNavigation(false); // before the mesh, which would put it into the navmesh
 		Meshes->SetStaticMesh(Look.Mesh.LoadSynchronous());
 		Meshes->SetMaterial(0, Look.Material.LoadSynchronous());
 		Meshes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Meshes->SetCanEverAffectNavigation(false);
 		Meshes->SetCastShadow(false);
 		Meshes->RegisterComponent();
 	}

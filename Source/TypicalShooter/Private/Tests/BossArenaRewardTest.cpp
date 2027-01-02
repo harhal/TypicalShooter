@@ -1,5 +1,5 @@
-// Tests for what the beaten boss leaves (BossArena R7): the special reward at the arena's reward point and the key card beside
-// it; the reward's rarity counts the way to the arena and the boss.
+// Tests for what the beaten boss leaves (BossArena R7): the special reward at the arena's reward point and the key card that
+// fell from him; the reward's rarity counts the way to the arena and the boss.
 
 #include "Misc/AutomationTest.h"
 
@@ -56,12 +56,19 @@ bool FBossArenaRewardGivenTest::RunTest(const FString& Parameters)
 	BossArenaTest::FBossLevel Level;
 	const int32 Index = BossArenaRewardTest::FindBossReward(Level.Builder->GetLayout());
 	const ULevelRewardPointComponent* Point = Index != INDEX_NONE ? Level.Builder->GetRewardPoint(Index) : nullptr;
-	const ALevelKeyCard* Card = Level.Builder->GetKeyCard();
-	if (!TestNotNull(TEXT("The boss arena"), Level.Arena) || !TestNotNull(TEXT("Its reward point"), Point) || !TestNotNull(TEXT("The level's key card"), Card))
+	if (!TestNotNull(TEXT("The boss arena"), Level.Arena) || !TestNotNull(TEXT("Its reward point"), Point))
 	{
 		return false;
 	}
-	TestTrue(TEXT("Nothing before the fight"), !Point->GetContainer() && Card->GetCardState() == ELevelKeyCardState::Absent);
+	TestTrue(TEXT("Nothing before the fight"), !Point->GetContainer() && !Level.Builder->GetKeyCard());
+
+	Level.CallBoss();
+	const ALevelKeyCard* Card = Level.Builder->GetKeyCard();
+	if (!TestNotNull(TEXT("The boss comes with the card"), Card))
+	{
+		return false;
+	}
+	TestTrue(TEXT("... on him"), Card->GetCardState() == ELevelKeyCardState::OnBoss && Cast<AKeyCardTestBoss>(Card->GetAttachParentActor()));
 
 	Level.BeatBoss();
 	const AItemsContainer* Container = Point->GetContainer();
@@ -72,14 +79,12 @@ bool FBossArenaRewardGivenTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("... in a boss's container"), Container->IsA<ALevelTileTestBossContainer>());
 	TestEqual(TEXT("... of its rarity"), Container->LootRarity, Level.Builder->GetLayout().Rewards[Index].Quality);
 	TestTrue(TEXT("The card lies there"), Card->GetCardState() == ELevelKeyCardState::Lying);
-	const double Beside = FVector::Dist2D(Card->GetActorLocation(), Container->GetActorLocation());
 	TestFalse(TEXT("... no piece of the level: clients get it replicated"), Level.Builder->GetPieces().Contains(Card));
-	TestTrue(TEXT("... beside the reward, not in it"), Beside > 50.0 && Beside < Level.Builder->GetGeometry().TileSize * 0.5);
+	TestTrue(TEXT("... on the floor of the arena"), Level.Arena->GetCardFloor().FindCellFloor(Card->GetActorLocation()).IsSet());
 
 	const TWeakObjectPtr<const ALevelKeyCard> Old = Card;
 	Level.Builder->GenerateAndBuild(8);
-	TestTrue(TEXT("The next level has a card of its own"), !Old.IsValid() && Level.Builder->GetKeyCard()
-		&& Level.Builder->GetKeyCard()->GetCardState() == ELevelKeyCardState::Absent);
+	TestTrue(TEXT("It goes with its level"), !Old.IsValid() && !Level.Builder->GetKeyCard());
 	return true;
 }
 
@@ -88,9 +93,10 @@ bool FBossArenaRewardNoWavesTest::RunTest(const FString& Parameters)
 {
 	const BossArenaTest::FNoWavesScope NoWaves;
 	BossArenaTest::FBossLevel Level;
-	const ALevelKeyCard* Card = Level.Builder->GetKeyCard();
+	const int32 Index = BossArenaRewardTest::FindBossReward(Level.Builder->GetLayout());
 	Level.BeatBoss();
-	TestTrue(TEXT("Without enemies the card comes too"), Card && Card->GetCardState() == ELevelKeyCardState::Lying);
+	TestTrue(TEXT("Without enemies the reward comes too"), Index != INDEX_NONE && Level.Builder->GetRewardPoint(Index)->GetContainer());
+	TestNull(TEXT("... but no card (KeyCard.NoBoss)"), Level.Builder->GetKeyCard());
 	return true;
 }
 

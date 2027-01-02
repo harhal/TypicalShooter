@@ -15,7 +15,7 @@ Facts live in the docs, this skill only says when to read them and what to run:
 | `Docs/Technical/CharacterPipeline.md`, "Готовые модели: враги", "Грабли" | how the existing bodies were made, known traps |
 | `Docs/ContentLayout.md` | where assets go and how they are named |
 | `Docs/Features/EnemyHitReactions.md`, `EnemyBehaviorTrees.md`, `EnemyVisuals.md` | hit rocking, trees and abilities, looks |
-| a body doc close to the new enemy: `CasterBody.md` (floats, own skeleton), `SummonerBody.md`, `BufferBody.md`, `RoboHoundBody.md` (quadruped), `BossCentaur.md` | parts, states, tests to imitate |
+| a body doc close to the new enemy: `CasterBody.md` (floats, own skeleton), `SummonerBody.md`, `BufferBody.md`, `ScavengerBody.md` (quadruped), `BossCentaur.md` | parts, states, tests to imitate |
 
 `references/rig-and-clips.md`, `references/unreal.md` and `references/finish.md` hold the details of phases 3-6.
 

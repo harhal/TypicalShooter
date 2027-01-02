@@ -15,8 +15,8 @@ namespace BayClaimPrivate
 		FSmartObjectSlotHandle Slot;
 	};
 
-	/** The nearest station within Reach that takes Cargo; bFree: and can be claimed and gone into now. */
-	FFound FindNearest(const UWorld& World, const UCargoComponent& Cargo, const FVector& From, const float Reach, const bool bFree)
+	/** The nearest station within Reach that takes Cargo and Fits; bFree: and can be claimed and gone into now. */
+	FFound FindNearest(const UWorld& World, const UCargoComponent& Cargo, const FVector& From, const float Reach, const bool bFree, const TFunctionRef<bool(const AActor&)> Fits)
 	{
 		FFound Nearest;
 		const USmartObjectSubsystem* Places = World.GetSubsystem<USmartObjectSubsystem>();
@@ -35,7 +35,7 @@ namespace BayClaimPrivate
 			const USmartObjectComponent* Place = Places->GetSmartObjectComponentByRequestResult(Result);
 			AActor* Actor = Place ? Place->GetOwner() : nullptr;
 			const ICargoReceiver* Receiver = Cast<ICargoReceiver>(Actor);
-			if (!Receiver || !Receiver->Accepts(Cargo) || (bFree && !Receiver->IsFree()))
+			if (!Receiver || !Receiver->Accepts(Cargo) || !Fits(*Actor) || (bFree && !Receiver->IsFree()))
 			{
 				continue;
 			}
@@ -50,15 +50,15 @@ namespace BayClaimPrivate
 	}
 }
 
-AActor* FBayClaim::FindNearest(const UWorld& World, const UCargoComponent& Cargo, const FVector& From, const float Reach)
+AActor* FBayClaim::FindNearest(const UWorld& World, const UCargoComponent& Cargo, const FVector& From, const float Reach, const TFunctionRef<bool(const AActor&)> Fits)
 {
-	return BayClaimPrivate::FindNearest(World, Cargo, From, Reach, false).Receiver;
+	return BayClaimPrivate::FindNearest(World, Cargo, From, Reach, false, Fits).Receiver;
 }
 
-bool FBayClaim::Take(UWorld& World, const UCargoComponent& Cargo, const FVector& From, const float Reach)
+bool FBayClaim::Take(UWorld& World, const UCargoComponent& Cargo, const FVector& From, const float Reach, const TFunctionRef<bool(const AActor&)> Fits)
 {
 	Release();
-	const BayClaimPrivate::FFound Found = BayClaimPrivate::FindNearest(World, Cargo, From, Reach, true);
+	const BayClaimPrivate::FFound Found = BayClaimPrivate::FindNearest(World, Cargo, From, Reach, true, Fits);
 	if (!Found.Receiver)
 	{
 		return false;

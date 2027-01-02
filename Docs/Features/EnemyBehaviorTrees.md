@@ -91,7 +91,6 @@ Root                    Track Target
 | Призывательница | Ritual ↔ Position | ритуал: круг, телеграф, миньоны |
 | Кастер | Cast ↔ Position | метка: зона, телеграф |
 | Баффер | связь параллельно движению | связь: выбор союзника, эффект |
-| Киберсобака | Lunge ↔ Position | замах, бросок, укус, пауза |
 | Имп-дрон | Stealth → Fly ↔ Dash | взлёт; рывок с запалом |
 | Клещ | Bite, Drink ← Approach ↔ Wander, без `ST_Enemy_Positioning` ([BloodAndLeech](BloodAndLeech.md)) | укус; питьё лужи |
 
@@ -106,7 +105,7 @@ Root                    Track Target
 - [x] 7. (вместе с 8: одинаковая правка) Кастер и его цикл в лаборатории (R3–R5, R7, R9, R12) — `.Types.Caster.*`, `BalanceLab.*`
 - [x] (хакер удалён 2026-12-31) 8. Хакер, то же (R3–R5, R7, R9, R12) — `BalanceLab.*`
 - [x] 9. Баффер: дерево и абилка связи, неуязвимость, жёлтый луч (R3, R4, R7–R10, R13–R15) — `.Types.Buffer.*`
-- [x] 10. Киберсобака и лаборатория (R3–R5, R7–R9, R12) — `.Types.Melee.*`, `BalanceLab.*`
+- [x] 10. Рывок-укус и лаборатория (R3–R5, R7–R9, R12) — `.Types.Melee.*`, `BalanceLab.*`
 - [x] 11. (вместе с 12: режимы и рывок связаны) Имп-дрон: скрытность и полёт (R3, R9) — `.Types.Kamikaze.*`
 - [x] 12. Имп-дрон: рывок, запал, взрыв после смерти (R4, R9, R11, R12) — `.Types.Kamikaze.*`, `BalanceLab.*`
 - [x] 13. `UpdateAttack`, `ST_Enemy` удалены; у каждого противника рабочее дерево с нужными абилками (R1, R11) —
@@ -129,7 +128,7 @@ Root                    Track Target
 - `TypicalShooter.Enemies.Behavior.EveryEnemyHasTree` — у каждого блюпринта противника готовое дерево, и оно использует ровно
   те абилки, что выданы противнику.
 - `TypicalShooter.Enemies.Behavior.<Тип>States` (`SummonerStates`, `CasterStates`, `BufferStates`,
-  `CyberDogStates`, `ImpDroneStates`) — настоящий блюпринт типа со своим деревом проходит свои состояния; общее — в
+  `ImpDroneStates`) — настоящий блюпринт типа со своим деревом проходит свои состояния; общее — в
   `Tests/EnemyTypeTreeFixture.h`.
 - `TypicalShooter.Enemies.Behavior.UseAbility`, `.StaggeredState`, `.KeepUsingAbility` — узлы;
   `TypicalShooter.Enemies.Abilities.*` — база абилок; сами атаки — `TypicalShooter.Enemies.Types.*`
@@ -146,4 +145,4 @@ Root                    Track Target
 - [ ] Проверить в игре поведение всех типов и связь баффера.
 
 ---
-_Сверено с кодом: 2026-12-26_
+_Сверено с кодом: 2027-01-02_

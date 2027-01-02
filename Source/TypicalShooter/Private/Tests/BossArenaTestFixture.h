@@ -7,12 +7,12 @@
 #include "EngineUtils.h"
 #include "GameFramework/DefaultPawn.h"
 #include "HAL/IConsoleManager.h"
+#include "KeyCardTestActors.h"
 #include "LevelBiomeTestFixture.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "RunBuildTestFixture.h"
 #include "ShootingTestFixture.h"
-#include "Tests/TestEnemies.h"
 
 namespace BossArenaTest
 {
@@ -23,12 +23,12 @@ namespace BossArenaTest
 		ALevelRoomsBuilder* Builder = nullptr;
 		ALevelArena* Arena = nullptr;
 
-		explicit FBossLevel(const int32 Seed = 7)
+		explicit FBossLevel(const int32 Seed = 7, const TSubclassOf<AEnemyCharacter> BossClass = AKeyCardTestBoss::StaticClass())
 		{
 			const ULevelBiome* Biome = RunBuildTest::MakeBiome();
 			URunDefinition* Run = NewObject<URunDefinition>();
 			// A level after it, with a biome for every lift: the last one has no bonus lifts.
-			Run->Levels = {RunBuildTest::MakeLevel({Biome}, 5, ATestEnemy::StaticClass()),
+			Run->Levels = {RunBuildTest::MakeLevel({Biome}, 5, BossClass),
 				RunBuildTest::MakeLevel({RunBuildTest::MakeBiome(), RunBuildTest::MakeBiome(), RunBuildTest::MakeBiome(), RunBuildTest::MakeBiome()}, 9)};
 			Builder = RunBuildTest::SpawnBuilder(*Fixture.World, Run, nullptr, Seed);
 			for (ALevelArena* Any : Builder->GetArenas())
@@ -50,16 +50,22 @@ namespace BossArenaTest
 			return Enemies;
 		}
 
-		/** A player walks in, the boss comes out and dies. */
-		void BeatBoss()
+		/** A player walks in, the boss comes out. */
+		void CallBoss()
 		{
 			SpawnPlayer(Arena->Cells[0]);
 			Fixture.Tick(3.f);
+		}
+
+		/** ... and is gone; what he wore lies on the floor. */
+		void BeatBoss()
+		{
+			CallBoss();
 			for (AEnemyCharacter* Enemy : GetEnemies())
 			{
 				Enemy->Destroy();
 			}
-			Fixture.Tick(1.f);
+			Fixture.Tick(2.f);
 		}
 
 		bool IsSealed() const { return Arena->Doors.Num() == 1 && Arena->Doors[0] && Arena->Doors[0]->IsArenaLocked(); }

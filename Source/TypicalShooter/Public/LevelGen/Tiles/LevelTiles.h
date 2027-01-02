@@ -18,6 +18,8 @@ struct TYPICALSHOOTER_API FLevelTileQuery
 	int32 Layers = 1;
 	/** States its place needs the prefab to support (TileStateNeeds, TileStates R13); 0 = none. */
 	int32 States = 0;
+	/** Chamfers: one with a slot for a recycling station; without it only those with none. */
+	bool bStation = false;
 };
 
 namespace LevelTiles
@@ -31,6 +33,9 @@ namespace LevelTiles
 	TYPICALSHOOTER_API ELevelTileVariant GetVariant(const FLevelRoomPiece& Piece);
 
 	TYPICALSHOOTER_API FLevelTileQuery MakeQuery(const FLevelRoomPiece& Piece);
+
+	/** The tile has a slot for a recycling station: picked only where one stands. Loads the class. */
+	TYPICALSHOOTER_API bool HoldsStation(const TSoftClassPtr<ALevelTileActor>& TileClass);
 
 	/** Seed of a piece's pick: the same level picks the same tiles on every machine. */
 	TYPICALSHOOTER_API int32 MakePieceSeed(int32 LevelSeed, int32 PieceIndex);

@@ -7,7 +7,7 @@ namespace EnemyTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Ritual, "Enemy.Ability.Ritual", "The summoner's ritual");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Mark, "Enemy.Ability.Mark", "The caster's mark");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Link, "Enemy.Ability.Link", "The buffer's link");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Lunge, "Enemy.Ability.Lunge", "The cyber dog's lunge");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Lunge, "Enemy.Ability.Lunge", "The lunge that ends in a bite");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_TakeOff, "Enemy.Ability.TakeOff", "The imp drone's take-off");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Dash, "Enemy.Ability.Dash", "The imp drone's dash");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Slam, "Enemy.Ability.Slam", "The centaur's slam with the bucket");

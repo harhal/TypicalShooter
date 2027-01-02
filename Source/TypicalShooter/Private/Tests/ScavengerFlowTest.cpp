@@ -13,6 +13,7 @@
 #include "Misc/DataValidation.h"
 #include "Scrap/ScrapPile.h"
 #include "Scrap/ScrapPileSubsystem.h"
+#include "Shooting/HealthComponent.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Tests/ScavengerTestFixture.h"
 
@@ -172,6 +173,21 @@ bool FScavengerFightsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Jumps at the player"), S.Until([&Robot] { return InState(Robot, TEXT("Lunge")); }, 9.f));
 	TestTrue(TEXT("Holds them for the whole cycle: a bone is in the tank"), S.Until([&Robot] { return !Robot.GetCargo()->IsEmpty(); }, 15.f));
 	TestTrue(TEXT("Calms down and wanders"), S.Until([&Robot] { return InState(Robot, TEXT("Wander")) && !Robot.GetAlert()->IsAttacking(); }, 20.f));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerStaggeredTest, "TypicalShooter.ServiceRobots.Scavenger.Flow.StaggerBreaksLunge", ShootingTest::Flags)
+bool FScavengerStaggeredTest::RunTest(const FString& Parameters)
+{
+	using namespace ScavengerFlowTest;
+	const ScavengerTest::FScene S;
+	AEnemyScavenger& Robot = S.AddScavenger(FVector::ZeroVector, 0.f, EnemyTypesTestContent::LoadTypeClass(TEXT("Scavenger")));
+	Robot.GetAlert()->Provoke(S.AddPlayer(FVector(900.0, 0.0, 0.0)));
+	const UEnemyAbility* Lunge = Robot.GetAbilities()->Find(EnemyTags::Ability_Lunge);
+	TestTrue(TEXT("Jumps at the player"), S.Until([&Robot] { return InState(Robot, TEXT("Lunge")); }, 9.f) && Lunge->IsActive());
+	EnemiesTest::Hit(&Robot, 0.4f * Robot.GetHealth()->GetMaxHealth());
+	TestTrue(TEXT("Hit hard: staggered, the lunge is over"), S.Until([&Robot] { return InState(Robot, TEXT("Staggered")); }, 0.3f) && !Lunge->IsActive());
+	TestTrue(TEXT("Then it fights on"), S.Until([&Robot] { return InState(Robot, TEXT("Fight")); }, 3.f));
 	return true;
 }
 

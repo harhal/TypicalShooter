@@ -13,9 +13,6 @@
 
 namespace EnemiesDeathLookTest
 {
-	/** Robots that wait for a new body and keep the old death until then. */
-	const TArray<FString> Waiting = {TEXT("BP_Enemy_CyberDog_C")};
-
 	TArray<UClass*> AllTypes()
 	{
 		TArray<FAssetData> Assets;
@@ -53,7 +50,7 @@ bool FEnemiesDeathLookTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesDeathLookTest;
 	const TArray<UClass*> Types = AllTypes();
-	TestTrue(TEXT("There are enemy types"), Types.Num() > Waiting.Num());
+	TestTrue(TEXT("There are enemy types"), !Types.IsEmpty());
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
 	for (UClass* Type : Types)
@@ -62,7 +59,7 @@ bool FEnemiesDeathLookTest::RunTest(const FString& Parameters)
 		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		const AEnemyCharacter* Enemy = F.World->SpawnActor<AEnemyCharacter>(Type, FVector(0.0, 0.0, 300.0), FRotator::ZeroRotator, Params);
 		const bool bDemon = Enemy->GetDeath()->Composition == EEnemyComposition::Demon;
-		const TCHAR* Look = Waiting.Contains(Type->GetName()) ? TEXT("") : bDemon ? TEXT("BP_DemonBurn_C") : TEXT("BP_RobotSpillsParts_C");
+		const TCHAR* Look = bDemon ? TEXT("BP_DemonBurn_C") : TEXT("BP_RobotSpillsParts_C");
 		TestEqual(Type->GetName(), ListLooks(*Enemy), FString(Look));
 	}
 	return true;
@@ -75,10 +72,6 @@ bool FEnemiesDeathNoRagdollTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A new type does not ragdoll unless it says so"), GetDefault<AEnemyCharacter>()->GetDeathRagdoll()->bRagdollOnDeath);
 	for (UClass* Type : AllTypes())
 	{
-		if (Waiting.Contains(Type->GetName()))
-		{
-			continue;
-		}
 		const ShootingTest::FWorldFixture F(true);
 		EnemiesTest::SpawnFloor(F);
 		FActorSpawnParameters Params;

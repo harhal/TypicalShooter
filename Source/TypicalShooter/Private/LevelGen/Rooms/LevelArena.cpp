@@ -1,7 +1,9 @@
 #include "LevelGen/Rooms/LevelArena.h"
 
+#include "Algo/Transform.h"
 #include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
+#include "LevelGen/KeyCardLanding.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/States/LevelStateSettings.h"
 #include "TypicalShooter.h"
@@ -60,6 +62,15 @@ TArray<FLevelCell> ALevelArena::GetSpawnCells() const
 	return Cells.FilterByPredicate([this](const FLevelCell& Cell) { return !RampCells.Contains(Cell); });
 }
 
+FKeyCardArena ALevelArena::GetCardFloor() const
+{
+	FKeyCardArena Floor;
+	Floor.Cells = TSet<FLevelCell>(GetSpawnCells());
+	Floor.Geometry = Geometry;
+	Algo::Transform(SpawnPoints, Floor.SpawnPoints, &FTransform::GetLocation);
+	return Floor;
+}
+
 bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves)
 {
 	if (!CanStartFight())
@@ -95,11 +106,13 @@ void ALevelArena::BeginFight(const TArray<FEnemyWave>& InWaves)
 	Spawner->WaveDelay = WaveDelay;
 	Spawner->SpawnRadius = Geometry.TileSize * ULevelGenSettings::Get().SpawnSpread;
 	Spawner->EnemyLevel = EnemyLevel;
+	Spawner->GiveCompanions(MoveTemp(Companions));
 	for (const FTransform& Point : SpawnPoints)
 	{
 		Spawner->SpawnLocations.Add(Point.GetLocation());
 	}
 	Spawner->GetAllWavesClearedDelegate().AddUObject(this, &ALevelArena::OnSpawnerCleared);
+	Spawner->GetEnemySpawnedDelegate().AddWeakLambda(this, [this](AEnemyCharacter& Enemy) { EnemyCame.Broadcast(Enemy); });
 	Spawner->FinishSpawning(Transform);
 }
 

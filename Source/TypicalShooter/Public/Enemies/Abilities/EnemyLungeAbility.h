@@ -1,4 +1,4 @@
-// The cyber dog's lunge (enemy tactics R14, enemy behaviour trees R4): it crouches (a telegraph every client sees), lunges in a
+// The lunge of AEnemyLunger (enemy tactics R14, enemy behaviour trees R4): it crouches (a telegraph every client sees), lunges in a
 // straight line at where the target stood, bites if the target is still within reach and in front - a step aside dodges
 // it - and stands still for RecoverTime: the moment to shoot it. The order of the steps is the blueprint's graph.
 
@@ -69,7 +69,7 @@ public:
 #endif
 
 protected:
-	class AEnemyCyberDog* GetDog() const;
+	class AEnemyLunger* GetLunger() const;
 
 	/** Whom a bite gets now: its target, if it is still in front. */
 	virtual AActor* FindBitten(const AEnemyCharacter& Enemy) const;
