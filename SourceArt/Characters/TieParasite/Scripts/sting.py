@@ -51,12 +51,46 @@ def spine(y, fold, d=.25):
         _S[k] = (a, h, _angle(y) * fold)
     return _S[k]
 _T, _S = {}, {}
+# the open hood as it is drawn: half its width, cm from its top; the widest a third down, then a long curve into the band
+HOOD_TOP, HOOD_LONG, CUP = 24.5, 16.8, .10
+HOOD = [(s * HOOD_LONG / 19, w) for s, w in ((0, .8), (.8, 1.9), (2, 3.6), (3.6, 5.3), (5.2, 6.3), (6.6, 6.6), (8.5, 6.3), (11, 5.3), (13.5, 4.0), (16, 2.8), (19, 1.7))]
+def outline(s):
+    """A smooth line through the widths."""
+    q = ((-1, .5), *HOOD, (21, 1.5))
+    for i in range(1, len(q) - 2):
+        (x0, a), (x1, b), (x2, c), (x3, d) = q[i - 1:i + 3]
+        if s <= x2: h = x2 - x1; t = (s - x1) / h; m, n = (c - a) / (x2 - x0) * h, (d - b) / (x3 - x1) * h; return (2 * t ** 3 - 3 * t * t + 1) * b + (t ** 3 - 2 * t * t + t) * m + (3 * t * t - 2 * t ** 3) * c + (t ** 3 - t * t) * n
+    return q[-2][1]
+def halfway(y, a, roll):
+    """Half the width seen from the front of a line across the cloth, a cm from its middle to its edge, rolled up that far."""
+    tab, d = turn_table(y); x = best = 0.0; i = 0
+    while a > 1e-9: e = min(d, a) if i < len(tab) - 1 else a; x += math.cos(tab[i] * roll) * e; a -= e; best = max(best, x); i += i < len(tab) - 1
+    return best
+def _hood():
+    """Down the hood: where the cloth is wider than the outline it rolls in, where it is narrower it is drawn together and grows wider. The outline is scaled until the whole cloth is used up."""
+    lo, hi = .5, 2.0
+    for _ in range(40):
+        k = (lo + hi) / 2; y = HOOD_TOP
+        for i in range(380): y -= max(1, k * outline(HOOD_LONG * (i + .5) / 380) / P.tie_half_width(max(y, 0))) * HOOD_LONG / 380
+        if y > 0: lo = k
+        else: hi = k
+    y = HOOD_TOP; rows = [(36.0, 1.0, 1.0), (y, 1.0, 1.0)]
+    for i in range(38):
+        w = k * outline(HOOD_LONG * (i + .5) / 38); W = P.tie_half_width(max(y, 0)); f = max(1, w / W); a, b = CUP, 1.0
+        if w < W:
+            for _ in range(20): m = (a + b) / 2; a, b = (m, b) if halfway(y, W, m) > w else (a, m)
+        y -= f * HOOD_LONG / 38; rows.append((y, f, a))
+    print('HOOD scale', round(k, 2), 'widest', round(2 * k * max(w for _, w in HOOD), 1)); return [(y, f, r) for y, f, r in reversed(rows)]
+_H = []
+def _row(y, n):
+    if not _H: _H.extend(_hood())
+    return steps([(r[0], r[n]) for r in _H], y)
 def hood_mask(y):
     """How much of the fold is left y cm from the knot while the hood is open: a shallow cup, the sting beyond it folded."""
-    return .07 + .93 * smooth((y - 20.5) / 5)
+    return _row(y, 2)
 def wider(y, hood):
     """How many times wider, and so shorter, the cloth is y cm from the knot while the hood is open: its area stays."""
-    return 1 + steps(((0, 0), (4, .2), (9, .65), (14, 1.15), (17.3, 1.4), (19.6, 1.25), (21.6, .7), (23.2, .2), (24.5, 0), (36, 0)), y) * hood
+    return 1 + (_row(y, 1) - 1) * hood
 OPEN = {'Hood2': .6, 'Hood3': 1.0}
 def joints_of(shapes):
     """How long the eight joints of the cloth are in a mix of shapes."""
