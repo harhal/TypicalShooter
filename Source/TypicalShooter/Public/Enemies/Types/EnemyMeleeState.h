@@ -16,4 +16,8 @@ enum class EEnemyMeleeState : uint8
 	Arrive,
 	/** The scavenger grinds what lies on the floor. */
 	Shred,
+	/** The scavenger has caught a human, holds and grinds them, lets go. */
+	Grip,
+	Grind,
+	LetGo,
 };

@@ -59,7 +59,7 @@ public:
 
 	/** Bite whoever is still in front, then recover. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Lunge")
-	void Bite();
+	virtual void Bite();
 
 	/** Range is horizontal, and the way to the target has to be free; things (a station, a pile) are not bitten. */
 	virtual bool CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const override;
@@ -69,10 +69,19 @@ public:
 #endif
 
 protected:
+	class AEnemyCyberDog* GetDog() const;
+
+	/** Whom a bite gets now: its target, if it is still in front. */
+	virtual AActor* FindBitten(const AEnemyCharacter& Enemy) const;
+
+	/** Somebody with their middle at Place is before its jaws. */
+	bool IsBeforeJaws(const AEnemyCharacter& Enemy, const FVector& Place) const;
+
+	/** Damage is a bite's at level 1. */
+	void Hurt(AActor& Bitten, float Damage) const;
+
 	virtual void OnEnded(AEnemyCharacter& Enemy, bool bBroken) override;
 
 private:
-	class AEnemyCyberDog* GetDog() const;
-
 	FVector LungeDirection = FVector::ForwardVector;
 };

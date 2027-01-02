@@ -2,12 +2,13 @@
 
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
+#include "Enemies/ServiceRobots/ServiceRobotAlertComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Recycling/CargoComponent.h"
 #include "Recycling/RecyclingTags.h"
-#include "Enemies/ServiceRobots/ServiceRobotAlertComponent.h"
 #include "Recycling/ServiceRobotComponent.h"
 #include "Shooting/HealthComponent.h"
+#include "Tests/TestEnemies.h"
 
 UTestDockAbility::UTestDockAbility()
 {
@@ -36,4 +37,10 @@ ATestEnemyScavenger::ATestEnemyScavenger()
 	GetAlert()->GrudgeRadius = 500.f;
 	GetAbilities()->Abilities = {UTestDockAbility::StaticClass(), UTestShredAbility::StaticClass()};
 	GetCharacterMovement()->MaxWalkSpeed = 300.f;
+}
+
+void ATestGrippingScavenger::BeginPlay()
+{
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Grip")});
+	Super::BeginPlay();
 }

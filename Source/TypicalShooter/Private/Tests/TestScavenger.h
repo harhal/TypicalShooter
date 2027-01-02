@@ -36,3 +36,13 @@ class TYPICALSHOOTER_API ATestEnemyScavenger : public AEnemyScavenger
 public:
 	ATestEnemyScavenger();
 };
+
+/** Its only ability is the real grip, GA_Enemy_Grip. */
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API ATestGrippingScavenger : public ATestEnemyScavenger
+{
+	GENERATED_BODY()
+
+protected:
+	virtual void BeginPlay() override;
+};
