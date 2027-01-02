@@ -72,6 +72,34 @@ bool FRunEncounterCompanionsBudgetTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunEncounterCompanionsInsteadTest, "TypicalShooter.Run.Encounter.Companions.LimitedHasASubstitute", ShootingTest::Flags)
+bool FRunEncounterCompanionsInsteadTest::RunTest(const FString& Parameters)
+{
+	using namespace RunEncounterCompanionsTest;
+	ULevelEncounter* Encounter = LevelParamsTest::MakeEncounter();
+	Encounter->Enemies = {Fighter(1.f), Fighter(1.f), Fighter(3.f)};
+	Encounter->Enemies[1].EnemyClass = ATestEnemyLeech::StaticClass();
+	Encounter->Enemies[1].MaxAlive = 2;
+	Encounter->Enemies[2].EnemyClass = ATestEnemyCyberDog::StaticClass();
+	int32 Limited = 0;
+	for (int32 Seed = 1; Seed <= 20; ++Seed)
+	{
+		FRandomStream Stream(Seed);
+		for (const FEnemyWave& Wave : LevelArenaWaves::Roll(*Encounter, 40, Stream))
+		{
+			for (const FEnemyWaveEntry& Entry : Wave.Enemies)
+			{
+				const bool bLimited = Entry.EnemyClass == ATestEnemyLeech::StaticClass();
+				Limited += bLimited ? 1 : 0;
+				TestEqual(TEXT("The limit goes along"), Entry.MaxAlive, bLimited ? 2 : 0);
+				TestTrue(TEXT("Its place costs as much: a fighter that fits it"), Entry.Substitute == (bLimited ? ATestEnemy::StaticClass() : nullptr));
+			}
+		}
+	}
+	TestTrue(TEXT("It was rolled"), Limited > 0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunEncounterCompanionsLevelTest, "TypicalShooter.Run.Encounter.Companions.MinLevel", ShootingTest::Flags)
 bool FRunEncounterCompanionsLevelTest::RunTest(const FString& Parameters)
 {
@@ -107,7 +135,11 @@ bool FRunEncounterCompanionsValidationTest::RunTest(const FString& Parameters)
 	Encounter->Companions.Reset();
 	Encounter->Enemies.Add(Fighter(1.f));
 	Encounter->Enemies.Last().EnemyClass = ATestEnemyLeech::StaticClass();
-	TestFalse(TEXT("Who does not fight takes no place of a fighter"), IsValid(*Encounter));
+	TestFalse(TEXT("Nobody waits for its death: without a limit they would pile up"), IsValid(*Encounter));
+	Encounter->Enemies.Last().MaxAlive = 2;
+	TestTrue(TEXT("With a limit it may take a fighter's place"), IsValid(*Encounter));
+	Encounter->Enemies.RemoveAt(0);
+	TestFalse(TEXT("But somebody has to fight"), IsValid(*Encounter));
 	return true;
 }
 

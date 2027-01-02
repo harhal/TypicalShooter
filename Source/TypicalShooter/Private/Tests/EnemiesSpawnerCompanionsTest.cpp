@@ -125,6 +125,44 @@ bool FEnemiesSpawnerCompanionsLimitTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerCompanionsInsteadTest, "TypicalShooter.Enemies.Spawner.Companions.AnotherComesInstead", ShootingTest::Flags)
+bool FEnemiesSpawnerCompanionsInsteadTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesSpawnerCompanionsTest;
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	FEnemyWave Mixed;
+	Mixed.Enemies.Add({ATestEnemyLeech::StaticClass(), 3, 2, ATestEnemy::StaticClass()});
+	const AEnemyWaveSpawner* Spawner = SpawnSpawner(F, {Mixed, Mixed});
+	F.Tick(1.2f);
+	TestEqual(TEXT("Up to the limit"), CountLeeches(F), 2);
+	TestEqual(TEXT("A fighter has the third's place"), Spawner->GetAliveCount(), 1);
+	KillFighters(F);
+	F.Tick(1.2f);
+	TestEqual(TEXT("They do not pile up over the waves"), CountLeeches(F), 2);
+	TestEqual(TEXT("Fighters have all three places"), Spawner->GetAliveCount(), 3);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerCompanionsAloneTest, "TypicalShooter.Enemies.Spawner.Companions.AloneTheWaveEnds", ShootingTest::Flags)
+bool FEnemiesSpawnerCompanionsAloneTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesSpawnerCompanionsTest;
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	FEnemyWave Alone;
+	Alone.Enemies.Add({ATestEnemyLeech::StaticClass(), 1, 2});
+	const AEnemyWaveSpawner* Spawner = SpawnSpawner(F, {Alone, Wave(1, 0), Alone});
+	F.Tick(1.2f);
+	TestEqual(TEXT("It came alone"), CountLeeches(F), 1);
+	F.Tick(1.2f);
+	TestEqual(TEXT("The next wave comes without a fight"), Spawner->GetWaveIndex(), 1);
+	KillFighters(F);
+	F.Tick(1.2f);
+	TestTrue(TEXT("The last wave of companions alone is over at once"), Spawner->IsCleared());
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerCompanionsGoTest, "TypicalShooter.Enemies.Spawner.Companions.GoWithTheSpawner", ShootingTest::Flags)
 bool FEnemiesSpawnerCompanionsGoTest::RunTest(const FString& Parameters)
 {

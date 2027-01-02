@@ -198,6 +198,11 @@ bool FBalanceLabEncounterRealEnemiesTest::RunTest(const FString& Parameters)
 	Encounter.Waves[0].Enemies.Add(Entry(ATestEnemyLeech::StaticClass(), 2));
 	TestEqual(TEXT("Companions of a wave are no opponents"), BalanceEncounters::ResolveWaves(Encounter)[0].Num(), 3);
 	Encounter.Waves[0].Enemies.Pop();
+	Encounter.Waves[0].Enemies.Add(Entry(EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger), 1));
+	TestEqual(TEXT("A service robot without guards is peaceful"), BalanceEncounters::ResolveWaves(Encounter)[0].Num(), 3);
+	Encounter.Waves[0].Enemies.Add(Entry(EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer), 1));
+	TestEqual(TEXT("It attacks with a guard"), BalanceEncounters::ResolveWaves(Encounter)[0].Num(), 5);
+	Encounter.Waves[0].Enemies.SetNum(1);
 	Encounter.Level = 40;
 	const FBalanceEncounterResult High = BalanceEncounters::Run(Encounter, Rifle(), Params);
 	TestTrue(TEXT("Stronger enemies: longer and costlier"), High.ClearTime > Low.ClearTime && High.Damage > Low.Damage);

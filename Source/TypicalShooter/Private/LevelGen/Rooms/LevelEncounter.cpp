@@ -14,13 +14,13 @@ float ULevelEncounter::GetWaveBudget(const int32 Level) const
 EDataValidationResult ULevelEncounter::IsDataValid(FDataValidationContext& Context) const
 {
 	const uint32 ErrorsBefore = Context.GetNumErrors();
-	if (!Enemies.ContainsByPredicate([](const FLevelEncounterEnemy& Enemy) { return Enemy.EnemyClass && Enemy.Weight > 0.f; }))
+	if (!Enemies.ContainsByPredicate([](const FLevelEncounterEnemy& Enemy) { return Enemy.EnemyClass && Enemy.Weight > 0.f && Enemy.EnemyClass.GetDefaultObject()->bFightsInGroup; }))
 	{
-		Context.AddError(INVTEXT("No enemy to field"));
+		Context.AddError(INVTEXT("No enemy to field that fights in the group"));
 	}
-	if (Enemies.ContainsByPredicate([](const FLevelEncounterEnemy& Enemy) { return Enemy.EnemyClass && !Enemy.EnemyClass.GetDefaultObject()->bFightsInGroup; }))
+	if (Enemies.ContainsByPredicate([](const FLevelEncounterEnemy& Enemy) { return Enemy.EnemyClass && Enemy.MaxAlive <= 0 && !Enemy.EnemyClass.GetDefaultObject()->bFightsInGroup; }))
 	{
-		Context.AddError(INVTEXT("Enemies has one that does not fight in the group: it belongs to Companions"));
+		Context.AddError(INVTEXT("Enemies has one that does not fight in the group, no wave waits for its death: it needs Max Alive, or belongs to Companions"));
 	}
 	if (Companions.ContainsByPredicate([](const FLevelEncounterCompanion& Companion) { return !Companion.EnemyClass || Companion.EnemyClass.GetDefaultObject()->bFightsInGroup; }))
 	{

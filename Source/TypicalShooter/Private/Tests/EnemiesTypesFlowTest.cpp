@@ -87,7 +87,9 @@ namespace EnemiesTypesFlowTest
 				bool bAll = true;
 				for (const TCHAR* Name : EnemyTypesTestContent::GetTypeNames())
 				{
-					bAll &= Classes.Contains(EnemyTypesTestContent::LoadTypeClass(Name));
+					// The dog only comes with the summoner, the scavenger has its place (ServiceRobots, 2027-01-02).
+					const bool bDog = FString(Name) == EnemyTypesTestContent::CyberDog;
+					bAll &= Classes.Contains(EnemyTypesTestContent::LoadTypeClass(bDog ? EnemyTypesTestContent::Scavenger : Name));
 				}
 				if (bAll)
 				{

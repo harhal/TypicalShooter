@@ -4,16 +4,32 @@
 #include "BalanceLab/BalanceFight.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/ServiceRobots/ServiceRobotAlertComponent.h"
+#include "Enemies/ServiceRobots/ServiceRobotSettings.h"
 
 namespace BalanceEncounterPrivate
 {
+	bool HasGuard(const FEnemyWave& Wave)
+	{
+		return Wave.Enemies.ContainsByPredicate([](const FEnemyWaveEntry& Entry)
+		{
+			return Entry.EnemyClass && Entry.Count > 0 && GetDefault<UServiceRobotSettings>()->IsGuard(*Entry.EnemyClass.GetDefaultObject());
+		});
+	}
+
+	/** Companions of a wave do not fight (BloodAndLeech R10a), but a service robot attacks beside a guard (ServiceRobots R8). */
+	bool Fights(const AEnemyCharacter& Enemy, const bool bGuarded)
+	{
+		return Enemy.bFightsInGroup || (bGuarded && Enemy.FindComponentByClass<UServiceRobotAlertComponent>());
+	}
+
 	TArray<FBalanceEnemy> ResolveWave(const FEnemyWave& Wave, const int32 Level)
 	{
+		const bool bGuarded = HasGuard(Wave);
 		TArray<FBalanceEnemy> Enemies;
 		for (const FEnemyWaveEntry& Entry : Wave.Enemies)
 		{
-			// Companions of a wave do not fight (BloodAndLeech R10a).
-			if (Entry.EnemyClass && Entry.EnemyClass.GetDefaultObject()->bFightsInGroup)
+			if (Entry.EnemyClass && Fights(*Entry.EnemyClass.GetDefaultObject(), bGuarded))
 			{
 				const FBalanceEnemy Enemy = BalanceEnemies::Resolve(Entry.EnemyClass, Level);
 				for (int32 Index = 0; Index < Entry.Count; ++Index)

@@ -220,6 +220,7 @@ C++ хранит состояние и правила, поведение пиш
 - `UServiceRobotComponent::ChooseStation(груз)` — сервер: куда идти сдавать, `nullptr` — некуда или уже ждёт рядом; `LeaveStation` освобождает место; `GetDockPhase` — для анимации.
 - `UServiceRobotAlertComponent` (`Enemies/ServiceRobots/`): `Provoke(игрок)` — сервер: робот и роботы рядом обижены; `IsAttacking` — на всех машинах, `GetAttackingChangedDelegate` сообщает о смене; `GetFoe` — сервер.
 - `UCargoCellsComponent` показывает груз мешами владельца сам; `UGivenBonesSubsystem::HasBone(человек)` / `TakeBone` — сервер: одна кость с человека за уровень, у игрока — и после новой жизни.
+- Станция на арене: класс в `ULevelEncounter::Stations`; места даёт `LevelRoomStations::Place` (чистая функция, одинаково на всех машинах), ставит `Spawn` (сервер). Мирный враг в `ULevelEncounter::Enemies` — только с `MaxAlive`.
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.

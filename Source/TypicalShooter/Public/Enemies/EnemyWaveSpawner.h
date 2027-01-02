@@ -26,6 +26,10 @@ struct TYPICALSHOOTER_API FEnemyWaveEntry
 	/** No more of this class live on the level at once, those left by other fights included; 0 = no limit. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wave", meta = (ClampMin = 0))
 	int32 MaxAlive = 0;
+
+	/** Comes in the place of each one beyond MaxAlive; none = the place stays empty. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wave")
+	TSubclassOf<AEnemyCharacter> Substitute;
 };
 
 USTRUCT(BlueprintType)

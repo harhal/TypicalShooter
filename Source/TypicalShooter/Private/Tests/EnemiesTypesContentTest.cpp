@@ -82,8 +82,14 @@ bool FEnemiesTypesContentTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("BP_Enemy_%s is a %s"), Name, *ParentOf(Name)->GetName()), Class->IsChildOf(ParentOf(Name)));
 		TestTrue(FString::Printf(TEXT("BP_Enemy_%s has BP_Enemy's AI controller"), Name),
 			Class->GetDefaultObject<APawn>()->AIControllerClass.Get() == Controller.Get());
-		TestTrue(FString::Printf(TEXT("BP_Enemy_%s fights in some arena style"), Name),
-			InPool(Styles[0], Class) || InPool(Styles[1], Class) || InPool(Styles[2], Class));
+		// The scavenger took the dog's place in the waves (ServiceRobots, 2027-01-02): the dog only comes with the summoner.
+		TestEqual(FString::Printf(TEXT("BP_Enemy_%s fights in some arena style"), Name),
+			InPool(Styles[0], Class) || InPool(Styles[1], Class) || InPool(Styles[2], Class), FString(Name) != EnemyTypesTestContent::CyberDog);
+	}
+	const UClass* Scavenger = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger);
+	for (const ULevelArenaStyle* Style : Styles)
+	{
+		TestTrue(TEXT("The scavenger comes to every arena"), InPool(Style, Scavenger));
 	}
 	const UClass* Summoner = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Summoner);
 	const UClass* Dog = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog);

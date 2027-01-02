@@ -98,9 +98,9 @@ void AEnemyWaveSpawner::StartNextWave()
 	++WavesStarted;
 	for (const FEnemyWaveEntry& Entry : Waves[WaveIndex].Enemies)
 	{
-		for (int32 Index = 0; Index < Entry.Count && IsBelowLimit(Entry); ++Index)
+		for (int32 Index = 0; Index < Entry.Count; ++Index)
 		{
-			SpawnEnemy(Entry.EnemyClass);
+			SpawnEnemy(IsBelowLimit(Entry) ? Entry.EnemyClass : Entry.Substitute);
 		}
 	}
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: wave %d started, %d enemies"), *GetName(), WaveIndex + 1, Alive.Num());
