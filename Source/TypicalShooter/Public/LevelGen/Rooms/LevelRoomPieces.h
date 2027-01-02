@@ -39,6 +39,8 @@ struct TYPICALSHOOTER_API FLevelRoomPiece
 	FLevelChamfer Chamfer;
 	/** Chamfers: height in layers (2 in the lower cell of stairs, covering the upper one too). */
 	int32 Layers = 1;
+	/** Chamfers: it is the variant with a slot for a recycling station, one stands in it (ServiceRobots R6, LevelRoomStations). */
+	bool bStation = false;
 };
 
 namespace LevelRoomPieces

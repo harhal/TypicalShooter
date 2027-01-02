@@ -224,7 +224,7 @@
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
 - Смерть — рэгдолл (R20): `UDeathRagdollComponent` (`Animation/DeathRagdollComponent.h`, у игрока; у
-  `AEnemyCharacter` тоже есть, но включён только у гончей, см. [DeathEffects](DeathEffects.md))
+  `AEnemyCharacter` тоже есть, но выключен, см. [DeathEffects](DeathEffects.md))
   запоминает направление последнего попадания (`UGasDamageReceiverComponent::GetDamageReceivedDelegate`, до урона;
   `DeathRagdoll::PushDirection`: полёт снаряда, у взрыва — нормаль от центра) и при обнулении здоровья на сервере
   переводит `GetMesh()` в физику (профиль `Ragdoll`, капсула без коллизии) с толчком `ImpulseSpeed` (смена скорости

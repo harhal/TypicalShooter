@@ -1,5 +1,5 @@
 // The rule of a level's content (BossArena R7f): everything the builder puts on a level is a tile or stands in a slot of a tile, on
-// the run's own levels. Parts of a structure tile and rewards at a tile's reward point are fine; enemies and what fights leave, the sky and beams are no part of it.
+// the run's own levels. Parts of a structure tile, parts of a thing that stands in a slot (a station's tray, which it owns) and rewards at a tile's reward point are fine; enemies and what fights leave, the sky and beams are no part of it.
 
 #include "Misc/AutomationTest.h"
 
@@ -70,6 +70,12 @@ namespace LevelRoomsOnlyTilesAndSlotsTest
 		return Places.ContainsByPredicate([&Actor](const FVector& Place) { return Place.Equals(Actor.GetActorLocation(), 1.0); });
 	}
 
+	/** It stands in one of Slots itself or belongs to something that does. */
+	bool IsInSlot(const TArray<FVector>& Slots, const AActor& Actor)
+	{
+		return IsAtOne(Slots, Actor) || (Actor.GetOwner() && IsAtOne(Slots, *Actor.GetOwner()));
+	}
+
 	/** What of the level is neither a tile nor in a place of one. */
 	TArray<const AActor*> FindLoose(const ALevelRoomsBuilder& Builder)
 	{
@@ -80,7 +86,7 @@ namespace LevelRoomsOnlyTilesAndSlotsTest
 		TArray<const AActor*> Loose;
 		for (TActorIterator<AActor> It(&World); It; ++It)
 		{
-			const bool bPartOfLevel = It->IsA<ALevelTileActor>() || *It == &Builder || IsAtOne(Slots, **It) || (It->IsA<AItemsContainer>() && IsAtOne(Rewards, **It));
+			const bool bPartOfLevel = It->IsA<ALevelTileActor>() || *It == &Builder || IsInSlot(Slots, **It) || (It->IsA<AItemsContainer>() && IsAtOne(Rewards, **It));
 			if (!bPartOfLevel && HasLook(**It))
 			{
 				Loose.Add(*It);

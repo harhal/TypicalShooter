@@ -39,6 +39,14 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Service Robot", meta = (ClampMin = "0", Units = "cm"))
 	float WaitDistance = 0.f;
 
+	/** What had no way to it (a door is shut) is tried again after this long. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Service Robot", meta = (ClampMin = "0", Units = "s"))
+	float RetryTime = 0.f;
+
+	/** Server: there is no way to Target now: it is left alone for RetryTime, a claimed station is free for others. */
+	void Skip(const AActor& Target);
+	bool IsSkipped(const AActor& Target) const;
+
 	/** Server: the station to go to with Cargo: one that is claimed for it, else, all being taken, the nearest until it is close. */
 	AActor* ChooseStation(const UCargoComponent& Cargo);
 
@@ -69,4 +77,7 @@ private:
 	EDockPhase DockPhase = EDockPhase::None;
 
 	FBayClaim Claim;
+
+	/** Until when, in the world's time. */
+	TMap<TWeakObjectPtr<const AActor>, double> Skipped;
 };

@@ -8,6 +8,7 @@
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 #include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelStructureValidation.h"
+#include "LevelGen/Tiles/LevelStationValidation.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTileActor.h"
@@ -39,6 +40,7 @@ namespace LevelTileValidationPrivate
 			{
 				Add(Issues, ELevelTileIssueSeverity::Warning, PROBLEM_TEXT(TEXT("Slot %d takes no kind of slot objects."), Index));
 			}
+			LevelStationValidation::CheckSlot(Tile, Slot, Issues);
 			if (!Envelope.IsInsideOrOn(Slot.Transform.GetLocation()))
 			{
 				Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Slot %d at %s is out of the role's space %s - %s."), Index,

@@ -1,9 +1,9 @@
-// The scavenger DM-PR (ServiceRobots R15-R19): a service robot that brings scrap to the recycling station. It attacks like the cyber
-// dog, whose place it takes. What it does and when is its behaviour tree's; here is what it is after. Body: ScavengerBody.
+// The scavenger DM-PR (ServiceRobots R15-R19): a service robot that brings scrap to the recycling station. It attacks
+// with a lunge (EnemyLunger.h). What it does and when is its behaviour tree's; here is what it is after. Body: ScavengerBody.
 
 #pragma once
 
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "EnemyScavenger.generated.h"
 
 class AScrapPile;
@@ -13,7 +13,7 @@ class UServiceRobotAlertComponent;
 class UServiceRobotComponent;
 
 UCLASS()
-class TYPICALSHOOTER_API AEnemyScavenger : public AEnemyCyberDog
+class TYPICALSHOOTER_API AEnemyScavenger : public AEnemyLunger
 {
 	GENERATED_BODY()
 
@@ -42,9 +42,6 @@ protected:
 
 private:
 	AScrapPile* FindNearestPile() const;
-
-	/** Server: piles without a way to them. */
-	TArray<TWeakObjectPtr<const AActor>> Skipped;
 
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Scavenger")
 	TObjectPtr<UCargoCellsComponent> Cells;

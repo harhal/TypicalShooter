@@ -28,6 +28,7 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelRoomStations.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/States/TileStateNeeds.h"
@@ -164,7 +165,8 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	PlaceDoorMechanisms();
 	PlaceCores();
 	PlaceStructures();
-	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
+	TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
+	const TArray<FLevelStationSpot> Stations = LevelRoomStations::Place(Layout, RoomStyles, Occupancy, Geometry, AllPieces);
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.LevelNumber = LevelNumber;
 	Spawner.Owner = this;
@@ -178,6 +180,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	SpawnStructures();
 	// One tile per cell, from the needed to the filling (TileOccupancy R2): rewards before spawns, cover last.
 	SpawnRewardTiles();
+	Pieces.Append(LevelRoomStations::Spawn(*this, Stations));
 	SpawnPointTiles();
 	// The last tiles, on the cells left (TileOccupancy R3); the same on every machine.
 	LevelRooms::PlaceCover(Layout, Rooms.Cover, Occupancy);

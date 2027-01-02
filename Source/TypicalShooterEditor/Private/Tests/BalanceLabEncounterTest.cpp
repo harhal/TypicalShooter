@@ -8,7 +8,7 @@
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "Shooting/ShootingTags.h"
 #include "Tests/BalanceLabPresetItems.h"
 #include "Tests/ShootingTestFixture.h"
@@ -188,7 +188,7 @@ bool FBalanceLabEncounterRealEnemiesTest::RunTest(const FString& Parameters)
 	FBalanceEncounter Encounter;
 	Encounter.Waves.AddDefaulted(2);
 	Encounter.Waves[0].Enemies = { Entry(ATestEnemy::StaticClass(), 3) };
-	Encounter.Waves[1].Enemies = { Entry(ATestEnemy::StaticClass(), 2), Entry(EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog), 1) };
+	Encounter.Waves[1].Enemies = { Entry(ATestEnemy::StaticClass(), 2), Entry(EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 1) };
 	const FBalanceEncounterParams Params;
 	const FBalanceEncounterResult Low = BalanceEncounters::Run(Encounter, Rifle(), Params);
 	TestEqual(TEXT("Cleared"), Low.ClearedShare, 1.f);
@@ -198,6 +198,11 @@ bool FBalanceLabEncounterRealEnemiesTest::RunTest(const FString& Parameters)
 	Encounter.Waves[0].Enemies.Add(Entry(ATestEnemyLeech::StaticClass(), 2));
 	TestEqual(TEXT("Companions of a wave are no opponents"), BalanceEncounters::ResolveWaves(Encounter)[0].Num(), 3);
 	Encounter.Waves[0].Enemies.Pop();
+	Encounter.Waves[0].Enemies.Add(Entry(EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger), 1));
+	TestEqual(TEXT("A service robot without guards is peaceful"), BalanceEncounters::ResolveWaves(Encounter)[0].Num(), 3);
+	Encounter.Waves[0].Enemies.Add(Entry(EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer), 1));
+	TestEqual(TEXT("It attacks with a guard"), BalanceEncounters::ResolveWaves(Encounter)[0].Num(), 5);
+	Encounter.Waves[0].Enemies.SetNum(1);
 	Encounter.Level = 40;
 	const FBalanceEncounterResult High = BalanceEncounters::Run(Encounter, Rifle(), Params);
 	TestTrue(TEXT("Stronger enemies: longer and costlier"), High.ClearTime > Low.ClearTime && High.Damage > Low.Damage);

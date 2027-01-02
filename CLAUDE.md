@@ -101,6 +101,7 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
   a mathematical formula itself (half, sqrt(3) of a hex), names the engine wants in code (subobjects, native tags, console
   commands, `UPROPERTY` meta), log / assert messages and validation problems (`PROBLEM_TEXT`, `Content/ProblemText.h`), tests. No code breaks
   this since 2026-12-23: `CodeStructure.Project.NoConstants` fails on the first constant (its table of known ones stays empty).
+- Everything added to a level is a tile or stands in a slot of a tile; nothing is put into a cell on its own.
 - Level tiles are mutually exclusive: every placement claims its cells in the shared `FLevelCellOccupancy`, no pairwise
   exclusion checks; mechanisms / puzzle triggers are slot objects and claim none.
 - Small modular files: one responsibility per file pair (~300-400 lines, functions ~40), a minimal header, internals hidden in
@@ -226,7 +227,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Tie parasite (`Enemies/Types/EnemyTieParasite`, `OfficeWorkers/OfficeWorkerDriveComponent`) | a robot tie that sits on a worker's neck and drives them; the worker is only its transport | `TieParasite.md` |
 | Loot (`Loot/`) | finds rolled from item definitions, modifiers, rarities, tables; seeded and deterministic | `LootGeneration.md` |
 | Movement, animation (`Movement/`, `Animation/`) | sprint ability, movement attributes, body and first person arms anim instances | `Locomotion.md` |
-| Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and five types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `RoboHoundBody.md`, boss of level 1: `BossCentaur.md` |
+| Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and five types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `ScavengerBody.md`, boss of level 1: `BossCentaur.md` |
 | Materialization (`Materialization/`, `Enemies/EnemyMaterializationComponent`) | a rising circle makes an actor appear or vanish; an enemy in it is invulnerable and waits | `Materialization.md` |
 | Service robots, recycling stations (`Recycling/`, `Enemies/ServiceRobots/`, `Enemies/Types/EnemyScavenger`) | robots collect cargo and bring it into a station of their shape, which turns it into items in its tray; they attack only with a reason | `ServiceRobots.md` |
 | Level rooms, puzzles, structures, shop (`LevelGen/Rooms/`, `Shop/`) | a pure plan of blocks and doors built by `ALevelRoomsBuilder` | `LevelRooms.md`, `ArenaPuzzles.md`, `PuzzleSlots.md`, `LevelStructures.md`, `LevelGenerationRules.md` |

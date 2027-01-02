@@ -1,4 +1,4 @@
-// Phases of the cyber dog's melee attack (enemy tactics R14); replicated, so every machine animates them.
+// Phases of the melee attack of AEnemyLunger (enemy tactics R14); replicated, so every machine animates them.
 
 #pragma once
 

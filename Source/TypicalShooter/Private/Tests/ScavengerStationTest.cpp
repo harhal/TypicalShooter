@@ -32,6 +32,26 @@ bool FScavengerChoosesStationTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerShutOffTest, "TypicalShooter.ServiceRobots.Scavenger.Station.NoWayYet", ShootingTest::Flags)
+bool FScavengerShutOffTest::RunTest(const FString& Parameters)
+{
+	const ScavengerTest::FScene S;
+	AEnemyScavenger& Robot = S.AddScavenger(FVector::ZeroVector, 2.f);
+	ARecyclingStation& Far = S.AddStation(FVector(2000.0, 0.0, 0.0));
+	ARecyclingStation& Near = S.AddStation(FVector(1000.0, 0.0, 0.0));
+	TestTrue(TEXT("To the nearest"), Robot.ChooseTarget() == &Near);
+	Robot.SkipTarget(Near);
+	TestFalse(TEXT("No way to it: it is free for others"), Robot.GetService()->HasClaimed(&Near));
+	TestTrue(TEXT("... and the next one is tried"), Robot.ChooseTarget() == &Far);
+	Robot.SkipTarget(Far);
+	TestNull(TEXT("Shut in with no station: waits"), Robot.ChooseTarget());
+	S.F.Tick(1.f);
+	TestNull(TEXT("... for a while"), Robot.ChooseTarget());
+	S.F.Tick(1.5f);
+	TestTrue(TEXT("It keeps looking for the way"), Robot.ChooseTarget() == &Near);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerDocksTest, "TypicalShooter.ServiceRobots.Scavenger.Station.GoesInBackwards", ShootingTest::Flags)
 bool FScavengerDocksTest::RunTest(const FString& Parameters)
 {
