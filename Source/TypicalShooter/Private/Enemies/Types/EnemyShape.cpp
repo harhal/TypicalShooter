@@ -17,10 +17,11 @@ UStaticMeshComponent* EnemyShape::Make(AActor& Owner, const EEnemyLookShape Shap
 {
 	const TSoftObjectPtr<UStaticMesh>* Mesh = GetDefault<UEnemyLookSettings>()->ShapeMeshes.Find(Shape);
 	UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(&Owner);
-	Piece->SetStaticMesh(Mesh ? Mesh->LoadSynchronous() : nullptr);
+	// Before the mesh: with it an unregistered piece enters the navmesh and is never taken out, a hole under the enemy.
+	Piece->SetCanEverAffectNavigation(false);
 	Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Piece->SetGenerateOverlapEvents(false);
-	Piece->SetCanEverAffectNavigation(false);
+	Piece->SetStaticMesh(Mesh ? Mesh->LoadSynchronous() : nullptr);
 	Piece->SetupAttachment(Parent);
 	return Piece;
 }

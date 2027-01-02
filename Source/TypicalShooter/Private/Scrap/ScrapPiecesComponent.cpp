@@ -66,10 +66,10 @@ UInstancedStaticMeshComponent& UScrapPiecesComponent::FindKind(UStaticMesh& Mesh
 		}
 	}
 	UInstancedStaticMeshComponent* Kind = NewObject<UInstancedStaticMeshComponent>(GetOwner());
-	Kind->SetStaticMesh(&Mesh);
 	// Nobody trips over it, shots pass through it.
 	Kind->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
-	Kind->SetCanEverAffectNavigation(false);
+	Kind->SetCanEverAffectNavigation(false); // before the mesh, which would put it into the navmesh
+	Kind->SetStaticMesh(&Mesh);
 	Kind->SetupAttachment(this);
 	Kind->RegisterComponent();
 	Kinds.Add(Kind);
