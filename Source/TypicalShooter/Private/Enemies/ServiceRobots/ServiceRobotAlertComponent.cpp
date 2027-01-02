@@ -1,15 +1,15 @@
-#include "Recycling/ServiceRobotAlertComponent.h"
+#include "Enemies/ServiceRobots/ServiceRobotAlertComponent.h"
 
 #include "AbilitySystemComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyPrey.h"
+#include "Enemies/ServiceRobots/ServiceRobotAlert.h"
+#include "Enemies/ServiceRobots/ServiceRobotSettings.h"
 #include "EngineUtils.h"
 #include "Net/UnrealNetwork.h"
-#include "Recycling/ServiceRobotAlert.h"
 #include "Recycling/ServiceRobotComponent.h"
-#include "Recycling/ServiceRobotSettings.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/ShotDamage.h"
 

@@ -6,6 +6,8 @@
 #include "Enemies/Types/EnemyCyberDog.h"
 #include "EnemyScavenger.generated.h"
 
+class AScrapPile;
+class UCargoCellsComponent;
 class UCargoComponent;
 class UServiceRobotAlertComponent;
 class UServiceRobotComponent;
@@ -23,8 +25,9 @@ public:
 
 	UServiceRobotAlertComponent* GetAlert() const { return Alert; }
 
-	/** The player it attacks; else, with cargo, a station. */
+	/** The player it attacks; else, while there is room, the nearest pile of scrap; else, with cargo, a station. */
 	virtual AActor* ChooseTarget() const override;
+	virtual void SkipTarget(const AActor& Unreachable) override;
 
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
@@ -38,6 +41,14 @@ protected:
 	void OnAttackingChanged(bool bAttacking, bool bInstant);
 
 private:
+	AScrapPile* FindNearestPile() const;
+
+	/** Server: piles without a way to them. */
+	TArray<TWeakObjectPtr<const AActor>> Skipped;
+
+	UPROPERTY(VisibleAnywhere, Category = "Enemy|Scavenger")
+	TObjectPtr<UCargoCellsComponent> Cells;
+
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Scavenger")
 	TObjectPtr<UCargoComponent> Cargo;
 

@@ -10,7 +10,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "Recycling/RecyclingBayDefinition.h"
-#include "Recycling/ServiceRobotAlertComponent.h"
+#include "Enemies/ServiceRobots/ServiceRobotAlertComponent.h"
 #include "Recycling/ServiceRobotComponent.h"
 #include "SmartObjectComponent.h"
 #include "SmartObjectDefinition.h"

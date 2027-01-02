@@ -5,7 +5,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Recycling/CargoComponent.h"
 #include "Recycling/RecyclingTags.h"
-#include "Recycling/ServiceRobotAlertComponent.h"
+#include "Enemies/ServiceRobots/ServiceRobotAlertComponent.h"
 #include "Recycling/ServiceRobotComponent.h"
 #include "Shooting/HealthComponent.h"
 
@@ -15,6 +15,13 @@ UTestDockAbility::UTestDockAbility()
 	Range = 100.f;
 	TurnTime = 0.5f;
 	EnterTime = 1.f;
+}
+
+UTestShredAbility::UTestShredAbility()
+{
+	SetAssetTags(FGameplayTagContainer(EnemyTags::Ability_Shred));
+	Range = 100.f;
+	ShredTime = 0.5f;
 }
 
 ATestEnemyScavenger::ATestEnemyScavenger()
@@ -27,6 +34,6 @@ ATestEnemyScavenger::ATestEnemyScavenger()
 	GetService()->WaitDistance = 400.f;
 	GetAlert()->GrudgeTime = 5.f;
 	GetAlert()->GrudgeRadius = 500.f;
-	GetAbilities()->Abilities = {UTestDockAbility::StaticClass()};
+	GetAbilities()->Abilities = {UTestDockAbility::StaticClass(), UTestShredAbility::StaticClass()};
 	GetCharacterMovement()->MaxWalkSpeed = 300.f;
 }

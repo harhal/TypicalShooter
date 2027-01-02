@@ -31,7 +31,7 @@ class TYPICALSHOOTER_API UServiceRobotComponent : public UActorComponent
 public:
 	UServiceRobotComponent();
 
-	/** It knows of no station farther away than this. */
+	/** It knows of no station or remains farther away than this. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Service Robot", meta = (ClampMin = "0", Units = "cm"))
 	float SearchDistance = 0.f;
 

@@ -14,4 +14,6 @@ enum class EEnemyMeleeState : uint8
 	Recover,
 	/** Summoned: rises from the floor, does not move or attack yet. */
 	Arrive,
+	/** The scavenger grinds what lies on the floor. */
+	Shred,
 };

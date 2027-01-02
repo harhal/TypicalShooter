@@ -49,6 +49,9 @@ namespace Recycling
 	/** Adds Amount of Kind to what is there. */
 	TYPICALSHOOTER_API void Merge(TArray<FCargoUnits>& Cargo, const FGameplayTag& Kind, float Amount);
 
+	/** What a tank of cells of one unit shows in its Cell, from 0: the kind that lies at its bottom; none: it is empty. */
+	TYPICALSHOOTER_API FGameplayTag GetKindInCell(TConstArrayView<FCargoUnits> Cargo, int32 Cell);
+
 	/** Something in Cargo has an output. */
 	TYPICALSHOOTER_API bool CanProcess(TConstArrayView<FCargoUnits> Cargo, TConstArrayView<FRecyclingOutput> Outputs);
 

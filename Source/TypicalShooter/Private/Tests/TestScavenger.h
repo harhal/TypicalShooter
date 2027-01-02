@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Enemies/Abilities/EnemyDockAbility.h"
+#include "Enemies/Abilities/EnemyShredAbility.h"
 #include "Enemies/Types/EnemyScavenger.h"
 #include "TestScavenger.generated.h"
 
@@ -14,6 +15,16 @@ class TYPICALSHOOTER_API UTestDockAbility : public UEnemyDockAbility
 
 public:
 	UTestDockAbility();
+};
+
+/** Within 100 cm, for half a second. */
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API UTestShredAbility : public UEnemyShredAbility
+{
+	GENERATED_BODY()
+
+public:
+	UTestShredAbility();
 };
 
 /** 100 health, a tank for 4 units, waits within 400 cm of a taken station. */

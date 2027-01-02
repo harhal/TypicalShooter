@@ -51,3 +51,17 @@ TArray<Recycling::FMade> Recycling::Process(TArray<FCargoUnits>& Cargo, const TC
 	Cargo = MoveTemp(Left);
 	return Made;
 }
+
+FGameplayTag Recycling::GetKindInCell(const TConstArrayView<FCargoUnits> Cargo, const int32 Cell)
+{
+	float Below = 0.f;
+	for (const FCargoUnits& Units : Cargo)
+	{
+		Below += Units.Amount;
+		if (Below > Cell + UE_KINDA_SMALL_NUMBER)
+		{
+			return Units.Kind;
+		}
+	}
+	return FGameplayTag();
+}

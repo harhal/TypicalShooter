@@ -8,7 +8,11 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Misc/DataValidation.h"
+#include "Scrap/ScrapPile.h"
+#include "Scrap/ScrapPileSubsystem.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Tests/ScavengerTestFixture.h"
 
@@ -90,6 +94,38 @@ bool FScavengerDeliversTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The clip of standing there"), S.Until([&Robot] { return PlayedClip(Robot) == TEXT("A_Scavenger_Docked"); }, 0.5f));
 	TestTrue(TEXT("Later it is gone"), S.Until([&Alive, Station] { return !Alive.IsValid() && Station->IsFree(); }, 20.f));
 	TestFalse(TEXT("The tray is not empty"), Station->GetTray()->GetPlacedItems().IsEmpty());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerCollectsTest, "TypicalShooter.ServiceRobots.Scavenger.Flow.CollectsScrap", ShootingTest::Flags)
+bool FScavengerCollectsTest::RunTest(const FString& Parameters)
+{
+	using namespace ScavengerFlowTest;
+	UClass* Class = EnemyTypesTestContent::LoadTypeClass(TEXT("Scavenger"));
+	if (!TestNotNull(TEXT("BP_Enemy_Scavenger"), Class))
+	{
+		return false;
+	}
+	const ScavengerTest::FScene S;
+	const AEnemyScavenger& Robot = S.AddScavenger(FVector::ZeroVector, 0.f, Class);
+	const auto FilledCells = [&Robot]
+	{
+		int32 Filled = 0;
+		for (const UStaticMeshComponent* Part : TInlineComponentArray<UStaticMeshComponent*>(&Robot))
+		{
+			Filled += Part->GetName().StartsWith(TEXT("TankCell")) && Part->GetStaticMesh() ? 1 : 0;
+		}
+		return Filled;
+	};
+	TestEqual(TEXT("The tank is empty"), FilledCells(), 0);
+	UScrapPileSubsystem* Scrap = S.F.World->GetSubsystem<UScrapPileSubsystem>();
+	TestTrue(TEXT("A pile"), Scrap->Leave(1.f, FVector(900.0, 0.0, 50.0), 0.0));
+	TestTrue(TEXT("Grinds it"), S.Until([&Robot] { return InState(Robot, TEXT("Shred")); }, 15.f));
+	TestTrue(TEXT("The clip of grinding"), S.Until([&Robot] { return PlayedClip(Robot) == TEXT("A_Scavenger_Shred"); }, 0.3f));
+	TestTrue(TEXT("It is in the tank"), S.Until([&Robot] { return !Robot.GetCargo()->IsEmpty(); }, 3.f));
+	TestTrue(TEXT("The pile is gone"), Scrap->GetPiles().IsEmpty());
+	TestEqual(TEXT("One cell is seen filled"), FilledCells(), 1);
+	TestTrue(TEXT("Nothing more to do: wanders"), S.Until([&Robot] { return InState(Robot, TEXT("Wander")); }, 2.f));
 	return true;
 }
 
