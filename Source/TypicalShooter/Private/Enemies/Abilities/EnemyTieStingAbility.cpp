@@ -1,5 +1,6 @@
 #include "Enemies/Abilities/EnemyTieStingAbility.h"
 
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/EnemyPrey.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -33,6 +34,19 @@ namespace EnemyTieStingPrivate
 		const UPrimitiveComponent* Body = Hit.GetComponent();
 		return Body && !Cast<APawn>(Hit.GetActor()) && Body->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block;
 	}
+}
+
+const UEnemyTieStingAbility* UEnemyTieStingAbility::Find(const UEnemyAbilitiesComponent& Abilities, const bool bHosted)
+{
+	for (const TSubclassOf<UEnemyAbility>& Class : Abilities.Abilities)
+	{
+		const UEnemyTieStingAbility* Sting = Cast<UEnemyTieStingAbility>(Class.GetDefaultObject());
+		if (Sting && Sting->bFromHost == bHosted)
+		{
+			return Sting;
+		}
+	}
+	return nullptr;
 }
 
 bool UEnemyTieStingAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const
@@ -83,7 +97,7 @@ void UEnemyTieStingAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSec
 	{
 		const FVector ToTarget = GetTarget()->GetActorLocation() - Parasite->GetSting()->GetComponentLocation();
 		Direction = ToTarget.GetSafeNormal();
-		Way = FMath::Min(static_cast<float>(ToTarget.Size()), Length);
+		Way = FMath::Min(static_cast<float>(ToTarget.Size()), Range);
 	}
 	else if (Elapsed >= RaiseTime)
 	{
@@ -151,9 +165,9 @@ void UEnemyTieStingAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 #if WITH_EDITOR
 EDataValidationResult UEnemyTieStingAbility::IsDataValid(FDataValidationContext& Context) const
 {
-	if (Range <= 0.f || Range > Length || ExtendTime <= 0.f || TipRadius <= 0.f || Damage <= 0.f)
+	if (Range <= 0.f || ExtendTime <= 0.f || TipRadius <= 0.f || Damage <= 0.f)
 	{
-		Context.AddError(INVTEXT("The sting hits nobody: Range (not more than Length), Length, Extend Time, Tip Radius, Damage."));
+		Context.AddError(INVTEXT("The sting hits nobody: Range, Extend Time, Tip Radius, Damage."));
 	}
 	if (HoldAimTime <= 0.f || RaiseTime <= HoldAimTime || RetractTime <= 0.f)
 	{

@@ -18,10 +18,6 @@ struct TYPICALSHOOTER_API FOfficeWorkerGait
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Gait", meta = (ClampMin = "0"))
 	float TurnSpeed = 0.f;
 
-	/** It stops this close to its goal. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Gait", meta = (ClampMin = "0", Units = "cm"))
-	float StopWithin = 0.f;
-
 	/** It gets over steps this high, and down from them. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Gait", meta = (ClampMin = "0", Units = "cm"))
 	float StepHeight = 0.f;

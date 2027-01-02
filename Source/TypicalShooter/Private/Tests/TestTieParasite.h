@@ -27,6 +27,16 @@ public:
 	UTestTieNipAbility();
 };
 
+/** The same from a worker's neck: 400 cm. */
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API UTestTieStingAbility : public UTestTieNipAbility
+{
+	GENERATED_BODY()
+
+public:
+	UTestTieStingAbility();
+};
+
 /** 40 health, looks for workers within 1500 cm, sits on the worker's upper chest. */
 UCLASS(NotBlueprintable, HideDropdown)
 class TYPICALSHOOTER_API ATestEnemyTieParasite : public AEnemyTieParasite

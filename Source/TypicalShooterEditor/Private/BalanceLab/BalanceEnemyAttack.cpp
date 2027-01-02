@@ -142,18 +142,15 @@ namespace BalanceEnemyAttacksPrivate
 	/** The tie parasite strikes from its worker if it comes on one, else from the floor; the tip meets the player near its full length. */
 	FBalanceAttackCycle MakeSting(const AEnemyTieParasite& Parasite, const int32 Level)
 	{
-		for (const TSubclassOf<UEnemyAbility>& Class : Parasite.GetAbilities()->Abilities)
+		const UEnemyTieStingAbility* Sting = UEnemyTieStingAbility::Find(*Parasite.GetAbilities(), Parasite.HostClass != nullptr);
+		if (!Sting)
 		{
-			const UEnemyTieStingAbility* Sting = Cast<UEnemyTieStingAbility>(Class.GetDefaultObject());
-			if (Sting && Sting->bFromHost == (Parasite.HostClass != nullptr))
-			{
-				FBalanceAttackCycle Cycle = MakeCycle(Sting->Damage, Level);
-				Cycle.HitTimes = { Sting->RaiseTime + Sting->ExtendTime };
-				Cycle.Length = Cycle.HitTimes[0] + Sting->RetractTime + Sting->Cooldown;
-				return Cycle;
-			}
+			return FBalanceAttackCycle();
 		}
-		return FBalanceAttackCycle();
+		FBalanceAttackCycle Cycle = MakeCycle(Sting->Damage, Level);
+		Cycle.HitTimes = { Sting->RaiseTime + Sting->ExtendTime };
+		Cycle.Length = Cycle.HitTimes[0] + Sting->RetractTime + Sting->Cooldown;
+		return Cycle;
 	}
 }
 

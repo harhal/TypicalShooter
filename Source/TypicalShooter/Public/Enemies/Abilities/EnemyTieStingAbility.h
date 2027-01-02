@@ -1,6 +1,6 @@
 // The strike of the tie parasite's sting (TieParasite R1, R6): the tie rises and aims, stops aiming a moment before it darts out straight, hits the
 // first thing on its way and draws back, and the pause after it is the time to answer. From a worker's neck it reaches metres, loose it is
-// short: two blueprints with their own numbers.
+// short: two blueprints with their own numbers. How far it strikes is one number, Range: the blow ends where it was aimed, at most that far.
 
 #pragma once
 
@@ -8,6 +8,7 @@
 #include "EnemyTieStingAbility.generated.h"
 
 class AEnemyTieParasite;
+class UEnemyAbilitiesComponent;
 
 UCLASS(Abstract)
 class TYPICALSHOOTER_API UEnemyTieStingAbility : public UEnemyAbility
@@ -27,10 +28,6 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie Sting", meta = (ClampMin = "0", Units = "s"))
 	float HoldAimTime = 0.f;
 
-	/** How far it darts out at most: the strike ends where it was aimed. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie Sting", meta = (ClampMin = "0", Units = "cm"))
-	float Length = 0.f;
-
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie Sting", meta = (ClampMin = "0", Units = "s"))
 	float ExtendTime = 0.f;
 
@@ -43,6 +40,9 @@ public:
 	/** Physical damage at level 1 (the enemy level scales it like shots). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie Sting", meta = (ClampMin = "0"))
 	float Damage = 0.f;
+
+	/** The strike among Abilities: the one from a neck or the one of a loose parasite; null: there is none. */
+	static const UEnemyTieStingAbility* Find(const UEnemyAbilitiesComponent& Abilities, bool bHosted);
 
 	/** Only a player it is after, with nothing between them but its own worker. */
 	virtual bool CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const override;

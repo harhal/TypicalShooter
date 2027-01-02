@@ -2,6 +2,8 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyTieStingAbility.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/EnemyMaterializationComponent.h"
 #include "Enemies/EnemyWaveSpawner.h"
@@ -283,7 +285,8 @@ void AEnemyTieParasite::DriveHostTo(const AActor& Goal)
 {
 	if (Drive.IsValid() && HostStage == ETieHostStage::Aggressive)
 	{
-		Drive->WalkTo(Goal, HostGait);
+		const UEnemyTieStingAbility* Strike = UEnemyTieStingAbility::Find(*GetAbilities(), true);
+		Drive->WalkTo(Goal, HostGait, Strike ? HostStopShare * Strike->Range : 0.f);
 	}
 }
 
@@ -359,9 +362,9 @@ EDataValidationResult AEnemyTieParasite::IsDataValid(FDataValidationContext& Con
 	{
 		Context.AddError(INVTEXT("Any scratch of the worker knocks it off: Knock Off Damage."));
 	}
-	if (TiredTime <= 0.f || StimulationTime <= 0.f || !HostGait.IsSet())
+	if (TiredTime <= 0.f || StimulationTime <= 0.f || !HostGait.IsSet() || HostStopShare <= 0.f)
 	{
-		Context.AddError(INVTEXT("The player cannot knock it off in time, or the worker does not walk: Tired Time, Stimulation Time, Host Gait."));
+		Context.AddError(INVTEXT("The player cannot knock it off in time, or the worker does not walk: Tired Time, Stimulation Time, Host Gait, Host Stop Share."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }

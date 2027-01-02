@@ -12,6 +12,7 @@
 #include "Enemies/Abilities/EnemyAbility.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyBuffer.h"
+#include "Enemies/Abilities/EnemyTieStingAbility.h"
 #include "Enemies/Types/EnemyCaster.h"
 #include "Enemies/Types/EnemyCyberDog.h"
 #include "Enemies/Types/EnemyImpDrone.h"
@@ -57,14 +58,13 @@ namespace BalanceLabEnemyTypesTest
 		Spawned->FinishSpawning(Transform);
 		const TWeakObjectPtr<AEnemyCharacter> Enemy = Spawned; // a kamikaze is gone after its blast
 		ACharacter* Target = F.World->SpawnActor<ACharacter>(FVector(Distance, 0.f, 100.f), FRotator::ZeroRotator);
-		F.World->SpawnActor<APlayerController>()->Possess(Target); // the scavenger holds humans only
+		F.World->SpawnActor<APlayerController>()->Possess(Target); // the scavenger holds humans only, the tie parasite strikes players only
 		USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
 		Receiver->MaxDurability = 5000.f;
 		Receiver->RegisterComponent();
 		UAbilitySystemComponent* Asc = NewObject<UAbilitySystemComponent>(Target); // plasma is a status of it
 		Asc->RegisterComponent();
 		Asc->InitAbilityActorInfo(Target, Target);
-		F.World->SpawnActor<APlayerController>()->Possess(Target); // the tie parasite strikes players only
 		F.Tick(0.3f);
 		Enemy->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target); // the drone, nobody else
 		F.Tick(0.5f);
@@ -127,7 +127,12 @@ bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 	// Its flight weaves: the dash is a little shorter or longer.
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f); // the blast, then the pool
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Caster), 900.f, 8.5f);
-	Compare(*this, EnemyTypesTestContent::LoadTypeClass(TEXT("InfectedWorker")), 440.f, 8.f);
+	UClass* Infected = EnemyTypesTestContent::LoadTypeClass(TEXT("InfectedWorker"));
+	const UEnemyTieStingAbility* Strike = UEnemyTieStingAbility::Find(*Infected->GetDefaultObject<AEnemyCharacter>()->GetAbilities(), true);
+	if (TestNotNull(TEXT("The strike of the infected worker"), Strike))
+	{
+		Compare(*this, Infected, 0.9f * Strike->Range, 8.f);
+	}
 
 	for (UClass* Class : { ATestEnemyBuffer::StaticClass(), ATestEnemySummoner::StaticClass() })
 	{

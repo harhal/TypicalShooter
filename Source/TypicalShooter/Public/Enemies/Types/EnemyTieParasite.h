@@ -70,6 +70,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie")
 	FOfficeWorkerGait HostGait;
 
+	/** The worker stops before the player at this share of the strike's range. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie", meta = (ClampMin = "0", ClampMax = "1"))
+	float HostStopShare = 0.f;
+
 	/** So much damage to the worker knocks it off, at level 1: it grows with the level as its health does. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie", meta = (ClampMin = "0"))
 	float KnockOffDamage = 0.f;

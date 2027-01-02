@@ -28,11 +28,16 @@ UTestTieNipAbility::UTestTieNipAbility()
 	Range = 150.f;
 	RaiseTime = 0.5f;
 	HoldAimTime = 0.2f;
-	Length = 200.f;
 	ExtendTime = 0.1f;
 	RetractTime = 0.2f;
 	TipRadius = 10.f;
 	Damage = 10.f;
+}
+
+UTestTieStingAbility::UTestTieStingAbility()
+{
+	bFromHost = true;
+	Range = 400.f;
 }
 
 ATestEnemyTieParasite::ATestEnemyTieParasite(const FObjectInitializer& ObjectInitializer)
@@ -45,12 +50,12 @@ ATestEnemyTieParasite::ATestEnemyTieParasite(const FObjectInitializer& ObjectIni
 	KnockOffDamage = 60.f;
 	HostGait.Speed = 150.f;
 	HostGait.TurnSpeed = 180.f;
-	HostGait.StopWithin = 200.f;
 	HostGait.StepHeight = 40.f;
 	HostGait.RepathTime = 0.5f;
+	HostStopShare = 0.5f;
 	GetCapsuleComponent()->InitCapsuleSize(20.f, 20.f);
 	GetHealth()->MaxHealth = 40.f;
-	GetAbilities()->Abilities = {UTestHostLeapAbility::StaticClass(), UTestTieNipAbility::StaticClass()};
+	GetAbilities()->Abilities = {UTestHostLeapAbility::StaticClass(), UTestTieNipAbility::StaticClass(), UTestTieStingAbility::StaticClass()};
 	GetCharacterMovement()->MaxWalkSpeed = 500.f;
 	FPushableSettings& Pushing = GetPushable()->Settings;
 	Pushing.PushLimit = 500.f;

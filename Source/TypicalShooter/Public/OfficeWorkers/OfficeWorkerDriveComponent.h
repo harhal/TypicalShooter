@@ -24,8 +24,8 @@ public:
 
 	static bool IsDriven(const AOfficeWorker& Worker);
 
-	/** Follows Goal wherever it goes. */
-	void WalkTo(const AActor& NewGoal, const FOfficeWorkerGait& NewGait);
+	/** Follows Goal wherever it goes, stops NewStopWithin cm from it. */
+	void WalkTo(const AActor& NewGoal, const FOfficeWorkerGait& NewGait, float NewStopWithin);
 
 	void Stop();
 
@@ -46,6 +46,7 @@ private:
 
 	TWeakObjectPtr<const AActor> Goal;
 	FOfficeWorkerGait Gait;
+	float StopWithin = 0.f;
 	TArray<FVector> Way;
 	float SinceWay = 0.f;
 };

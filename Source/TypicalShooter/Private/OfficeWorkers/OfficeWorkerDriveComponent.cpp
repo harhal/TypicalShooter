@@ -48,9 +48,10 @@ void UOfficeWorkerDriveComponent::BlockWays(const bool bBlock) const
 	}
 }
 
-void UOfficeWorkerDriveComponent::WalkTo(const AActor& NewGoal, const FOfficeWorkerGait& NewGait)
+void UOfficeWorkerDriveComponent::WalkTo(const AActor& NewGoal, const FOfficeWorkerGait& NewGait, const float NewStopWithin)
 {
 	Gait = NewGait;
+	StopWithin = NewStopWithin;
 	if (Goal != &NewGoal)
 	{
 		Goal = &NewGoal;
@@ -77,7 +78,7 @@ void UOfficeWorkerDriveComponent::TickComponent(const float DeltaTime, const ELe
 		FindWay();
 	}
 	AActor& Worker = *GetOwner();
-	const double Left = FVector::Dist2D(Goal->GetActorLocation(), Worker.GetActorLocation()) - Gait.StopWithin;
+	const double Left = FVector::Dist2D(Goal->GetActorLocation(), Worker.GetActorLocation()) - StopWithin;
 	const FVector ToNext = (GetNextPlace() - Worker.GetActorLocation()) * FVector(1.0, 1.0, 0.0);
 	if (Left <= 0.0 || ToNext.IsNearlyZero())
 	{

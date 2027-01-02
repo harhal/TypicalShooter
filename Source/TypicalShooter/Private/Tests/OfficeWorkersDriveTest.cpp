@@ -21,7 +21,6 @@ namespace OfficeWorkersDriveTest
 		FOfficeWorkerGait Gait;
 		Gait.Speed = 200.f;
 		Gait.TurnSpeed = 360.f;
-		Gait.StopWithin = 20.f;
 		Gait.StepHeight = 40.f;
 		Gait.RepathTime = 0.5f;
 		return Gait;
@@ -46,7 +45,7 @@ bool FOfficeWorkersDriveTest::RunTest(const FString& Parameters)
 	}
 	TestNull(TEXT("Only one drives"), UOfficeWorkerDriveComponent::TakeOver(*Worker));
 	TestFalse(TEXT("It does not cut off its own way"), Worker->GetRootComponent()->CanEverAffectNavigation());
-	Drive->WalkTo(*Goal, OfficeWorkersDriveTest::Gait());
+	Drive->WalkTo(*Goal, OfficeWorkersDriveTest::Gait(), 20.f);
 	F.Tick(1.5f);
 	TestEqual(TEXT("Up the step"), Worker->GetActorLocation().Z, HalfHeight + 20.0, 4.0);
 	F.Tick(2.f);
