@@ -131,21 +131,24 @@ def worn(name):
     for a in reversed(A[1:]): j = came[a, j]; path.append((A[A.index(a) - 1], j))
     path.reverse(); R = [rr[q] for q in path]; H = [Z[j] for _, j in path]
     for _ in range(2): H = [H[0]] + [(a + 2 * b + c) / 4 for a, b, c in zip(H, H[1:], H[2:])] + [H[-1]]
-    gap = .95                                                 # half of a segment's thickness
-    curve = [base + V((2.6, -1.3, 2.6))] + [V((math.sin(rad(a)) * (r + gap), cy - math.cos(rad(a)) * (r + gap), port.z + h)) for a, r, h in zip(A, R, H) if a >= 40]
+    size = 1.0                                                # of a link, the same along and across: an uneven one turns the last link on the way through FBX
+    for _ in range(5):
+        gap = .95 * size                                      # half of a link's thickness
+        curve = [base + V((2.6, -1.3, 2.6))] + [V((math.sin(rad(a)) * (r + gap), cy - math.cos(rad(a)) * (r + gap), port.z + h)) for a, r, h in zip(A, R, H) if a >= 40]
+        L = [0]
+        for a, b in zip(curve, curve[1:]): L.append(L[-1] + (b - a).length)
+        seg = (L[-1] - .5) / P.ARM_N; size = seg / P.ARM_LEN
     print('RING', name, 'axis %.1f' % (cy - port.y), 'r', ' '.join('%.1f' % r for r in R), '| z', ' '.join('%.1f' % h for h in H))
-    L = [0]
-    for a, b in zip(curve, curve[1:]): L.append(L[-1] + (b - a).length)
     def at_len(s):
         i = next((k for k in range(len(L) - 1) if s <= L[k + 1] + 1e-6), len(L) - 2); return curve[i].lerp(curve[i + 1], (s - L[i]) / (L[i + 1] - L[i]))
-    seg = (L[-1] - .5) / P.ARM_N; thin = max(.8, min(1, seg / P.ARM_LEN + .05)); pts = [at_len(seg * i) for i in range(P.ARM_N + 1)]; c = V((0, cy, 0)); gaps = []
+    pts = [at_len(seg * i) for i in range(P.ARM_N + 1)]; c = V((0, cy, 0)); gaps = []
     for i in range(P.ARM_N):
         a, b = pts[i], pts[i + 1]; mid = (a + b) / 2; out = V((mid.x, mid.y - cy, 0))
         for t in (.25, .5, .75):
             q = a.lerp(b, t); d = V((q.x, q.y - cy, 0)); h = hit(V((0, cy, q.z)) + d.normalized() * 17, -d.normalized(), 17); gaps.append(d.length - gap - ((h - V((0, cy, q.z))).length if h else 0))
         for s, n in ((1, 'l'), (-1, 'r')):
-            f = lambda v: V((v.x * s, v.y, v.z)); pose[f'arm_{n}_{i+1}'] = P.frame(f(a), f(b) - f(a), f(out)) @ Matrix.Diagonal((thin, seg / P.ARM_LEN, thin, 1))
-    print('   scale %.2f' % (seg / P.ARM_LEN), 'gap to the surface', ' '.join('%.1f' % g for g in gaps))
+            f = lambda v: V((v.x * s, v.y, v.z)); pose[f'arm_{n}_{i+1}'] = P.frame(f(a), f(b) - f(a), f(out)) @ Matrix.Diagonal((size, size, size, 1))
+    print('   scale %.2f' % size, 'gap to the surface', ' '.join('%.1f' % g for g in gaps))
     # the tie hangs on the chest
     p = pose['knot'] @ V((0, 2.4, 0)); ys = []
     for i in range(int(P.TIE_LEN) + 3):

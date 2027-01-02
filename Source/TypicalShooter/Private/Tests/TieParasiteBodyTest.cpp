@@ -5,7 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Animation/AnimSequenceBase.h"
+#include "Animation/AnimSequence.h"
 #include "Animation/MorphTarget.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/Types/TieParasiteAnimInstance.h"
@@ -24,6 +24,21 @@ namespace TieParasiteBodyTest
 	const UTieParasiteAnimInstance* AnimOf(const AEnemyTieParasite& Parasite)
 	{
 		return Cast<UTieParasiteAnimInstance>(Parasite.GetMesh()->GetAnimInstance());
+	}
+
+	/** Where the last link of the arm of Side ends in Clip, in the space of the mesh: a link is as long as the one before it. */
+	FVector FindArmEnd(const UAnimSequence& Clip, const FReferenceSkeleton& Bones, const TCHAR* Side)
+	{
+		const int32 Last = Bones.FindBoneIndex(*FString::Printf(TEXT("arm_%s_5"), Side));
+		FTransform Place = FTransform::Identity;
+		for (int32 Bone = Last; Bone != INDEX_NONE; Bone = Bones.GetParentIndex(Bone))
+		{
+			FTransform Local;
+			Clip.GetBoneTransform(Local, FSkeletonPoseBoneIndex(Clip.GetSkeleton()->GetReferenceSkeleton().FindBoneIndex(Bones.GetBoneName(Bone))),
+				FAnimExtractContext(0.0), false);
+			Place = Place * Local;
+		}
+		return Place.TransformPosition(Bones.GetRefBonePose()[Last].GetTranslation());
 	}
 }
 
@@ -56,6 +71,30 @@ bool FTieParasiteBodyPartsTest::RunTest(const FString& Parameters)
 	for (const FOfficeWorkerBody& Body : Worker->GetKit()->Bodies)
 	{
 		TestNotNull(*FString::Printf(TEXT("A grip for the neck of %s"), *Body.Name.ToString()), Anim->Grips.FindRef(Body.Name).Get());
+	}
+	return true;
+}
+
+// A scale that is not the same along and across a link does not survive the way into the engine: the last links then point anywhere.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTieParasiteBodyRingTest, "TypicalShooter.TieParasite.Body.RingCloses", ShootingTest::Flags)
+bool FTieParasiteBodyRingTest::RunTest(const FString& Parameters)
+{
+	using namespace TieParasiteBodyTest;
+	const AEnemyTieParasite* Parasite = GetDefault<AEnemyTieParasite>(LooseClass());
+	const UTieParasiteAnimInstance* Anim = GetDefault<UTieParasiteAnimInstance>(Parasite->GetMesh()->GetAnimClass());
+	const FReferenceSkeleton& Bones = Parasite->GetMesh()->GetSkeletalMeshAsset()->GetRefSkeleton();
+	TestTrue(TEXT("It knows how to hold a neck"), Anim->Grips.Num() > 0);
+	for (const TPair<FName, TObjectPtr<UAnimSequenceBase>>& Grip : Anim->Grips)
+	{
+		const UAnimSequence* Clip = Cast<UAnimSequence>(Grip.Value);
+		if (!TestNotNull(*FString::Printf(TEXT("The grip for %s"), *Grip.Key.ToString()), Clip))
+		{
+			continue;
+		}
+		const FVector Left = FindArmEnd(*Clip, Bones, TEXT("l"));
+		const FVector Right = FindArmEnd(*Clip, Bones, TEXT("r"));
+		TestTrue(*FString::Printf(TEXT("The ends of the arms meet behind the neck of %s: %.1f cm apart"), *Grip.Key.ToString(), FVector::Dist(Left, Right)),
+			FVector::Dist(Left, Right) < 2.0);
 	}
 	return true;
 }

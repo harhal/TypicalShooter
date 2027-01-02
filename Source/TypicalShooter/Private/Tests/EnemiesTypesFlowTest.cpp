@@ -1,7 +1,7 @@
 // The enemy types over the network (enemy tactics R21, R22) in Play In Editor on Lvl_TestSandbox as a listen server with
 // a client. The level's wave spawner fields every type after its shooter waves. The five type blueprints (and a BP_Enemy)
 // are spawned around the client's player with their AI: each type attacks it its own way, and the client sees every
-// sign - the scavenger's (once shot at) and the drone's wind-up, the caster's mark, the buffer's link, the summoner's
+// sign - the scavenger's (the player keeps shooting at it) and the drone's wind-up, the caster's mark, the buffer's link, the summoner's
 // ritual - on its copies, which wear their grey box looks; the drone's copy shows its active mode (open wings).
 
 #include "Misc/AutomationTest.h"
@@ -120,12 +120,24 @@ namespace EnemiesTypesFlowTest
 				FActorSpawnParameters Params;
 				Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 				Enemies.Add(Server->SpawnActor<AEnemyCharacter>(Classes[Index], Location, (-Forward).Rotation(), Params));
-				if (const AEnemyScavenger* Robot = Cast<AEnemyScavenger>(Enemies.Last().Get()))
-				{
-					Robot->GetAlert()->Provoke(*ClientPlayer); // it leaves players alone until they shoot at it
-				}
 			}
 			return true;
+		}
+
+		/**
+		 * Every frame: the player's shots at the scavenger. It leaves players alone without a reason, and one shot is a reason for
+		 * GrudgeTime only, while the way up to the player and the wait for an attack token may take longer.
+		 */
+		void KeepScavengerAngry() const
+		{
+			for (const TWeakObjectPtr<AEnemyCharacter>& Enemy : Enemies)
+			{
+				const AEnemyScavenger* Robot = Cast<AEnemyScavenger>(Enemy.Get());
+				if (Robot && ClientPlayer.IsValid())
+				{
+					Robot->GetAlert()->Provoke(*ClientPlayer);
+				}
+			}
 		}
 
 		/** Every frame: the signs the client's copies show, and the drone copy's wings. */
@@ -215,6 +227,7 @@ bool FEnemiesTypesFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("The client's copies wear their looks"), 10.0, [State]() { return State->ClientCopiesWearLooks(); });
 	WaitUntil(this, State, TEXT("The client sees every type's sign and the drone's open wings"), 60.0, [State]()
 	{
+		State->KeepScavengerAngry();
 		State->WatchClient();
 		return State->Missing().IsEmpty() && State->bClientSawOpenWings;
 	});
