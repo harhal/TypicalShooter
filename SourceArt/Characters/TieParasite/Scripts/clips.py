@@ -46,7 +46,7 @@ clip('Stun', between([(0, air(-60, at=(0, 0, 34), legs=(50, 60, 20, -20), open_=
 clip('StunLoop', loop)
 # death: the legs give way, the tie drops, the light goes out with the burst
 flat = loose(h=-HIP_H + 3.2, tilt=2, roll=7, open_=1.5, lift=-9, feet={l: home(l) * 1.16 for l in LEGS}, tie=(8, 2, -2, -3, 0, 0, 0, 0))
-clip('Death', between([(0, ref, None), (4, loose(h=5, tilt=-22, roll=-8, open_=1.9, lift=20, tie=(80, 92, 100, 104, 108, 110, 112, 112)), None), (12, flat, lambda u: u * u), (15, loose(h=-HIP_H + 4.4, tilt=4, roll=5, open_=1.5, lift=-5, feet={l: home(l) * 1.16 for l in LEGS}, tie=(12, 5, 0, -4, 0, 0, 0, 0)), None), (19, flat, None), (24, flat, None)]))
+clip('Death', between([(0, ref, None), (4, loose(h=5, tilt=-22, roll=-8, open_=1.9, lift=20, tie=(80, 92, 100, 104, 108, 110, 112, 112)), None), (12, flat, lambda u: u * u), (15, loose(h=-HIP_H + 4.4, tilt=4, roll=5, open_=1.5, lift=-5, feet={l: home(l) * 1.16 for l in LEGS}, tie=(12, 5, 0, -4, 0, 0, 0, 0)), None), (19, flat, None), (48, flat, None)]))
 
 # the tail alone, ahead of it: the blueprint turns it at whom it watches. Clips of the strike last a second: their time is how far it got
 CURVES = {}
