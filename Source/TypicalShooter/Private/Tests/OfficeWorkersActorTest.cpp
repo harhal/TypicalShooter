@@ -47,6 +47,11 @@ bool FOfficeWorkersActorPartsTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("It has a neck implant"), Look.GetPart(EOfficeWorkerSlot::NeckImplant).IsNone());
 	TestEqual(TEXT("The sleeve is rolled up over the forearm"), Body->GetMorphTarget(Kit->FindPart(EOfficeWorkerSlot::ArmImplant, TEXT("R2"))->MorphOfOthers), 1.f);
 
+	const FOfficeWorkerComplexion* Complexion = Kit->FindComplexionOf(Look.Body);
+	if (!TestNotNull(TEXT("The body has a complexion"), Complexion))
+	{
+		return false;
+	}
 	const FName HairParameter = Kit->ColorParameters.Hair;
 	const auto ColorOf = [Worker](EOfficeWorkerSlot Slot, int32 Index, FName Parameter)
 	{
@@ -54,9 +59,9 @@ bool FOfficeWorkersActorPartsTest::RunTest(const FString& Parameters)
 		const UMaterialInterface* Material = Worker->GetPartMesh(Slot)->GetMaterial(Index);
 		return Material && Material->GetVectorParameterValue(Parameter, Color) ? Color : FLinearColor::Transparent;
 	};
-	TestEqual(TEXT("The hair has its colour"), ColorOf(EOfficeWorkerSlot::Hair, 0, HairParameter), Kit->HairColors[Look.HairColor]);
-	TestEqual(TEXT("... the brows too"), ColorOf(EOfficeWorkerSlot::Body, 1, HairParameter), Kit->HairColors[Look.HairColor]);
-	TestEqual(TEXT("The skin has its tone"), ColorOf(EOfficeWorkerSlot::Body, 0, Kit->ColorParameters.Skin), Kit->SkinTones[Look.SkinTone]);
+	TestEqual(TEXT("The hair has its colour"), ColorOf(EOfficeWorkerSlot::Hair, 0, HairParameter), Complexion->HairColors[Look.HairColor]);
+	TestEqual(TEXT("... the brows too"), ColorOf(EOfficeWorkerSlot::Body, 1, HairParameter), Complexion->HairColors[Look.HairColor]);
+	TestEqual(TEXT("The skin has its tone"), ColorOf(EOfficeWorkerSlot::Body, 0, Kit->ColorParameters.Skin), Complexion->SkinTones[Look.SkinTone]);
 	TestEqual(TEXT("The shirt has its shade"), ColorOf(EOfficeWorkerSlot::Body, 0, Kit->ColorParameters.Shirt), Kit->Clothes[Look.Clothes].Shirt);
 	return true;
 }

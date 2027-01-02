@@ -8,7 +8,8 @@ namespace OfficeWorkerKitRules
 	bool Wears(const FOfficeWorkerBody& Body, const FOfficeWorkerWearable& Part)
 	{
 		return (Part.BodyGroups & (1 << static_cast<int32>(Body.Group))) != 0
-			&& (Part.OnlyBodies.IsEmpty() || Part.OnlyBodies.Contains(Body.Name));
+			&& (Part.OnlyBodies.IsEmpty() || Part.OnlyBodies.Contains(Body.Name))
+			&& (Part.OnlyComplexions.IsEmpty() || Part.OnlyComplexions.Contains(Body.Complexion));
 	}
 
 	void CheckPart(const FOfficeWorkerPart& Part, TSet<FName>& Names, TArray<FString>& Problems)
@@ -29,10 +30,32 @@ namespace OfficeWorkerKitRules
 		}
 	}
 
+	void CheckComplexions(const UOfficeWorkerKit& Kit, TArray<FString>& Problems)
+	{
+		TSet<FName> Names;
+		for (const FOfficeWorkerComplexion& Complexion : Kit.Complexions)
+		{
+			bool bTaken = false;
+			Names.Add(Complexion.Name, &bTaken);
+			if (Complexion.Name.IsNone() || bTaken)
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("A complexion has no name of its own: %s"), *Complexion.Name.ToString()));
+			}
+			if (Complexion.SkinTones.IsEmpty() || Complexion.HairColors.IsEmpty())
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("The complexion %s has no skin tones or no hair colours"), *Complexion.Name.ToString()));
+			}
+		}
+	}
+
 	void CheckBodies(const UOfficeWorkerKit& Kit, TArray<FString>& Problems)
 	{
 		for (const FOfficeWorkerBody& Body : Kit.Bodies)
 		{
+			if (!Kit.FindComplexionOf(Body.Name))
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("The body %s has an unknown complexion"), *Body.Name.ToString()));
+			}
 			if (Body.Scale <= 0.f)
 			{
 				Problems.Add(PROBLEM_TEXT(TEXT("The body %s has no scale"), *Body.Name.ToString()));
@@ -57,6 +80,13 @@ namespace OfficeWorkerKitRules
 			{
 				Problems.Add(PROBLEM_TEXT(TEXT("No body wears the part %s"), *Part.Name.ToString()));
 			}
+			for (const FName Complexion : Part.OnlyComplexions)
+			{
+				if (!Kit.Complexions.ContainsByPredicate([Complexion](const FOfficeWorkerComplexion& Each) { return Each.Name == Complexion; }))
+				{
+					Problems.Add(PROBLEM_TEXT(TEXT("The part %s is for an unknown complexion %s"), *Part.Name.ToString(), *Complexion.ToString()));
+				}
+			}
 		}
 	}
 }
@@ -64,6 +94,14 @@ namespace OfficeWorkerKitRules
 const FOfficeWorkerBody* UOfficeWorkerKit::FindBody(FName Name) const
 {
 	return Name.IsNone() ? nullptr : Bodies.FindByPredicate([Name](const FOfficeWorkerBody& Body) { return Body.Name == Name; });
+}
+
+const FOfficeWorkerComplexion* UOfficeWorkerKit::FindComplexionOf(FName BodyName) const
+{
+	const FOfficeWorkerBody* Body = FindBody(BodyName);
+	return Body && !Body->Complexion.IsNone()
+		? Complexions.FindByPredicate([Body](const FOfficeWorkerComplexion& Each) { return Each.Name == Body->Complexion; })
+		: nullptr;
 }
 
 const TArray<FOfficeWorkerWearable>& UOfficeWorkerKit::GetWearables(EOfficeWorkerSlot Slot) const
@@ -137,6 +175,7 @@ TArray<FString> UOfficeWorkerKit::FindProblems() const
 		}
 		OfficeWorkerKitRules::CheckWearables(*this, Parts, Problems);
 	}
+	OfficeWorkerKitRules::CheckComplexions(*this, Problems);
 	OfficeWorkerKitRules::CheckBodies(*this, Problems);
 	for (const FOfficeWorkerForbiddenPair& Pair : ForbiddenPairs)
 	{
@@ -145,7 +184,7 @@ TArray<FString> UOfficeWorkerKit::FindProblems() const
 			Problems.Add(PROBLEM_TEXT(TEXT("The forbidden pair %s and %s names an unknown part"), *Pair.First.ToString(), *Pair.Second.ToString()));
 		}
 	}
-	if (Bodies.IsEmpty() || HairColors.IsEmpty() || SkinTones.IsEmpty() || Clothes.IsEmpty())
+	if (Bodies.IsEmpty() || Clothes.IsEmpty())
 	{
 		Problems.Add(PROBLEM_TEXT(TEXT("The kit has no bodies or an empty palette")));
 	}

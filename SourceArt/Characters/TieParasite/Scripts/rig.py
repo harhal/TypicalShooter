@@ -6,8 +6,8 @@ from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 SRC, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
 NAME = 'TieParasite'; HH = 32.0
-PORT = {'M1': (5.6, 148.8, 1.02), 'M2': (6.6, 149.2, 1), 'M3': (8.6, 149.6, 1), 'F1': (5.6, 149.4, .95), 'F2': (6.6, 149.3, .96), 'F3': (7.0, 149.4, .96),
-        'U1': (5.6, 149.1, 1), 'U2': (6.1, 149.5, .99), 'U3': (7.0, 149.4, .98)}
+PORT = {'M1': (5.91, 149.06, 1.02), 'M2': (6.84, 149.38, 1), 'M3': (8.29, 149.44, 1), 'F1': (5.84, 149.09, 0.95), 'F2': (7.09, 149.44, 0.96),
+        'F3': (6.87, 149.50, 0.96), 'U1': (6.05, 149.29, 1), 'U2': (6.35, 149.26, 0.99), 'U3': (7.23, 149.70, 0.98)}
 TN, TS = 8, P.TIE_LEN / 8
 V = Vector; rad = math.radians
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -93,9 +93,11 @@ def worker(name):
     with bpy.data.libraries.load(os.path.join(SRC, f'OfficeWorker_{name}.blend')) as (a, b): b.objects = ['OfficeWorker_' + name]
     with bpy.data.libraries.load(os.path.join(SRC, 'OfficeWorker_Implants.blend')) as (a, c): c.objects = ['OfficeWorker_Implant_N1']
     py, pz, sc = PORT[name]; port = V((0, 9 * sc, HH + 2 * sc)); col = bpy.data.collections.new('Worker_' + name); S.collection.children.link(col); res = []
-    for o, off in ((b.objects[0], V()), (c.objects[0], V((0, 5.6 - py, pz - 148.8)))):
+    for o, off in ((b.objects[0], V()), (c.objects[0], V())):
         for m in list(o.modifiers): o.modifiers.remove(m)
-        o.parent = None; o.data = o.data.copy(); o.shape_key_clear(); mw = Matrix.Translation(port) @ Matrix.Scale(sc, 4) @ Matrix.Translation(off - V((0, -py, pz)))
+        o.parent = None; o.data = o.data.copy(); fit = o.data.shape_keys.key_blocks.get('Fit_' + name) if 'Implant' in o.name else None; fit = [k.co.copy() for k in fit.data] if fit else None; o.shape_key_clear()
+        if fit: o.data.vertices.foreach_set('co', [x for k in fit for x in k])
+        mw = Matrix.Translation(port) @ Matrix.Scale(sc, 4) @ Matrix.Translation(off - V((0, -py, pz)))
         o.data.transform(mw); o.matrix_world = Matrix.Identity(4); col.objects.link(o); o.name = f'W_{name}_{len(res)}'; res.append(o)
     trees = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [list(p.vertices) for p in o.data.polygons]) for o in res]
     col.hide_render = True

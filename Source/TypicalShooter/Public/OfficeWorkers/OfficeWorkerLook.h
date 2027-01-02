@@ -66,13 +66,14 @@ struct TYPICALSHOOTER_API FOfficeWorkerLook
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
 	FName LegImplant;
 
-	/** Places in the palettes of the kit. The beard and the brows have the colour of the hair (R9). */
+	/** Places in the palettes of the body's complexion. The beard and the brows have the colour of the hair (R9). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
 	int32 HairColor = INDEX_NONE;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
 	int32 SkinTone = INDEX_NONE;
 
+	/** A place in the clothes of the kit. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Look")
 	int32 Clothes = INDEX_NONE;
 
