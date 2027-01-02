@@ -10,7 +10,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemySummoner.h"
@@ -76,12 +76,12 @@ protected:
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
-class TYPICALSHOOTER_API ATestEnemyCyberDog : public AEnemyCyberDog
+class TYPICALSHOOTER_API ATestEnemyLunger : public AEnemyLunger
 {
 	GENERATED_BODY()
 
 public:
-	ATestEnemyCyberDog();
+	ATestEnemyLunger();
 
 protected:
 	virtual void BeginPlay() override;

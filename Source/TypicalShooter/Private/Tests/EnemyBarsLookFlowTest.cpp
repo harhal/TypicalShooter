@@ -73,7 +73,7 @@ namespace EnemyBarsLookFlowTest
 		bool SpawnRow()
 		{
 			using namespace EnemyTypesTestContent;
-			const TArray<UClass*> Classes = {LoadTypeClass(Caster), LoadTypeClass(Enforcer), LoadTypeClass(CyberDog), LoadTypeClass(Enforcer), LoadTypeClass(Enforcer)};
+			const TArray<UClass*> Classes = {LoadTypeClass(Caster), LoadTypeClass(Enforcer), LoadTypeClass(Scavenger), LoadTypeClass(Enforcer), LoadTypeClass(Enforcer)};
 			for (int32 Index = 0; Index < Count; ++Index)
 			{
 				Row.Add(Spawn(Classes[Index], Ahead(650.0, (Index - 0.5 * (Count - 1)) * 170.0 - 200.0)));

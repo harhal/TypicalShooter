@@ -22,7 +22,7 @@ write them into `frames`. The states are those of `UEnemyBodyStateComponent`.
 | Stagger | longer than the stagger itself (0.8 s -> about 1.4 s), so the game never waits for a clip | from and to Idle |
 | Death | shorter than `Death Life Span`; the last pose stays | from Idle. Or no clip and `Ragdoll On Death` |
 
-- An ability with several moments (jump, flight, landing) gets a clip each: `RoboHoundBody.md`, `BossCentaur.md`.
+- An ability with several moments (jump, flight, landing) gets a clip each: `ScavengerBody.md`, `BossCentaur.md`.
 - On `SK_Mannequin` make only what the common clips do not have.
 - Hanging things (tassels, cloth, tail) swing in the keys: a damped spring over the parent's motion, run twice through a loop so that
   its ends meet. The answer to hits is not keyed: the animation blueprint rocks the body.

@@ -5,7 +5,7 @@
 #include "Blood/BloodPuddleSubsystem.h"
 #include "Enemies/Abilities/GrippedEffect.h"
 #include "Enemies/EnemyPrey.h"
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "Misc/DataValidation.h"
@@ -78,7 +78,7 @@ void UEnemyGripAbility::Grip(APawn& Human)
 	{
 		Hold = Asc->ApplyGameplayEffectToSelf(GetDefault<UGrippedEffect>(), 1.f, Asc->MakeEffectContext());
 	}
-	GetDog()->SetMeleeState(EEnemyMeleeState::Grip, GripTime);
+	GetLunger()->SetMeleeState(EEnemyMeleeState::Grip, GripTime);
 }
 
 bool UEnemyGripAbility::IsHeld(const AEnemyCharacter& Enemy) const
@@ -101,9 +101,9 @@ void UEnemyGripAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds
 			LetGo();
 			break;
 		}
-		if (Elapsed >= GripTime && GetDog()->GetMeleeState() == EEnemyMeleeState::Grip)
+		if (Elapsed >= GripTime && GetLunger()->GetMeleeState() == EEnemyMeleeState::Grip)
 		{
-			GetDog()->SetMeleeState(EEnemyMeleeState::Grind, GrindTime - GripTime);
+			GetLunger()->SetMeleeState(EEnemyMeleeState::Grind, GrindTime - GripTime);
 		}
 		Grind();
 		if (Elapsed >= GrindTime)
@@ -156,7 +156,7 @@ void UEnemyGripAbility::LetGo()
 	Release();
 	Step = EStep::LetGo;
 	Elapsed = 0.f;
-	GetDog()->SetMeleeState(EEnemyMeleeState::LetGo, RecoverTime);
+	GetLunger()->SetMeleeState(EEnemyMeleeState::LetGo, RecoverTime);
 }
 
 void UEnemyGripAbility::Release()

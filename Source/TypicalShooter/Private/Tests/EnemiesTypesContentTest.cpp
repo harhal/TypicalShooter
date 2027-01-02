@@ -1,5 +1,5 @@
 // The enemy types' content (enemy tactics R21, edited by hand): a blueprint per type with BP_Enemy's AI
-// controller (the behaviour StateTree), the summoner calling the cyber dog blueprint, and every type in some arena style's
+// controller (the behaviour StateTree), and every type in some arena style's
 // pool next to the Enforcer; BP_Enemy (the mannequin) is not its parent and fights in no pool.
 
 #include "Misc/AutomationTest.h"
@@ -10,7 +10,7 @@
 #include "Tests/EnemyTypesTestContent.h"
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyScavenger.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -23,7 +23,7 @@ namespace EnemiesTypesContentTest
 	{
 		using namespace EnemyTypesTestContent;
 		const TMap<FString, UClass*> Parents = {
-			{CyberDog, AEnemyCyberDog::StaticClass()}, {ImpDrone, AEnemyImpDrone::StaticClass()},
+			{Scavenger, AEnemyScavenger::StaticClass()}, {ImpDrone, AEnemyImpDrone::StaticClass()},
 			{Caster, AEnemyCaster::StaticClass()},
 			{Buffer, AEnemyBuffer::StaticClass()}, {Summoner, AEnemySummoner::StaticClass()}};
 		return Parents.FindRef(Name);
@@ -80,9 +80,8 @@ bool FEnemiesTypesContentTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("BP_Enemy_%s is a %s"), Name, *ParentOf(Name)->GetName()), Class->IsChildOf(ParentOf(Name)));
 		TestTrue(FString::Printf(TEXT("BP_Enemy_%s has BP_Enemy's AI controller"), Name),
 			Class->GetDefaultObject<APawn>()->AIControllerClass.Get() == Controller.Get());
-		// The scavenger took the dog's place in the waves (ServiceRobots, 2027-01-02): the dog only comes with the summoner.
-		TestEqual(FString::Printf(TEXT("BP_Enemy_%s fights in some arena style"), Name),
-			InPool(Styles[0], Class) || InPool(Styles[1], Class) || InPool(Styles[2], Class), FString(Name) != EnemyTypesTestContent::CyberDog);
+		TestTrue(FString::Printf(TEXT("BP_Enemy_%s fights in some arena style"), Name),
+			InPool(Styles[0], Class) || InPool(Styles[1], Class) || InPool(Styles[2], Class));
 	}
 	const UClass* Scavenger = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger);
 	for (const ULevelArenaStyle* Style : Styles)

@@ -80,7 +80,7 @@ bool FRunEncounterCompanionsInsteadTest::RunTest(const FString& Parameters)
 	Encounter->Enemies = {Fighter(1.f), Fighter(1.f), Fighter(3.f)};
 	Encounter->Enemies[1].EnemyClass = ATestEnemyLeech::StaticClass();
 	Encounter->Enemies[1].MaxAlive = 2;
-	Encounter->Enemies[2].EnemyClass = ATestEnemyCyberDog::StaticClass();
+	Encounter->Enemies[2].EnemyClass = ATestEnemyLunger::StaticClass();
 	int32 Limited = 0;
 	for (int32 Seed = 1; Seed <= 20; ++Seed)
 	{

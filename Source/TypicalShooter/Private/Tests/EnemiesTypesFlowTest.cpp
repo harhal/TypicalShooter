@@ -1,7 +1,7 @@
 // The enemy types over the network (enemy tactics R21, R22) in Play In Editor on Lvl_TestSandbox as a listen server with
 // a client. The level's wave spawner fields every type after its shooter waves. The five type blueprints (and a BP_Enemy)
 // are spawned around the client's player with their AI: each type attacks it its own way, and the client sees every
-// sign - the dog's and the drone's wind-up, the caster's mark, the buffer's link, the summoner's
+// sign - the scavenger's (once shot at) and the drone's wind-up, the caster's mark, the buffer's link, the summoner's
 // ritual - on its copies, which wear their grey box looks; the drone's copy shows its active mode (open wings).
 
 #include "Misc/AutomationTest.h"
@@ -13,6 +13,8 @@
 #include "Tests/EnemyTypesTestContent.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "Enemies/Types/EnemyImpDrone.h"
+#include "Enemies/ServiceRobots/ServiceRobotAlertComponent.h"
+#include "Enemies/Types/EnemyScavenger.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Engine/World.h"
@@ -32,7 +34,7 @@ namespace EnemiesTypesFlowTest
 	};
 
 	const FExpected Expected[] = {
-		{EnemyTypesTestContent::CyberDog, EEnemyTelegraphKind::WindUp},
+		{EnemyTypesTestContent::Scavenger, EEnemyTelegraphKind::WindUp},
 		{EnemyTypesTestContent::ImpDrone, EEnemyTelegraphKind::WindUp},
 		{EnemyTypesTestContent::Caster, EEnemyTelegraphKind::Mark},
 		{EnemyTypesTestContent::Buffer, EEnemyTelegraphKind::Link},
@@ -87,9 +89,7 @@ namespace EnemiesTypesFlowTest
 				bool bAll = true;
 				for (const TCHAR* Name : EnemyTypesTestContent::GetTypeNames())
 				{
-					// The dog only comes with the summoner, the scavenger has its place (ServiceRobots, 2027-01-02).
-					const bool bDog = FString(Name) == EnemyTypesTestContent::CyberDog;
-					bAll &= Classes.Contains(EnemyTypesTestContent::LoadTypeClass(bDog ? EnemyTypesTestContent::Scavenger : Name));
+					bAll &= Classes.Contains(EnemyTypesTestContent::LoadTypeClass(Name));
 				}
 				if (bAll)
 				{
@@ -120,6 +120,10 @@ namespace EnemiesTypesFlowTest
 				FActorSpawnParameters Params;
 				Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 				Enemies.Add(Server->SpawnActor<AEnemyCharacter>(Classes[Index], Location, (-Forward).Rotation(), Params));
+				if (const AEnemyScavenger* Robot = Cast<AEnemyScavenger>(Enemies.Last().Get()))
+				{
+					Robot->GetAlert()->Provoke(*ClientPlayer); // it leaves players alone until they shoot at it
+				}
 			}
 			return true;
 		}
