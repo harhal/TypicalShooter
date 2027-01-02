@@ -51,6 +51,21 @@ void AEnemyTieParasite::BeginPlay()
 	}
 }
 
+namespace EnemyTieParasitePrivate
+{
+	/** Nothing pulls a worker down, and above the floor it has nowhere to step. No floor within its own height: stays. */
+	void PutOnFloor(AOfficeWorker& Worker)
+	{
+		const FVector Place = Worker.GetActorLocation();
+		FHitResult Floor;
+		Worker.AddActorWorldOffset(FVector(0.0, 0.0, -2.0 * Worker.GetSimpleCollisionHalfHeight()), true, &Floor);
+		if (!Floor.bBlockingHit)
+		{
+			Worker.SetActorLocation(Place);
+		}
+	}
+}
+
 void AEnemyTieParasite::BringHost()
 {
 	if (!HostClass)
@@ -72,6 +87,7 @@ void AEnemyTieParasite::BringHost()
 		Worker->GetMaterialization()->Appear();
 	}
 	Worker->FinishSpawning(Place);
+	EnemyTieParasitePrivate::PutOnFloor(*Worker);
 	LayOff = &UOfficeWorkerLayOffComponent::PutOn(*Worker, LaidOffSign);
 	if (ClimbOn(*Worker))
 	{

@@ -92,6 +92,28 @@ bool FTieParasiteWaveEntryTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTieParasiteComesAboveFloorTest, "TypicalShooter.TieParasite.Wave.WorkerIsPutOnTheFloor", ShootingTest::Flags)
+bool FTieParasiteComesAboveFloorTest::RunTest(const FString& Parameters)
+{
+	using namespace TieParasiteWaveTest;
+	if (!TestNotNull(TEXT("BP_Enemy_InfectedWorker"), InfectedClass()))
+	{
+		return false;
+	}
+	TieParasiteTest::FScene S;
+	const AEnemyTieParasite* High = S.Spawn<AEnemyTieParasite>(InfectedClass(), FVector(0.0, 2000.0, 110.0));
+	const AOfficeWorker* Worker = High->GetHost();
+	if (!TestNotNull(TEXT("Comes on a worker"), Worker))
+	{
+		return false;
+	}
+	const double Feet = Worker->GetActorLocation().Z - Worker->GetSimpleCollisionHalfHeight();
+	TestTrue(FString::Printf(TEXT("Called above the floor, the worker stands on it (%.0f cm)"), Feet), FMath::Abs(Feet) < 5.0);
+	S.SpawnPlayer(FVector(1500.0, 2000.0, 0.0));
+	TestTrue(TEXT("And walks to the player"), S.Until([Worker] { return Worker->GetActorLocation().X > 100.0; }, 15.f));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTieParasiteSummonedLeavesTest, "TypicalShooter.TieParasite.Wave.SummonedWorkerLeaves", ShootingTest::Flags)
 bool FTieParasiteSummonedLeavesTest::RunTest(const FString& Parameters)
 {
