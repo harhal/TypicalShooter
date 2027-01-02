@@ -129,6 +129,31 @@ bool FScavengerCollectsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerKilledTest, "TypicalShooter.ServiceRobots.Scavenger.Flow.CargoDiesWithIt", ShootingTest::Flags)
+bool FScavengerKilledTest::RunTest(const FString& Parameters)
+{
+	UClass* Class = EnemyTypesTestContent::LoadTypeClass(TEXT("Scavenger"));
+	if (!TestNotNull(TEXT("BP_Enemy_Scavenger"), Class))
+	{
+		return false;
+	}
+	const ScavengerTest::FScene S;
+	AEnemyScavenger& Robot = S.AddScavenger(FVector::ZeroVector, 3.f, Class);
+	EnemiesTest::WaitUntilAppeared(S.F);
+	EnemiesTest::Hit(&Robot, 100000.f);
+	TestTrue(TEXT("Killed"), Robot.IsDead());
+	const UScrapPileSubsystem* Scrap = S.F.World->GetSubsystem<UScrapPileSubsystem>();
+	TestTrue(TEXT("It falls to scrap"), S.Until([Scrap] { return !Scrap->GetPiles().IsEmpty(); }, 15.f));
+	S.F.Tick(1.f);
+	float Left = 0.f;
+	for (const AScrapPile* Pile : Scrap->GetPiles())
+	{
+		Left += Pile->GetAmount();
+	}
+	TestTrue(TEXT("Its own scrap only"), Left > 0.f && Left <= 1.f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FScavengerFightsTest, "TypicalShooter.ServiceRobots.Scavenger.Flow.AnswersShot", ShootingTest::Flags)
 bool FScavengerFightsTest::RunTest(const FString& Parameters)
 {
@@ -145,6 +170,7 @@ bool FScavengerFightsTest::RunTest(const FString& Parameters)
 	Robot.GetAlert()->Provoke(Player);
 	TestTrue(TEXT("Shot at: fights"), S.Until([&Robot] { return InState(Robot, TEXT("Fight")); }, 1.f));
 	TestTrue(TEXT("Jumps at the player"), S.Until([&Robot] { return InState(Robot, TEXT("Lunge")); }, 9.f));
+	TestTrue(TEXT("Holds them for the whole cycle: a bone is in the tank"), S.Until([&Robot] { return !Robot.GetCargo()->IsEmpty(); }, 15.f));
 	TestTrue(TEXT("Calms down and wanders"), S.Until([&Robot] { return InState(Robot, TEXT("Wander")) && !Robot.GetAlert()->IsAttacking(); }, 20.f));
 	return true;
 }
