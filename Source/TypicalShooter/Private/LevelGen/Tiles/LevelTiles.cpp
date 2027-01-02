@@ -8,6 +8,8 @@
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelSlotKind.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
@@ -57,6 +59,7 @@ FLevelTileQuery LevelTiles::MakeQuery(const FLevelRoomPiece& Piece)
 	Query.Role = GetRole(Piece);
 	Query.RoomKind = Piece.RoomKind;
 	Query.Layers = Piece.Layers;
+	Query.bStation = Piece.bStation;
 	return Query;
 }
 
@@ -71,7 +74,8 @@ namespace LevelTilesPick
 		{
 			for (const FLevelTileSetEntry& Entry : Role->Entries)
 			{
-				if (Entry.IsUsable() && TileStateNeeds::IsMetBy(Query.States, Entry.TileClass))
+				const bool bFits = Query.Role != ELevelTileRole::ChamferCorner || LevelTiles::HoldsStation(Entry.TileClass) == Query.bStation;
+				if (bFits && Entry.IsUsable() && TileStateNeeds::IsMetBy(Query.States, Entry.TileClass))
 				{
 					Candidates.Add(Entry);
 				}
@@ -79,6 +83,11 @@ namespace LevelTilesPick
 		}
 		return Candidates;
 	}
+}
+
+bool LevelTiles::HoldsStation(const TSoftClassPtr<ALevelTileActor>& TileClass)
+{
+	return LevelSlots::Collect(TileClass.LoadSynchronous()).ContainsByPredicate([](const FLevelTileSlot& Slot) { return Slot.Accepts(ELevelSlotKind::Station); });
 }
 
 int32 LevelTiles::MakePieceSeed(const int32 LevelSeed, const int32 PieceIndex)

@@ -17,6 +17,7 @@
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelSlots.h"
+#include "LevelGen/Tiles/LevelStationValidation.h"
 #include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileComponents.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
@@ -115,6 +116,10 @@ namespace LevelTileSetValidationPrivate
 		const bool bHasPuzzles = Style.IsA<ULevelCorridorStyle>() || (Style.IsA<ULevelArenaStyle>() && !Style.IsA<ULevelBossArenaStyle>());
 		for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 		{
+			if (Kind == ELevelSlotKind::Station)
+			{
+				continue; // LevelStationValidation: by the kinds the encounters ask for
+			}
 			const bool bUsed = Kind == ELevelSlotKind::ShopOffer ? Style.IsA<ULevelShopStyle>() : bHasPuzzles;
 			const int32 States = TileStateNeeds::ForSlotObject(Kind);
 			if (bUsed && LevelSlotObjects::HasObject(*Style.TileSet, Kind) && !LevelSlotObjects::HasObject(*Style.TileSet, Kind, States))
@@ -351,6 +356,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome
 		Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No reward containers: the arenas give nothing."))});
 	}
 	LevelTileSetValidationPrivate::CheckBossArena(Biome, Issues);
+	LevelStationValidation::CheckBiome(Biome, Issues);
 	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get(),
 		Biome.Rooms.BossArenaStyle.Get()};
 	for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.BigArenaStyles, &Biome.Rooms.SmallArenaStyles})

@@ -19,7 +19,7 @@ namespace MaterializationEnemiesTest
 
 	TArray<UClass*> LoadClasses()
 	{
-		TArray<UClass*> Classes = {EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer), EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger),
+		TArray<UClass*> Classes = {EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer),
 			LoadClass<AEnemyCharacter>(nullptr, Centaur), EnemyTypesTestContent::LoadTypeClass(TEXT("Leech"))};
 		for (const TCHAR* Name : EnemyTypesTestContent::GetTypeNames())
 		{

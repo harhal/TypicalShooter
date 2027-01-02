@@ -7,7 +7,7 @@
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceKill.h"
 #include "BalanceLab/BalanceSetup.h"
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Shooting/HealthComponent.h"
@@ -60,7 +60,7 @@ bool FBalanceLabKillRealEnemiesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabKillTest;
 	const FBalanceWeapon Rifle = Weapon(10.f);
-	for (UClass* Class : { ATestEnemy::StaticClass(), ATestEnemyCyberDog::StaticClass(), ATestEnemyImpDrone::StaticClass() })
+	for (UClass* Class : { ATestEnemy::StaticClass(), ATestEnemyLunger::StaticClass(), ATestEnemyImpDrone::StaticClass() })
 	{
 		for (const int32 Level : { 1, 37 })
 		{

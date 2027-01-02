@@ -2,6 +2,7 @@
 
 #include "Algo/Transform.h"
 #include "Components/CapsuleComponent.h"
+#include "Enemies/EnemyTankComponent.h"
 #include "Engine/World.h"
 #include "Floor/FloorSearch.h"
 #include "GameFramework/Character.h"
@@ -142,20 +143,40 @@ void UEnemyDeathComponent::RemoveCollision() const
 	Capsule.SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
 }
 
+TArray<FVector> UEnemyDeathComponent::FindHeapPlaces() const
+{
+	if (Composition != EEnemyComposition::Robot)
+	{
+		return {};
+	}
+	const FVector First = GetOwner()->GetActorLocation() + TurnToWorld(FallsTo) + FallShift;
+	TArray<FVector> Places = {First};
+	for (const FVector2D& Aside : HeapsAside)
+	{
+		// Behind a wall: where the first one lies, the piles find room around it.
+		FHitResult Floor;
+		const FVector Way = TurnToWorld(Aside);
+		Places.Add(FloorSearch::FindAside(*GetWorld(), First, Way, GetDefault<UScrapSettings>()->FloorReach, Floor) ? First + Way : First);
+	}
+	return Places;
+}
+
+TArray<FVector> UEnemyDeathComponent::FindRemainsPlaces() const
+{
+	TArray<FVector> Places = FindHeapPlaces();
+	for (const UEnemyTankComponent* Tank : TInlineComponentArray<UEnemyTankComponent*>(GetOwner()))
+	{
+		Places.Add(GetOwner()->GetActorLocation() + TurnToWorld(Tank->LiesAt) + Tank->GetFallShift());
+	}
+	return Places;
+}
+
 void UEnemyDeathComponent::LeaveRemains() const
 {
 	UScrapPileSubsystem* Piles = GetWorld()->GetSubsystem<UScrapPileSubsystem>();
-	if (Composition == EEnemyComposition::Robot && Piles)
+	const TArray<FVector> Places = FindHeapPlaces();
+	if (!Places.IsEmpty() && Piles)
 	{
-		const FVector First = GetOwner()->GetActorLocation() + TurnToWorld(FallsTo) + FallShift;
-		TArray<FVector> Places = {First};
-		for (const FVector2D& Aside : HeapsAside)
-		{
-			// Behind a wall: where the first one lies, the piles find room around it.
-			FHitResult Floor;
-			const FVector Way = TurnToWorld(Aside);
-			Places.Add(FloorSearch::FindAside(*GetWorld(), First, Way, GetDefault<UScrapSettings>()->FloorReach, Floor) ? First + Way : First);
-		}
 		Piles->LeaveHeaps(Scrap, Places, GetOwner()->GetActorRotation().Yaw);
 	}
 }

@@ -113,6 +113,13 @@
 - Слоты и точки префаба без спавна — `LevelSlots::Collect(Class)`, `LevelTilePoints::Collect(Class)`.
 - [TileActor.md](../Features/TileActor.md), [LevelRooms.md](../Features/LevelRooms.md), [TileOccupancy.md](../Features/TileOccupancy.md)
 
+### Станции на уровне — `LevelGen/Rooms/LevelRoomStations.h`, `LevelRoomWalk.h`
+- `LevelRoomStations::Place(...)` — чистый выбор мест, одинаковый на всех машинах: помечает куски скоса `bStation`. `Spawn` ставит
+  станции в слоты, только сервер. `LevelRoomWalk::GetSteps(Layout, FromCells)` — сколько клеток идти до каждой клетки через двери,
+  которые открываются сами.
+- `UServiceRobotComponent::Skip(Target)` — дороги нет: цель отпущена и не выбирается `RetryTime` секунд.
+- [ServiceRobots.md](../Features/ServiceRobots.md), [ChamferKinds.md](../Features/ChamferKinds.md)
+
 ### Двери и другие объекты с поведением — `LevelGen/Rooms/LevelDoor.h`, `LevelPawnZone.h`
 C++ хранит состояние и правила, поведение пишется в блюпринте ([Conventions](../Conventions.md)).
 - `ALevelDoor` (с рамой, [TileActor](../Features/TileActor.md) R15): стена вокруг прохода — меши под компонентом `Frame`, тему и материал
@@ -129,8 +136,9 @@ C++ хранит состояние и правила, поведение пиш
   `ALevelShopOffer`: события `OnSold`, `OnTileStateChanged`; `SetOffer` до `FinishSpawning`.
 - `ALevelElevatorCab`: `StartRide` — сервер, `OnRideChanged`, `GetShaftScroll`. `ALevelExit`: команда `RequestUse`, события
   `OnUsed`, `OnDestinationChanged`, `OnTileStateChanged`, `OnWaitingChanged`. `UHudStyleLibrary::GetHudColor` — палитра HUD для графов.
-- `ALevelKeyCard`: `GetStates()` — его источник приносит карту, а к нему привязывают то, что карта открывает; `GetCardState`, событие
-  `OnCardStateChanged`.
+- `ALevelKeyCard`: сервер — `HangOn(крепление, пол арены)` до `FinishSpawning`, `Fall`, `Take`; `GetStates()` — к нему привязывают то, что карта открывает; `GetCardState`,
+  событие `OnCardStateChanged`. `UKeyCardMountComponent`: `GetLetGoDelegate` — босс отпускает карту (может сказать повторно), `FindIn(класс)` — есть ли крепление.
+  `KeyCardLanding::Find` — место на полу арены (`ALevelArena::GetCardFloor`), всегда что-то возвращает.
 - `ULevelTilePartsLibrary::ShowParts` (узел `Show Parts`) — показать или убрать всё, что висит под компонентом, вместе с коллизией.
 - `ULevelTilePartsLibrary::ShowMaterial` (узел `Show Material`) — материал в цветах темы уровня; в C++ то же делает `FLevelThemeColors::ApplyTo`.
 - `LevelObjectLamps` — ряды ламп блюпринта: `ShowState` (своё состояние), `FollowSources` (питание), `GetStateRows`, `GetPowerRows`.
@@ -222,6 +230,7 @@ C++ хранит состояние и правила, поведение пиш
 - `UServiceRobotComponent::ChooseStation(груз)` — сервер: куда идти сдавать, `nullptr` — некуда или уже ждёт рядом; `LeaveStation` освобождает место; `GetDockPhase` — для анимации.
 - `UServiceRobotAlertComponent` (`Enemies/ServiceRobots/`): `Provoke(игрок)` — сервер: робот и роботы рядом обижены; `IsAttacking` — на всех машинах, `GetAttackingChangedDelegate` сообщает о смене; `GetFoe` — сервер.
 - `UCargoCellsComponent` показывает груз мешами владельца сам; `UGivenBonesSubsystem::HasBone(человек)` / `TakeBone` — сервер: одна кость с человека за уровень, у игрока — и после новой жизни.
+- Станция на арене: класс в `ULevelEncounter::Stations`; места даёт `LevelRoomStations::Place` (чистая функция, одинаково на всех машинах), ставит `Spawn` (сервер). Мирный враг в `ULevelEncounter::Enemies` — только с `MaxAlive`.
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.

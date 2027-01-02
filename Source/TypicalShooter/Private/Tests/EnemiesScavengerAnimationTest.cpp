@@ -5,7 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyLunger.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesDeathPartsLook.h"
 #include "Tests/EnemiesTestFixture.h"
@@ -17,9 +17,9 @@ namespace EnemiesScavengerAnimationTest
 	using RockedEnemies::Bone;
 	using RockedEnemies::Frame;
 
-	AEnemyCyberDog* Spawn(const ShootingTest::FWorldFixture& F)
+	AEnemyLunger* Spawn(const ShootingTest::FWorldFixture& F)
 	{
-		AEnemyCyberDog* Robot = RockedEnemies::Spawn<AEnemyCyberDog>(F, EnemyTypesTestContent::Scavenger);
+		AEnemyLunger* Robot = RockedEnemies::Spawn<AEnemyLunger>(F, EnemyTypesTestContent::Scavenger);
 		F.Tick(0.5f);
 		return Robot;
 	}
@@ -40,7 +40,7 @@ namespace EnemiesScavengerAnimationTest
 	}
 
 	/** How far along its way a front foot travels within Seconds at Speed. */
-	double FootTravel(const ShootingTest::FWorldFixture& F, AEnemyCyberDog& Robot, const float Speed, const float Seconds)
+	double FootTravel(const ShootingTest::FWorldFixture& F, AEnemyLunger& Robot, const float Speed, const float Seconds)
 	{
 		double Least = MAX_dbl;
 		double Most = -MAX_dbl;
@@ -61,7 +61,7 @@ bool FEnemiesScavengerAttackPoseTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesScavengerAnimationTest;
 	const ShootingTest::FWorldFixture F(true);
-	AEnemyCyberDog* Robot = Spawn(F);
+	AEnemyLunger* Robot = Spawn(F);
 	const double CalmChest = ChestHeight(*Robot);
 	const double CalmFoot = Bone(*Robot, TEXT("hand_l")).GetLocation().X;
 	TestTrue(FString::Printf(TEXT("Calm: the cheeks are shut (%.1f deg)"), CheeksOpen(*Robot)), CheeksOpen(*Robot) < 2.0);
@@ -101,7 +101,7 @@ bool FEnemiesScavengerMovesTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesScavengerAnimationTest;
 	const ShootingTest::FWorldFixture F(true);
-	AEnemyCyberDog* Robot = Spawn(F);
+	AEnemyLunger* Robot = Spawn(F);
 	const double Stand = FootTravel(F, *Robot, 0.f, 1.f);
 	FootTravel(F, *Robot, 150.f, 0.4f);
 	const double Walk = FootTravel(F, *Robot, 150.f, 1.f);
@@ -129,7 +129,7 @@ bool FEnemiesScavengerLiesDownTest::RunTest(const FString& Parameters)
 	using namespace EnemiesScavengerAnimationTest;
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
-	AEnemyCyberDog* Robot = Spawn(F);
+	AEnemyLunger* Robot = Spawn(F);
 	const double Calm = ChestHeight(*Robot);
 	Robot->SetActorLocation(FVector(0.0, 0.0, 50.0));
 	F.Tick(0.3f, Frame);
@@ -149,7 +149,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesScavengerReplicatesTest, "TypicalShoote
 bool FEnemiesScavengerReplicatesTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesScavengerAnimationTest;
-	const auto Melee = [](AEnemyCharacter& Enemy) -> AEnemyCyberDog& { return *CastChecked<AEnemyCyberDog>(&Enemy); };
+	const auto Melee = [](AEnemyCharacter& Enemy) -> AEnemyLunger& { return *CastChecked<AEnemyLunger>(&Enemy); };
 	return EnemyBodyStateScenarios::TestShown(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger),
 	{
 		{TEXT("the wind-up: the cheeks apart"), [Melee](AEnemyCharacter& Enemy) { Melee(Enemy).SetMeleeState(EEnemyMeleeState::WindUp, 0.6f); },

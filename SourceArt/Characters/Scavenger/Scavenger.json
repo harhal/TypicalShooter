@@ -353,7 +353,7 @@
  "skeleton": null,
  "blueprint": {
   "asset": "BP_Enemy_Scavenger",
-  "copy": "/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy_CyberDog",
+  "parent": "/Script/TypicalShooter.EnemyScavenger",
   "death_life_span": 5.0
  }
 }

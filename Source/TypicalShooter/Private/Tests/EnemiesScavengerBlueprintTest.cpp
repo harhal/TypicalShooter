@@ -8,7 +8,9 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Enemies/ServiceRobots/ServiceRobotAlertComponent.h"
 #include "Enemies/Types/EnemyLookComponent.h"
+#include "Enemies/Types/EnemyScavenger.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Tests/EnemyBodyBlueprint.h"
 
@@ -70,6 +72,31 @@ bool FEnemiesScavengerBodyTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("Long and low, its head in front (%s)"), *Size.ToString()), Size.X > 1.5 * Size.Y && Size.X > Size.Z
 		&& Mesh->GetBoneLocation(TEXT("head")).X > Mesh->GetBoneLocation(TEXT("pelvis")).X + 30.0);
 	TestTrue(FString::Printf(TEXT("Centred on the capsule (%.1f)"), Box.GetCenter().X), FMath::Abs(Box.GetCenter().X - Robot->GetActorLocation().X) <= 10.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesScavengerLightsTest, "TypicalShooter.Enemies.Types.Scavenger.LightsTellItsMood", ShootingTest::Flags)
+bool FEnemiesScavengerLightsTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	AEnemyScavenger* Robot = CastChecked<AEnemyScavenger>(EnemyBodyBlueprint::Spawn(F, EnemyTypesTestContent::Scavenger));
+	const auto GetGlow = [Robot]
+	{
+		float Glow = 0.f;
+		Robot->GetMesh()->GetMaterial(0)->GetScalarParameterValue(FName(TEXT("EmissiveStrength")), Glow);
+		return Glow;
+	};
+	const FName Brow(TEXT("Core"));
+	const float Working = GetGlow();
+	TestFalse(TEXT("Peaceful from the start: its brow is dark"), Robot->GetLook()->IsGroupVisible(Brow));
+
+	Robot->FindComponentByClass<UServiceRobotAlertComponent>()->GetAttackingChangedDelegate().Broadcast(true);
+	TestTrue(TEXT("Attacking: the brow burns"), Robot->GetLook()->IsGroupVisible(Brow));
+	TestTrue(FString::Printf(TEXT("... and the body glows far brighter (%.2f vs %.2f)"), GetGlow(), Working), GetGlow() > 10.f * Working);
+
+	Robot->FindComponentByClass<UServiceRobotAlertComponent>()->GetAttackingChangedDelegate().Broadcast(false);
+	TestFalse(TEXT("Back to work: the brow is dark"), Robot->GetLook()->IsGroupVisible(Brow));
+	TestEqual(TEXT("... and the body dim"), GetGlow(), Working);
 	return true;
 }
 

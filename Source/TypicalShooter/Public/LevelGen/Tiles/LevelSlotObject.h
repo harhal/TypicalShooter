@@ -1,4 +1,4 @@
-// What stands in a tile's slots (BiomeSettings R18): puzzle triggers, mechanisms, shop offers. Not a tile: it has no
+// What stands in a tile's slots (BiomeSettings R18): puzzle triggers, mechanisms, shop offers, recycling stations. Not a tile: it has no
 // place of its own in a room, it takes a slot (ULevelSlotComponent) of its kind. A style's set holds them in a list of their own.
 
 #pragma once
@@ -60,6 +60,8 @@ namespace LevelSlotObjects
 
 	/** One of Set's objects of Kind supporting States (bits of ETileState, 0 = any) by weight, from Seed (same seed, same object); nullptr if it has none. */
 	TYPICALSHOOTER_API const ULevelSlotObject* Pick(const ULevelTileSet& Set, ELevelSlotKind Kind, int32 Seed, int32 States = 0);
+	/** One of Set's objects Fits says yes to, by weight, from Seed. */
+	TYPICALSHOOTER_API const ULevelSlotObject* PickFitting(const ULevelTileSet& Set, int32 Seed, TFunctionRef<bool(const ULevelSlotObject&)> Fits);
 
 	/** Errors: no prefab, another actor's prefab, geometry too big for its slot. Measured in World. */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckInWorld(UWorld& World, const ULevelSlotObject& Object, const FLevelRoomGeometry& Geometry);

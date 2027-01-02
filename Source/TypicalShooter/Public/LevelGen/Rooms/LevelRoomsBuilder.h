@@ -26,6 +26,7 @@ class ALevelCover;
 class ALevelShopOffer;
 class ALevelExit;
 class ALevelMechanism;
+class AEnemyCharacter;
 class ALevelKeyCard;
 class AArenaPuzzle;
 class AArenaPuzzleTrigger;
@@ -170,12 +171,11 @@ public:
 	class ULevelRewardPointComponent* GetRewardPoint(int32 RewardIndex) const;
 	/** World spawn points of a block's tiles and core (B6). */
 	TArray<FTransform> GetSpawnPoints(int32 Block) const { return SpawnPoints.FindRef(Block); }
-	/** Server: by the layout's bonus elevators. */
 	/** Server: the main exit first, then the bonus elevators' exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
 	/** The style of Block, null if it has none (or no such block); exit lifts: the destination's (RunBiomes R8). */
 	const ULevelRoomStyle* GetRoomStyle(int32 Block) const;
-	/** Server: the key to the exits (BossArena R7). */
+	/** Server: the key to the exits; null until the boss brings it (BossArena R7a). */
 	ALevelKeyCard* GetKeyCard() const { return KeyCard; }
 	/** Server: by layout puzzle; null where its reward room's wall became destructible instead (LevelGenerationRules A8). */
 	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
@@ -304,9 +304,11 @@ private:
 	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
 	/** The boss of the run's level (ChapterEnding R1, R2). */
-	TSubclassOf<class AEnemyCharacter> GetBossClass() const;
-	/** The key card beside the boss's reward, brought by his arena's won fight; it powers every exit (BossArena R7, R13). */
+	TSubclassOf<AEnemyCharacter> GetBossClass() const;
+	/** The exits wait for the key card of the boss, if there is one (BossArena R13, R18). */
 	void SetUpKeyCard();
+	void HangKeyCard(AEnemyCharacter& Boss, const ALevelArena& Arena);
+	void SetExitsNeedCard(bool bNeed) const;
 	/** The arena actor of an arena block; nullptr if none. */
 	ALevelArena* FindArena(int32 Block) const;
 	/** A puzzle per layout puzzle: its triggers in their planned slots (PuzzleTriggerSpots), its mechanisms, follow-up; solved, it powers

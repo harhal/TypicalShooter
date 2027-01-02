@@ -8,6 +8,7 @@
 #include "CoreMinimal.h"
 #include "Tests/LevelTileTestCells.h"
 #include "Engine/World.h"
+#include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelKeyCard.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
@@ -126,12 +127,17 @@ namespace LevelParamsTest
 		return Builder;
 	}
 
-	/** The team has the key card, whether its boss lives or not: the exits lead on (BossArena R12). */
+	/** The team has the key card, whether its boss came or not: the exits lead on (BossArena R12). */
 	inline void TakeKeyCard(const ALevelRoomsBuilder& Builder)
 	{
-		if (const ALevelKeyCard* Card = Builder.GetKeyCard())
+		if (ALevelKeyCard* Card = Builder.GetKeyCard())
 		{
-			Card->GetStates()->SetPowering(true);
+			Card->Take();
+			return;
+		}
+		for (const ALevelExit* Exit : Builder.GetExits())
+		{
+			Exit->GetStates()->SetNeedsPower(false);
 		}
 	}
 

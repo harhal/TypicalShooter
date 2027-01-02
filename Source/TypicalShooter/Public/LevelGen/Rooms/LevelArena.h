@@ -22,6 +22,7 @@ class ULevelStateComponent;
 class ULevelArenaStyle;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaFight, ALevelArena*);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaEnemy, AEnemyCharacter&);
 
 /** A reward the arena has its point give out: after its first fight or with ActivateReward. */
 USTRUCT()
@@ -156,8 +157,14 @@ public:
 	/** A fight starts: its doors are sealed, no enemies yet. */
 	FOnLevelArenaFight& GetFightStartedDelegate() { return FightStarted; }
 
+	/** An enemy of a fight came out. */
+	FOnLevelArenaEnemy& GetEnemyCameDelegate() { return EnemyCame; }
+
 	/** After every fight, when its enemies are dead and the doors unlocked. */
 	FOnLevelArenaFight& GetFightOverDelegate() { return FightOver; }
+
+	/** Where a key card may fall. */
+	struct FKeyCardArena GetCardFloor() const;
 
 	/** Powers its targets once the first fight is won, for good (TileStates R9h): what waits for the arena to be cleared. */
 	ULevelStateComponent* GetClearedPower() const { return ClearedPower; }
@@ -199,7 +206,7 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AItemsContainer>> RewardContainers;
 
-	/** Left by its fights, they go on here; destroyed with the arena. */
+	/** Left by its fights, they go on here; the next fight's spawner takes them over; destroyed with the arena. */
 	TArray<TWeakObjectPtr<AEnemyCharacter>> Companions;
 
 	/** Of the fight that waits for the players. */
@@ -209,4 +216,5 @@ private:
 	int32 FightsOver = 0;
 	FOnLevelArenaFight FightOver;
 	FOnLevelArenaFight FightStarted;
+	FOnLevelArenaEnemy EnemyCame;
 };

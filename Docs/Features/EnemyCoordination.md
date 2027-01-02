@@ -387,7 +387,7 @@ line batcher мира, при включённой добавляет (сект�
 - [x] Укрытия: враги занимают точки укрытий арены — [EnemyTactics](EnemyTactics.md), блок B.
 - [ ] Распределение врагов между несколькими игроками (балансировка групп).
 - [ ] Бои с боссами — отдельной фичей (босс и его свита в координаторе, свои правила токенов).
-- [x] Бойцы ближнего боя и камикадзе (`AEnemyCyberDog`, `AEnemyImpDrone`): свои `CanAttack`, `AllowedRoles`,
+- [x] Бойцы ближнего боя и камикадзе (`AEnemyLunger`, `AEnemyImpDrone`): свои `CanAttack`, `AllowedRoles`,
   `RoleBandOverrides`, выпад / рывок по токену — [EnemyTactics](EnemyTactics.md).
 - [ ] Посмотреть отладочную отрисовку глазами в PIE (см. «Настройка контента»).
 - [ ] Проверить координацию по сети (реальные клиенты). `TypicalShooter.Enemies.Coordination.Flow` проходит и в PIE как

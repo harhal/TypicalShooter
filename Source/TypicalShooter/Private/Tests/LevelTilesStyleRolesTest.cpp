@@ -75,7 +75,7 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::Door);
 	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{
-		if (Kind == ELevelSlotKind::ShopOffer)
+		if (Kind == ELevelSlotKind::ShopOffer || Kind == ELevelSlotKind::Station)
 		{
 			continue;
 		}

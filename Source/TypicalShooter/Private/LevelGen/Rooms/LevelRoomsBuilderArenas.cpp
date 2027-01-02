@@ -1,9 +1,10 @@
-// ALevelRoomsBuilder: arenas, bonus elevators and the key card (LevelRooms R9, R10, R11; BossArena R7).
+// ALevelRoomsBuilder: arenas, bonus elevators and the key card (LevelRooms R9, R10, R11; BossArena R7a, R18).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
+#include "Enemies/KeyCardMountComponent.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
@@ -36,30 +37,50 @@ void ALevelRoomsBuilder::SetUpArenas()
 
 void ALevelRoomsBuilder::SetUpKeyCard()
 {
-	const int32 Reward = Layout.Rewards.IndexOfByPredicate([](const FLevelRewardSpot& Spot) { return Spot.Kind == ELevelRewardKind::Boss; });
-	const ALevelArena* Arena = Reward != INDEX_NONE ? FindArena(Layout.BossArena) : nullptr;
-	if (!Arena)
+	ALevelArena* Arena = FindArena(Layout.BossArena);
+	if (!Arena || !GetBossClass() || !AEnemyWaveSpawner::AreWavesEnabled())
 	{
+		return; // no boss, no card: the exits work at once (BossArena R18)
+	}
+	SetExitsNeedCard(true);
+	Arena->GetEnemyCameDelegate().AddWeakLambda(this, [this, Arena](AEnemyCharacter& Boss) { HangKeyCard(Boss, *Arena); });
+	Arena->GetFightOverDelegate().AddWeakLambda(this, [this](ALevelArena*)
+	{
+		if (!KeyCard)
+		{
+			SetExitsNeedCard(false); // nobody brought it
+		}
+	});
+}
+
+void ALevelRoomsBuilder::HangKeyCard(AEnemyCharacter& Boss, const ALevelArena& Arena)
+{
+	UKeyCardMountComponent* Mount = Boss.FindComponentByClass<UKeyCardMountComponent>();
+	UClass* CardClass = ULevelGenSettings::Get().KeyCardClass.LoadSynchronous();
+	if (KeyCard || !Mount || !CardClass)
+	{
+		UE_CLOG(!KeyCard, LogTypicalShooter, Error, TEXT("%s: no mount for the key card on %s or no key card class in the settings, the exits will need none"), *GetName(), *Boss.GetName());
 		return;
 	}
-	const ULevelGenSettings& Settings = ULevelGenSettings::Get();
-	UClass* CardClass = Settings.KeyCardClass.LoadSynchronous();
-	if (!CardClass)
-	{
-		UE_LOG(LogTypicalShooter, Error, TEXT("%s: no key card class in the level generation settings, the exits need none"), *GetName());
-		return;
-	}
-	const ULevelRewardPointComponent* Point = GetRewardPoint(Reward);
-	const FQuat Facing = Point ? Point->GetComponentQuat() : FQuat::Identity;
-	const FTransform Transform(Facing, GetRewardLocation(Reward) + Facing.RotateVector(Settings.KeyCardOffset));
-	KeyCard = GetWorld()->SpawnActorDeferred<ALevelKeyCard>(CardClass, Transform, this);
-	KeyCard->GetStates()->AddSource(Arena->GetClearedPower());
-	KeyCard->FinishSpawning(Transform);
+	KeyCard = GetWorld()->SpawnActorDeferred<ALevelKeyCard>(CardClass, Mount->GetComponentTransform(), this);
+	KeyCard->HangOn(*Mount, Arena.GetCardFloor());
+	KeyCard->FinishSpawning(Mount->GetComponentTransform());
 	for (const ALevelExit* Exit : Exits)
 	{
 		if (IsValid(Exit))
 		{
 			Exit->GetStates()->AddSource(KeyCard->GetStates());
+		}
+	}
+}
+
+void ALevelRoomsBuilder::SetExitsNeedCard(const bool bNeed) const
+{
+	for (const ALevelExit* Exit : Exits)
+	{
+		if (IsValid(Exit))
+		{
+			Exit->GetStates()->SetNeedsPower(bNeed);
 		}
 	}
 }

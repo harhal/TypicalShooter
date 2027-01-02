@@ -54,7 +54,7 @@ AScrapPile* AEnemyScavenger::FindNearestPile() const
 	for (AScrapPile* Pile : Scrap ? Scrap->GetPiles() : TArray<AScrapPile*>())
 	{
 		const double DistSq = FVector::DistSquared(Pile->GetActorLocation(), GetActorLocation());
-		if (DistSq < NearestDistSq && !Skipped.Contains(Pile))
+		if (DistSq < NearestDistSq && !Service->IsSkipped(*Pile))
 		{
 			Nearest = Pile;
 			NearestDistSq = DistSq;
@@ -65,10 +65,9 @@ AScrapPile* AEnemyScavenger::FindNearestPile() const
 
 void AEnemyScavenger::SkipTarget(const AActor& Unreachable)
 {
-	if (Unreachable.IsA<AScrapPile>())
+	if (!Alert->IsAttacking())
 	{
-		Skipped.RemoveAll([](const TWeakObjectPtr<const AActor>& Actor) { return !Actor.IsValid(); });
-		Skipped.AddUnique(&Unreachable);
+		Service->Skip(Unreachable);
 	}
 }
 
@@ -83,9 +82,9 @@ EDataValidationResult AEnemyScavenger::IsDataValid(FDataValidationContext& Conte
 	{
 		Context.AddError(INVTEXT("Nobody sees what the scavenger carries: Cells -> Cells and Meshes."));
 	}
-	if (Service->SearchDistance <= 0.f || Service->WaitDistance <= 0.f)
+	if (Service->SearchDistance <= 0.f || Service->WaitDistance <= 0.f || Service->RetryTime <= 0.f)
 	{
-		Context.AddError(INVTEXT("The scavenger needs Service -> Search Distance and Wait Distance."));
+		Context.AddError(INVTEXT("The scavenger needs Service -> Search Distance, Wait Distance and Retry Time."));
 	}
 	if (Alert->GrudgeTime <= 0.f || Alert->GrudgeRadius <= 0.f)
 	{

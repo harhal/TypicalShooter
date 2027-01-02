@@ -51,7 +51,7 @@ namespace EnemiesTypesLooksTest
 	bool IsRobot(const FTypeLook& Type)
 	{
 		const FStringView Name(Type.Name);
-		return Name == TEXT("Shooter") || Name == EnemyTypesTestContent::CyberDog || Name == EnemyTypesTestContent::ImpDrone;
+		return Name == TEXT("Shooter") || Name == EnemyTypesTestContent::Scavenger || Name == EnemyTypesTestContent::ImpDrone;
 	}
 
 	AEnemyCharacter* Spawn(const ShootingTest::FWorldFixture& F, UClass* Class, const FVector& Location)
@@ -61,7 +61,7 @@ namespace EnemiesTypesLooksTest
 		return F.World->SpawnActor<AEnemyCharacter>(Class, Location, FRotator::ZeroRotator, Params);
 	}
 
-	/** The type brings a skinned body mesh (the cyber dog): its look is accent lights only. */
+	/** The type brings a skinned body mesh: its look is accent lights only. */
 	bool HasSkinnedBody(const UClass* Class)
 	{
 		const ACharacter* Character = Class->GetDefaultObject<ACharacter>();
@@ -150,7 +150,7 @@ bool FEnemiesTypesLooksBuiltTest::RunTest(const FString& Parameters)
 		}
 		if (HasSkinnedBody(Type.Class))
 		{
-			continue; // the head is in the body mesh (BP_Enemy's mannequin, the dog mesh: EnemiesCyberDogBodyTest)
+			continue; // the head is in the body mesh (its type's own test checks it)
 		}
 		TArray<UEnemyWeakSpotComponent*> Spots;
 		Enemy->GetComponents(Spots);

@@ -9,6 +9,7 @@
 #include "LevelEncounter.generated.h"
 
 class AEnemyCharacter;
+class URecyclingStationType;
 
 /** An enemy an encounter can field. */
 USTRUCT(BlueprintType)
@@ -29,6 +30,11 @@ struct TYPICALSHOOTER_API FLevelEncounterEnemy
 	/** Available from this level on. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1, ClampMax = 100))
 	int32 MinLevel = 1;
+
+	/** No more of them live in one arena at once, another enemy of the encounter takes the place; 0 = no limit. Required for
+	 *  one that does not fight in the group: a wave does not wait for its death (ServiceRobots R12). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 0))
+	int32 MaxAlive = 0;
 };
 
 /** Comes with every wave beside its budget and does not fight in the group: nobody waits for its death (BloodAndLeech R10a). */
@@ -64,6 +70,11 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
 	TArray<FLevelEncounterCompanion> Companions;
+
+	/** One of each kind stands by the arena of this fight, its service robots bring their cargo there (ServiceRobots R6). It
+	 *  stands in the nearest corner chamfer: the corridor style's set has the tile and the station (LevelRoomStations). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
+	TArray<TObjectPtr<const URecyclingStationType>> Stations;
 
 	/** A fight has MinWaves-MaxWaves waves. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))

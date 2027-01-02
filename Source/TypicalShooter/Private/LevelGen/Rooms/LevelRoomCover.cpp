@@ -9,35 +9,6 @@
 
 namespace LevelRoomCoverImpl
 {
-	/** Door cells, rewards and mechanisms. */
-	TSet<FLevelCell> GetForbidden(const FLevelRoomLayout& Layout)
-	{
-		TSet<FLevelCell> Forbidden;
-		for (const FLevelDoor& Door : Layout.Doors)
-		{
-			Forbidden.Add(Door.Cell);
-			Forbidden.Add(Door.GetOtherCell());
-		}
-		for (const FLevelRewardSpot& Reward : Layout.Rewards)
-		{
-			Forbidden.Add(Reward.Cell);
-		}
-		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
-		{
-			Forbidden.Add(Mechanism.Cell);
-		}
-		// A two layer arena's ramp stays free, both its ends (LevelGenerationRules A5).
-		for (const FLevelBlock& Block : Layout.Blocks)
-		{
-			for (const FLevelRamp& Ramp : Block.Ramps)
-			{
-				Forbidden.Add(Ramp.Cell);
-				Forbidden.Add(LevelRooms::GetRampTop(Ramp));
-			}
-		}
-		return Forbidden;
-	}
-
 	/** The shape of a kind: what spots it stands on. */
 	enum class ECoverShape : uint8 { Slab, Pillar, Corner };
 
@@ -258,6 +229,37 @@ namespace LevelRoomCoverImpl
 
 namespace LevelRooms
 {
+	TSet<FLevelCell> GetCellsKeptClear(const FLevelRoomLayout& Layout, const bool bDoors)
+	{
+		TSet<FLevelCell> Forbidden;
+		for (const FLevelDoor& Door : Layout.Doors)
+		{
+			if (bDoors)
+			{
+				Forbidden.Add(Door.Cell);
+				Forbidden.Add(Door.GetOtherCell());
+			}
+		}
+		for (const FLevelRewardSpot& Reward : Layout.Rewards)
+		{
+			Forbidden.Add(Reward.Cell);
+		}
+		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
+		{
+			Forbidden.Add(Mechanism.Cell);
+		}
+		// A two layer arena's ramp stays free, both its ends (LevelGenerationRules A5).
+		for (const FLevelBlock& Block : Layout.Blocks)
+		{
+			for (const FLevelRamp& Ramp : Block.Ramps)
+			{
+				Forbidden.Add(Ramp.Cell);
+				Forbidden.Add(LevelRooms::GetRampTop(Ramp));
+			}
+		}
+		return Forbidden;
+	}
+
 	void PlaceCover(FLevelRoomLayout& Layout, const FLevelCoverParams& Params)
 	{
 		FLevelCellOccupancy Occupancy = LevelCellOccupancy::ClaimStructure(Layout);
@@ -272,7 +274,7 @@ namespace LevelRooms
 			return;
 		}
 		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomCover);
-		const TSet<FLevelCell> Forbidden = LevelRoomCoverImpl::GetForbidden(Layout);
+		const TSet<FLevelCell> Forbidden = GetCellsKeptClear(Layout);
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
 			if (Layout.Blocks[Block].IsArena())

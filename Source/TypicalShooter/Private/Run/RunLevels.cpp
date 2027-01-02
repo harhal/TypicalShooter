@@ -2,6 +2,8 @@
 
 #include "Content/ProblemText.h"
 #include "Difficulty/DifficultyLevelSettings.h"
+#include "Enemies/EnemyCharacter.h"
+#include "Enemies/KeyCardMountComponent.h"
 #include "LevelGen/LevelSeeds.h"
 #include "Random/WeightedRandom.h"
 #include "Run/RunDefinition.h"
@@ -59,6 +61,18 @@ namespace RunLevelsPrivate
 		}
 	}
 
+	void ValidateChapterBosses(const URunDefinition& Run, TArray<FString>& Problems)
+	{
+		for (int32 Index = 0; Index < Run.Chapters.Num(); ++Index)
+		{
+			const UStoryChapter* Chapter = Run.Chapters[Index];
+			if (Chapter && !Chapter->BossClass.IsNull() && !UKeyCardMountComponent::FindIn(Chapter->BossClass.LoadSynchronous()))
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("Chapter %d: its boss %s has no place for the key card (Key Card Mount)"), Index + 1, *Chapter->BossClass.GetAssetName()));
+			}
+		}
+	}
+
 	/** Removes and returns a weighted pick from Pool. */
 	const ULevelBiome* TakeWeighted(TArray<const FRunBiomeEntry*>& Pool, FRandomStream& Stream)
 	{
@@ -104,7 +118,12 @@ TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 		{
 			Problems.Add(PROBLEM_TEXT(TEXT("Level %d has no boss"), Index + 1));
 		}
+		else if (!UKeyCardMountComponent::FindIn(Level.BossClass.LoadSynchronous()))
+		{
+			Problems.Add(PROBLEM_TEXT(TEXT("Level %d: its boss %s has no place for the key card (Key Card Mount)"), Index + 1, *Level.BossClass.GetAssetName()));
+		}
 	}
+	RunLevelsPrivate::ValidateChapterBosses(Run, Problems);
 	return Problems;
 }
 

@@ -7,7 +7,9 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
+#include "KeyCardTestActors.h"
 #include "LevelParamsTestDefaults.h"
+#include "StoryTestFixture.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
 #include "Misc/DataValidation.h"
@@ -21,7 +23,7 @@ namespace RunDataTest
 		FRunLevel Result;
 		Result.Level = Level;
 		Result.LayoutProfile = LevelParamsTest::MakeProfile();
-		Result.BossClass = AEnemyCharacter::StaticClass();
+		Result.BossClass = AKeyCardTestBoss::StaticClass();
 		for (const ULevelBiome* Biome : Biomes)
 		{
 			Result.Biomes.Add({Biome, 1.f});
@@ -67,6 +69,17 @@ bool FRunDataValidateTest::RunTest(const FString& Parameters)
 	Run->Levels = {MakeLevel(Biomes, 1)};
 	Run->Levels[0].BossClass.Reset();
 	TestEqual(TEXT("A level without a boss: a problem"), RunLevels::Validate(*Run).Num(), 1);
+
+	Run->Levels = {MakeLevel(Biomes, 1)};
+	Run->Levels[0].BossClass = ATestEnemy::StaticClass();
+	TestEqual(TEXT("A boss with no place for the key card: a problem"), RunLevels::Validate(*Run).Num(), 1);
+	Run->Levels = {MakeLevel(Biomes, 1)};
+	UStoryChapter* Chapter = StoryTest::MakeChapter(StoryTest::FirstEvent());
+	Chapter->BossClass = AKeyCardTestBoss::StaticClass();
+	Run->Chapters = {Chapter};
+	TestEqual(TEXT("The boss of a chapter with one is fine"), RunLevels::Validate(*Run).Num(), 0);
+	Chapter->BossClass = ATestEnemy::StaticClass();
+	TestEqual(TEXT("... without one: a problem"), RunLevels::Validate(*Run).Num(), 1);
 	return true;
 }
 
