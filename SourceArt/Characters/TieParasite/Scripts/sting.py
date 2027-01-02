@@ -56,7 +56,7 @@ def hood_mask(y):
     return .07 + .93 * smooth((y - 20.5) / 5)
 def wider(y, hood):
     """How many times wider, and so shorter, the cloth is y cm from the knot while the hood is open: its area stays."""
-    return 1 + steps(((0, .6), (3, 1.7), (8, 2.75), (13, 2.9), (17, 2.3), (20, 1.1), (22.5, .2), (24.5, 0), (36, 0)), y) * hood
+    return 1 + steps(((0, 0), (4, .2), (9, .65), (14, 1.15), (17.3, 1.4), (19.6, 1.25), (21.6, .7), (23.2, .2), (24.5, 0), (36, 0)), y) * hood
 OPEN = {'Hood2': .6, 'Hood3': 1.0}
 def joints_of(shapes):
     """How long the eight joints of the cloth are in a mix of shapes."""
