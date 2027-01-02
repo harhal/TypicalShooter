@@ -48,6 +48,10 @@ struct TYPICALSHOOTER_API FOfficeWorkerBody : public FOfficeWorkerPart
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
 	EOfficeWorkerGroup Group = EOfficeWorkerGroup::Universal;
 
+	/** The complexion of the kit its face is made for. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	FName Complexion;
+
 	/** Scale of the whole worker: the bones are the same for everybody, the height is not (R5). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part", meta = (ClampMin = "0"))
 	float Scale = 1.f;
@@ -66,6 +70,26 @@ struct TYPICALSHOOTER_API FOfficeWorkerWearable : public FOfficeWorkerPart
 	/** Only for these bodies; empty = for every body of the groups. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
 	TArray<FName> OnlyBodies;
+
+	/** Only for bodies of these complexions (coily or straight hair); empty = of any. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	TArray<FName> OnlyComplexions;
+};
+
+/** The colours that go with the features of a face: the skin does not change apart from them (R9). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FOfficeWorkerComplexion
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Complexion")
+	FName Name;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Complexion")
+	TArray<FLinearColor> SkinTones;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Complexion")
+	TArray<FLinearColor> HairColors;
 };
 
 /** Two parts of different slots that are never picked together (R8). */
@@ -203,11 +227,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rules", meta = (ClampMin = "0", ClampMax = "1"))
 	float SecondImplantChance = 0.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes")
-	TArray<FLinearColor> HairColors;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes")
-	TArray<FLinearColor> SkinTones;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes", meta = (TitleProperty = "Name"))
+	TArray<FOfficeWorkerComplexion> Complexions;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Palettes")
 	TArray<FOfficeWorkerClothes> Clothes;
@@ -216,6 +237,9 @@ public:
 	FOfficeWorkerColorParameters ColorParameters;
 
 	const FOfficeWorkerBody* FindBody(FName Name) const;
+
+	/** The complexion of a body; nullptr for an unknown body or one without a complexion. */
+	const FOfficeWorkerComplexion* FindComplexionOf(FName BodyName) const;
 
 	/** nullptr for None, an unknown name or a part of another slot. */
 	const FOfficeWorkerPart* FindPart(EOfficeWorkerSlot Slot, FName Name) const;

@@ -32,12 +32,13 @@ namespace OfficeWorkersTest
 		return TSoftObjectPtr<USkeletalMesh>(FSoftObjectPath(FString::Printf(TEXT("/Game/OfficeWorkersTest/%s.%s"), *Name.ToString(), *Name.ToString())));
 	}
 
-	inline FOfficeWorkerBody Body(FName Name, EOfficeWorkerGroup Group)
+	inline FOfficeWorkerBody Body(FName Name, EOfficeWorkerGroup Group, FName Complexion)
 	{
 		FOfficeWorkerBody Part;
 		Part.Name = Name;
 		Part.Mesh = AnyMesh(Name);
 		Part.Group = Group;
+		Part.Complexion = Complexion;
 		return Part;
 	}
 
@@ -54,10 +55,11 @@ namespace OfficeWorkersTest
 	inline UOfficeWorkerKit* MakeKit()
 	{
 		UOfficeWorkerKit* Kit = NewObject<UOfficeWorkerKit>();
-		Kit->Bodies = {Body(TEXT("Man"), EOfficeWorkerGroup::Male), Body(TEXT("BaldMan"), EOfficeWorkerGroup::Male),
-			Body(TEXT("Woman"), EOfficeWorkerGroup::Female), Body(TEXT("Anybody"), EOfficeWorkerGroup::Universal)};
+		Kit->Bodies = {Body(TEXT("Man"), EOfficeWorkerGroup::Male, TEXT("Light")), Body(TEXT("BaldMan"), EOfficeWorkerGroup::Male, TEXT("Dark")),
+			Body(TEXT("Woman"), EOfficeWorkerGroup::Female, TEXT("Light")), Body(TEXT("Anybody"), EOfficeWorkerGroup::Universal, TEXT("Dark"))};
 		Kit->Hair = {Wearable(TEXT("MaleHair"), MaleOnes), Wearable(TEXT("FemaleBun"), FemaleOnes), Wearable(TEXT("CommonHair"), Everybody),
-			Wearable(TEXT("BaldRing"), Mask(EOfficeWorkerGroup::Male), {TEXT("BaldMan")})};
+			Wearable(TEXT("BaldRing"), Mask(EOfficeWorkerGroup::Male), {TEXT("BaldMan")}), Wearable(TEXT("CoilyHair"), Everybody)};
+		Kit->Hair.Last().OnlyComplexions = {TEXT("Dark")};
 		Kit->Beards = {Wearable(TEXT("ShortBeard"), MaleOnes), Wearable(TEXT("LongBeard"), MaleOnes)};
 		Kit->Glasses = {Wearable(TEXT("RoundGlasses"), Everybody), Wearable(TEXT("SquareGlasses"), Everybody)};
 		Kit->Accessories = {Wearable(TEXT("Hat"), Everybody), Wearable(TEXT("Headphones"), Everybody)};
@@ -82,8 +84,9 @@ namespace OfficeWorkersTest
 		Kit->NoAccessoryChance = 0.5f;
 		Kit->NoImplantChance = 0.5f;
 		Kit->SecondImplantChance = 0.2f;
-		Kit->HairColors = {FLinearColor::Black, FLinearColor::Gray};
-		Kit->SkinTones = {FLinearColor::White, FLinearColor::Gray, FLinearColor::Black};
+		Kit->Complexions.SetNum(2);
+		Kit->Complexions[0] = {TEXT("Light"), {FLinearColor::White, FLinearColor::Gray, FLinearColor::Red}, {FLinearColor::Black, FLinearColor::Yellow}};
+		Kit->Complexions[1] = {TEXT("Dark"), {FLinearColor::Black, FLinearColor::Blue}, {FLinearColor::Black}};
 		Kit->Clothes.SetNum(2);
 		Kit->ColorParameters = {TEXT("Hair"), TEXT("Skin"), TEXT("Shirt"), TEXT("Trousers"), TEXT("SecondLayer")};
 		Kit->Neck = {TEXT("Port"), TEXT("Glow"), 1.f};

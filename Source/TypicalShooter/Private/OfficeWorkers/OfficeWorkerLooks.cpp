@@ -150,8 +150,11 @@ FOfficeWorkerLook OfficeWorkerLooks::Pick(const UOfficeWorkerKit& Kit, const TMa
 		}
 	}
 	PickExtraImplants(Kit, HandSet, Seed, Look);
-	Look.HairColor = PickColor(Kit.HairColors.Num(), Seed, EDecision::HairColor);
-	Look.SkinTone = PickColor(Kit.SkinTones.Num(), Seed, EDecision::SkinTone);
+	if (const FOfficeWorkerComplexion* Complexion = Kit.FindComplexionOf(Look.Body))
+	{
+		Look.HairColor = PickColor(Complexion->HairColors.Num(), Seed, EDecision::HairColor);
+		Look.SkinTone = PickColor(Complexion->SkinTones.Num(), Seed, EDecision::SkinTone);
+	}
 	Look.Clothes = PickColor(Kit.Clothes.Num(), Seed, EDecision::Clothes);
 	return Look;
 }

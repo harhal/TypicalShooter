@@ -32,15 +32,11 @@ bool FOfficeWorkersLookRepeatsTest::RunTest(const FString& Parameters)
 			TestTrue(*FString::Printf(TEXT("%s is picked"), *Part.Name.ToString()), Count(Looks, Slot, Part.Name) > 0);
 		}
 	}
-	TSet<int32> HairColors, SkinTones, Clothes;
+	TSet<int32> Clothes;
 	for (const FOfficeWorkerLook& Look : Looks)
 	{
-		HairColors.Add(Look.HairColor);
-		SkinTones.Add(Look.SkinTone);
 		Clothes.Add(Look.Clothes);
 	}
-	TestTrue(TEXT("Every hair colour is used, and only those"), HairColors.Num() == 2 && !HairColors.Contains(INDEX_NONE));
-	TestTrue(TEXT("Every skin tone is used, and only those"), SkinTones.Num() == 3 && !SkinTones.Contains(INDEX_NONE));
 	TestTrue(TEXT("Every shade of clothes is used, and only those"), Clothes.Num() == 2 && !Clothes.Contains(INDEX_NONE));
 	return true;
 }
@@ -68,6 +64,33 @@ bool FOfficeWorkersLookGroupsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Nobody wears glasses at the full chance to go without"), Count(Looks, EOfficeWorkerSlot::Glasses, NAME_None), Seeds);
 	TestEqual(TEXT("A part without weight is never picked"), Count(Looks, EOfficeWorkerSlot::Accessory, TEXT("Headphones")), 0);
 	TestTrue(TEXT("... the other one is"), Count(Looks, EOfficeWorkerSlot::Accessory, TEXT("Hat")) > 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOfficeWorkersLookComplexionsTest, "TypicalShooter.OfficeWorkers.Look.Complexions", OfficeWorkersTest::Flags)
+bool FOfficeWorkersLookComplexionsTest::RunTest(const FString& Parameters)
+{
+	using namespace OfficeWorkersTest;
+	const UOfficeWorkerKit* Kit = MakeKit();
+	const TArray<FOfficeWorkerLook> Looks = PickMany(*Kit);
+	for (const FOfficeWorkerBody& Body : Kit->Bodies)
+	{
+		const FOfficeWorkerComplexion* Complexion = Kit->FindComplexionOf(Body.Name);
+		if (!TestNotNull(*(Body.Name.ToString() + TEXT(": a complexion")), Complexion))
+		{
+			continue;
+		}
+		TSet<int32> HairColors, SkinTones;
+		for (const FOfficeWorkerLook& Look : Looks.FilterByPredicate([&Body](const FOfficeWorkerLook& Each) { return Each.Body == Body.Name; }))
+		{
+			HairColors.Add(Look.HairColor);
+			SkinTones.Add(Look.SkinTone);
+			TestTrue(TEXT("The colours are of the complexion"), Complexion->HairColors.IsValidIndex(Look.HairColor) && Complexion->SkinTones.IsValidIndex(Look.SkinTone));
+			TestFalse(TEXT("Coily hair is only for its complexion"), Look.Hair == TEXT("CoilyHair") && Body.Complexion != TEXT("Dark"));
+		}
+		TestEqual(Body.Name.ToString() + TEXT(": every hair colour is used"), HairColors.Num(), Complexion->HairColors.Num());
+		TestEqual(Body.Name.ToString() + TEXT(": every skin tone is used"), SkinTones.Num(), Complexion->SkinTones.Num());
+	}
 	return true;
 }
 
@@ -132,7 +155,10 @@ bool FOfficeWorkersKitProblemsTest::RunTest(const FString& Parameters)
 	TestOneProblem(TEXT("A part nobody wears"), [](UOfficeWorkerKit& Kit) { Kit.Beards[0].BodyGroups = 0; });
 	TestOneProblem(TEXT("A body without a neck implant"), [](UOfficeWorkerKit& Kit) { Kit.NeckImplants[0].OnlyBodies = {TEXT("Man"), TEXT("BaldMan"), TEXT("Woman")}; });
 	TestOneProblem(TEXT("An implant without a mesh"), [](UOfficeWorkerKit& Kit) { Kit.ArmImplants[0].Mesh.Reset(); });
-	TestOneProblem(TEXT("An empty palette"), [](UOfficeWorkerKit& Kit) { Kit.SkinTones.Empty(); });
+	TestOneProblem(TEXT("No clothes"), [](UOfficeWorkerKit& Kit) { Kit.Clothes.Empty(); });
+	TestOneProblem(TEXT("A complexion without skin tones"), [](UOfficeWorkerKit& Kit) { Kit.Complexions[0].SkinTones.Empty(); });
+	TestOneProblem(TEXT("A body without a complexion"), [](UOfficeWorkerKit& Kit) { Kit.Bodies[0].Complexion = NAME_None; });
+	TestOneProblem(TEXT("A part for an unknown complexion"), [](UOfficeWorkerKit& Kit) { Kit.Hair.Last().OnlyComplexions.Add(TEXT("Green")); });
 	TestOneProblem(TEXT("A colour without a parameter"), [](UOfficeWorkerKit& Kit) { Kit.ColorParameters.Skin = NAME_None; });
 	TestOneProblem(TEXT("A neck without a socket"), [](UOfficeWorkerKit& Kit) { Kit.Neck.PortSocket = NAME_None; });
 	TestOneProblem(TEXT("A neck implant that cannot glow"), [](UOfficeWorkerKit& Kit) { Kit.Neck.Glow = 0.f; });

@@ -27,13 +27,14 @@ namespace OfficeWorkerDressingParts
 	{
 		const FOfficeWorkerColorParameters& Names = Kit.ColorParameters;
 		TMap<FName, FLinearColor> Colors;
-		if (Kit.HairColors.IsValidIndex(Look.HairColor))
+		const FOfficeWorkerComplexion* Complexion = Kit.FindComplexionOf(Look.Body);
+		if (Complexion && Complexion->HairColors.IsValidIndex(Look.HairColor))
 		{
-			Colors.Add(Names.Hair, Kit.HairColors[Look.HairColor]);
+			Colors.Add(Names.Hair, Complexion->HairColors[Look.HairColor]);
 		}
-		if (Kit.SkinTones.IsValidIndex(Look.SkinTone))
+		if (Complexion && Complexion->SkinTones.IsValidIndex(Look.SkinTone))
 		{
-			Colors.Add(Names.Skin, Kit.SkinTones[Look.SkinTone]);
+			Colors.Add(Names.Skin, Complexion->SkinTones[Look.SkinTone]);
 		}
 		if (Kit.Clothes.IsValidIndex(Look.Clothes))
 		{
