@@ -11,7 +11,7 @@ Communicate with the user in Russian; code, identifiers and commit messages in E
 
 - Engine: UE 5.8, installed at `C:\Program Files\Epic Games\UE_5.8`.
 - Primary module: `TypicalShooter` (Runtime). Project plugin: `HarhalHexagonalGrid` (Runtime).
-- Engine plugins in use: GameplayAbilities (GAS), GASToolsets, StateTree, GameplayStateTree,
+- Engine plugins in use: GameplayAbilities (GAS), GASToolsets, StateTree, GameplayStateTree, SmartObjects,
   TargetingSystem, AbilitySystemGameFeatureActions, ModelingToolsEditorMode.
 - Unreal MCP (Epic's experimental `ModelContextProtocol` plugin, editor-only) + toolsets
   (Editor, UMG, GameplayTags, StateTree, AutomationTest, LiveCoding, ConfigSettings). The editor
@@ -227,6 +227,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Movement, animation (`Movement/`, `Animation/`) | sprint ability, movement attributes, body and first person arms anim instances | `Locomotion.md` |
 | Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and five types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `RoboHoundBody.md`, boss of level 1: `BossCentaur.md` |
 | Materialization (`Materialization/`, `Enemies/EnemyMaterializationComponent`) | a rising circle makes an actor appear or vanish; an enemy in it is invulnerable and waits | `Materialization.md` |
+| Service robots, recycling stations (`Recycling/`, `Enemies/ServiceRobots/`, `Enemies/Types/EnemyScavenger`) | robots collect cargo and bring it into a station of their shape, which turns it into items in its tray; they attack only with a reason | `ServiceRobots.md` |
 | Level rooms, puzzles, structures, shop (`LevelGen/Rooms/`, `Shop/`) | a pure plan of blocks and doors built by `ALevelRoomsBuilder` | `LevelRooms.md`, `ArenaPuzzles.md`, `PuzzleSlots.md`, `LevelStructures.md`, `LevelGenerationRules.md` |
 | Level tiles (`LevelGen/Tiles/`, editor `LevelTileEditor/`) | a tile is a blueprint class with a role, sets, one tile per cell, validation and editor windows | `TileActor.md`, `LevelTiles.md`, `TileOccupancy.md`, `CoreEditor.md` |
 | Boss arena, key card (`LevelGen/LevelKeyCard`, `Rooms/LevelRoomsBuilderArenas`) | the run level's boss on the biome's boss arena ends the main route; his key card powers every exit lift | `BossArena.md`, `ArenaCores.md` |

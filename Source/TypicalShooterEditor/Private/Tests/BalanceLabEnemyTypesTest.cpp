@@ -18,6 +18,7 @@
 #include "Enemies/Types/EnemySummoner.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
@@ -56,6 +57,7 @@ namespace BalanceLabEnemyTypesTest
 		Spawned->FinishSpawning(Transform);
 		const TWeakObjectPtr<AEnemyCharacter> Enemy = Spawned; // a kamikaze is gone after its blast
 		ACharacter* Target = F.World->SpawnActor<ACharacter>(FVector(Distance, 0.f, 100.f), FRotator::ZeroRotator);
+		F.World->SpawnActor<APlayerController>()->Possess(Target); // the scavenger holds humans only
 		USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
 		Receiver->MaxDurability = 5000.f;
 		Receiver->RegisterComponent();
@@ -120,6 +122,7 @@ bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabEnemyTypesTest;
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog), 100.f, 6.f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Scavenger), 100.f, 6.f);
 	// Its flight weaves: the dash is a little shorter or longer.
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f); // the blast, then the pool
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Caster), 900.f, 8.5f);

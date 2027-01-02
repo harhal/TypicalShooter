@@ -18,6 +18,7 @@ public class TypicalShooter : ModuleRules
 			"NavigationSystem",
 			"StateTreeModule",
 			"GameplayStateTreeModule",
+			"SmartObjectsModule",
 			"UMG",
 			"Slate", 
 			"GameplayAbilities", 
