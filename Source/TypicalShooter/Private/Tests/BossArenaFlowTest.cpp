@@ -251,7 +251,12 @@ namespace BossArenaFlowTest
 			const TArray<AEnemyCharacter*> Enemies = State->GetEnemies();
 			return Enemies.Num() == 1 && Enemies[0]->GetClass() == State->Builder->Run->Levels[0].BossClass.Get();
 		});
-		WaitUntil(Test, State, TEXT("The boss dies"), 1.0, [State]()
+		WaitUntil(Test, State, TEXT("He wears the key card"), 5.0, [State]()
+		{
+			const ALevelKeyCard* Card = State->GetCard();
+			return Card && Card->GetCardState() == ELevelKeyCardState::OnBoss && Card->GetAttachParentActor() == State->GetEnemies()[0] && !Card->IsHidden();
+		});
+		WaitUntil(Test, State, TEXT("The boss is gone"), 1.0, [State]()
 		{
 			for (AEnemyCharacter* Enemy : State->GetEnemies())
 			{
@@ -298,7 +303,7 @@ bool FBossArenaFlowTest::RunTest(const FString& Parameters)
 	});
 	WaitUntil(this, State, TEXT("The same pawn on the new level, without a card"), 5.0, [State]()
 	{
-		return State->Controller->GetPawn() == State->Player.Get() && !State->IsCardInHud() && State->GetCard() && !State->GetCard()->IsTaken();
+		return State->Controller->GetPawn() == State->Player.Get() && !State->IsCardInHud() && !State->GetCard();
 	});
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	PlayerMortalityTestGuard::RestoreMortality();
