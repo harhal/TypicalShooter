@@ -67,7 +67,7 @@ namespace EnemyPositioning
 
 	/**
 	 * ChooseStandPoint, but the point must pass Accept (which may adjust it, e.g. project it to the navmesh). Rejected points
-	 * are retried at other distances of the band within the sector (when there is one), then turned further around the target
+	 * are retried at the target's height (it may be on a platform), at other distances of the band within the sector (when there is one), then turned further around the target
 	 * (up to the opposite side). false: stay, or nothing acceptable.
 	 */
 	TYPICALSHOOTER_API bool ChooseReachableStandPoint(const FEnemyStandQuery& Query, FRandomStream& Random,

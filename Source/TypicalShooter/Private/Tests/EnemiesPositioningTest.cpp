@@ -113,6 +113,35 @@ bool FEnemiesPositioningReachableTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesPositioningPlatformTest, "TypicalShooter.Enemies.Positioning.ReachesTargetOnPlatform", EnemiesPositioningTest::Flags)
+bool FEnemiesPositioningPlatformTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesPositioningTest;
+	// A melee enemy on the floor, its target on a platform of 500 around: at the enemy's height its band is inside the platform.
+	FEnemyStandQuery Q = Query(FVector(-900.f, 0.f, 50.f), false);
+	Q.Target = FVector(0.f, 0.f, 300.f);
+	Q.MinDistance = 0.f;
+	Q.MaxDistance = 300.f;
+	const auto OutsidePlatform = [&Q](FVector& Point) { return Distance2D(Point, Q.Target) > 500.f || Point.Z > 200.f; };
+	for (const bool bSector : {false, true})
+	{
+		Q.SectorYaw = bSector ? TOptional<float>(90.f) : TOptional<float>();
+		Q.SectorHalfWidth = 45.f;
+		FRandomStream Random(1);
+		FVector Point;
+		TestTrue(TEXT("Finds a point"), EnemyPositioning::ChooseReachableStandPoint(Q, Random, OutsidePlatform, Point));
+		TestTrue(TEXT("In the band, on the platform"), Distance2D(Point, Q.Target) <= Q.MaxDistance && Point.Z > 200.f);
+	}
+
+	// Where its own floor has room it stays on it.
+	FRandomStream Random(1);
+	FVector Point;
+	const auto Anywhere = [](FVector&) { return true; };
+	TestTrue(TEXT("Finds a point below"), EnemyPositioning::ChooseReachableStandPoint(Q, Random, Anywhere, Point));
+	TestEqual(TEXT("At its own height"), Point.Z, Q.Self.Z);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesPositioningSectorWallTest, "TypicalShooter.Enemies.Positioning.SectorKeptNearWall", EnemiesPositioningTest::Flags)
 bool FEnemiesPositioningSectorWallTest::RunTest(const FString& Parameters)
 {

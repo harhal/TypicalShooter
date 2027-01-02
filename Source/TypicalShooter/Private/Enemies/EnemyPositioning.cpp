@@ -71,6 +71,22 @@ namespace EnemyPositioning::Private
 	}
 
 	/**
+	 * The point at the enemy's height, then the same place at the target's: below a platform the first one is inside it, where
+	 * there is a navmesh but no room, and the enemy would hold on below a target it cannot reach.
+	 */
+	bool AcceptAtEitherHeight(const FEnemyStandQuery& Query, TFunctionRef<bool(FVector&)> Accept, FVector& Point)
+	{
+		FVector AtTarget(Point.X, Point.Y, Query.Target.Z);
+		if (Accept(Point))
+		{
+			return true;
+		}
+		const bool bAccepted = Accept(AtTarget);
+		Point = bAccepted ? AtTarget : Point;
+		return bAccepted;
+	}
+
+	/**
 	 * A point inside the sector: at the preferred distance and Turn first, then at the other distances of the band and turns
 	 * of the sector. Near a wall the middle of the band is often blocked while its near part is free.
 	 */
@@ -84,7 +100,7 @@ namespace EnemyPositioning::Private
 			for (const float Candidate : {FMath::Clamp(Turn, -Limit, Limit), 0.f, 0.5f * Limit, -0.5f * Limit, Limit, -Limit})
 			{
 				FVector Point = PointAt(Query, Direction, Candidate, Radius);
-				if (Accept(Point))
+				if (AcceptAtEitherHeight(Query, Accept, Point))
 				{
 					OutPoint = Point;
 					return true;
@@ -124,7 +140,7 @@ bool EnemyPositioning::ChooseReachableStandPoint(const FEnemyStandQuery& Query, 
 	const auto Try = [&](const float Extra)
 	{
 		FVector Point = Private::PointAt(Query, Away, Turn + Extra, Radius);
-		const bool bAccepted = Accept(Point);
+		const bool bAccepted = Private::AcceptAtEitherHeight(Query, Accept, Point);
 		OutPoint = bAccepted ? Point : OutPoint;
 		return bAccepted;
 	};
