@@ -118,6 +118,49 @@ bool FOfficeWorkersKitContentTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+/** A crowd where everybody can be told from the others by something big, not by a colour: the carousel of Lust has 36 seats (BossLust L4, L7). */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOfficeWorkersCrowdTest, "TypicalShooter.OfficeWorkers.Kit.Crowd", OfficeWorkersTest::Flags)
+bool FOfficeWorkersCrowdTest::RunTest(const FString& Parameters)
+{
+	constexpr int32 Seats = 36;
+	constexpr int32 Tries = Seats * 2;
+	constexpr int32 HairstylesOfBody = 4;
+	const UOfficeWorkerKit* Kit = OfficeWorkersTest::LoadKit();
+	if (!TestNotNull(TEXT("The blueprint has a kit"), Kit))
+	{
+		return false;
+	}
+	TArray<FOfficeWorkerLook> Crowd;
+	for (int32 Seed = 0; Seed < Tries; ++Seed)
+	{
+		const FOfficeWorkerLook Look = OfficeWorkerLooks::Pick(*Kit, {}, Seed);
+		const bool bSeen = Crowd.ContainsByPredicate([&Look](const FOfficeWorkerLook& Other)
+		{
+			return Other.Body == Look.Body && Other.Hair == Look.Hair && Other.Beard == Look.Beard && Other.Glasses == Look.Glasses && Other.Accessory == Look.Accessory;
+		});
+		if (!bSeen)
+		{
+			Crowd.Add(Look);
+		}
+	}
+	TestTrue(FString::Printf(TEXT("%d different people among %d"), Crowd.Num(), Tries), Crowd.Num() >= Seats);
+	TMap<FName, int32> BodiesOf;
+	for (const FOfficeWorkerBody& Body : Kit->Bodies)
+	{
+		++BodiesOf.FindOrAdd(Body.Complexion);
+		const int32 Hairstyles = Kit->Hair.FilterByPredicate([Kit, &Body](const FOfficeWorkerWearable& Hair)
+		{
+			return Hair.Weight > 0.f && Kit->GoTogether(EOfficeWorkerSlot::Body, Body.Name, EOfficeWorkerSlot::Hair, Hair.Name);
+		}).Num();
+		TestTrue(FString::Printf(TEXT("%s: %d hairstyles to choose from"), *Body.Name.ToString(), Hairstyles), Hairstyles >= HairstylesOfBody);
+	}
+	for (const FOfficeWorkerComplexion& Complexion : Kit->Complexions)
+	{
+		TestEqual(Complexion.Name.ToString() + TEXT(": as many bodies as of the others"), BodiesOf.FindRef(Complexion.Name) * Kit->Complexions.Num(), Kit->Bodies.Num());
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOfficeWorkersImplantsDoNotGlowTest, "TypicalShooter.OfficeWorkers.Kit.ImplantsDoNotGlow", OfficeWorkersTest::Flags)
 bool FOfficeWorkersImplantsDoNotGlowTest::RunTest(const FString& Parameters)
 {
