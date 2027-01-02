@@ -53,14 +53,20 @@ def spine(y, fold, d=.25):
 _T, _S = {}, {}
 def hood_mask(y):
     """How much of the fold is left y cm from the knot while the hood is open: a shallow cup, the sting beyond it folded."""
-    return .10 + .90 * smooth((y - 21.5) / 5)
+    return .07 + .93 * smooth((y - 20.5) / 5)
 def wider(y, hood):
     """How many times wider, and so shorter, the cloth is y cm from the knot while the hood is open: its area stays."""
-    return 1 + steps(((0, .5), (4, 1.6), (9, 2.05), (15, 1.75), (19.5, .9), (23.5, 0), (36, 0)), y) * hood
+    return 1 + steps(((0, .6), (3, 1.7), (8, 2.75), (13, 2.9), (17, 2.3), (20, 1.1), (22.5, .2), (24.5, 0), (36, 0)), y) * hood
 OPEN = {'Hood2': .6, 'Hood3': 1.0}
 def joints_of(shapes):
     """How long the eight joints of the cloth are in a mix of shapes."""
     h = sum(OPEN.get(n, 0) * w for n, w in shapes.items()); return [TS * sum(1 / wider(TS * (k + (i + .5) / 8), h) for i in range(8)) / 8 for k in range(TN)]
+def closer(y, hood):
+    """How far the shape moves a point along the cloth, so that with the joints drawn together the cloth is shorter evenly."""
+    if not hood: return 0.0
+    want = sum(.05 / wider(.05 * (i + .5), hood) for i in range(int(round(y / .05)))) - y; L = [1 / 8 * TS * sum(1 / wider(TS * (k + (i + .5) / 8), hood) for i in range(8)) for k in range(TN)]
+    u = y / TS - .5; k = max(0, min(TN - 2, int(math.floor(u)))); f = max(0, min(1, u - k)); J = lambda k: sum(L[:k]) - k * TS
+    return want - J(k) * (1 - f) - J(k + 1) * f
 def folded(p, fold, hood=0.0, open_=0.0):
     """A point of the flat cloth (x across, y along, z the face) at a stage of the fold: 0 flat, 1 a sting."""
     key = round(p.y, 2)
@@ -71,7 +77,7 @@ def folded(p, fold, hood=0.0, open_=0.0):
         e = min(d, a) if i < len(tab) - 2 else a; t = tab[i] * roll; x += math.cos(t) * e; z -= math.sin(t) * e; a -= e; i += 1
     t = tab[min(i, len(tab) - 1)] * roll
     a, h, q = spine(p.y, fold); z += math.cos(t) * p.z
-    return V((s * (x + math.sin(t) * p.z), a - math.sin(q) * z, h + math.cos(q) * z))
+    return V((s * (x + math.sin(t) * p.z), a + closer(p.y, open_) - math.sin(q) * z, h + math.cos(q) * z))
 
 # ---- centre lines
 def spline(pts, n=90):
@@ -154,7 +160,7 @@ def watch(u, s=0.0):
     return weave(RISEN(1.1 * math.sin(math.tau * u)), 2 * math.tau * u, 6.0, 9)
 def coil(s):
     """Reared up and drawn back past the head on the side s."""
-    return spline(F((0, 0, 0), (s * 8, 10, 1.5), (s * 19, 14, 6), (s * 28, 11, 13), (s * 32, 5, 20.5), (s * 32.5, 1.5, 27.5), (s * 31.5, -1, 35), (s * 29.5, -5, 42.5), (s * 27.5, -3.5, 48.5), (s * 25.5, 3, 50), (s * 24, 9.5, 46.5)))
+    return spline(F((0, 0, 0), (s * 8, 10, 1.5), (s * 19, 14, 6), (s * 28, 11, 13), (s * 32, 5, 20), (s * 32.5, 1.5, 26), (s * 31.5, -1, 32), (s * 30.5, -3.5, 39), (s * 30, -5.7, 45), (s * 29.6, -7, 49.3), (s * 28.4, -3.5, 54), (s * 26.8, 3.5, 54)))
 def aside(s):
     """On the way there: swung out to the side in front of him."""
     return spline(F((0, 0, 0), (s * 5, 8.5, .6), (s * 14, 18, 2.2), (s * 26, 24, 6), (s * 33, 24, 13), (s * 34, 19, 21), (s * 32, 20, 29), (s * 29, 27, 32.5), (s * 27, 35, 29.5)))
