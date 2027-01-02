@@ -1,5 +1,5 @@
 // An office worker can go through the materialization circle (Docs/Features/Materialization.md R20): every part of every look is made
-// of materials that can be cut. The worker itself has no such component yet, the test gives it one.
+// of materials that can be cut.
 
 #include "Misc/AutomationTest.h"
 
@@ -21,8 +21,7 @@ bool FMaterializationOfficeWorkersTest::RunTest(const FString& Parameters)
 	for (int32 Seed = 1; Seed <= 12; ++Seed)
 	{
 		AOfficeWorker* Worker = OfficeWorkersTest::Spawn(*F.World, FVector(200.0 * Seed, 0.0, 0.0), {}, Seed);
-		UMaterializationComponent* Circle = NewObject<UMaterializationComponent>(Worker);
-		Circle->RegisterComponent();
+		UMaterializationComponent* Circle = Worker->GetMaterialization();
 		for (const UMeshComponent* Part : FindParts(*Worker))
 		{
 			for (const UMaterialInterface* Material : Part->GetMaterials())

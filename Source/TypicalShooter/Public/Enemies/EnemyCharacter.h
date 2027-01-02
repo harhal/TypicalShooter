@@ -135,8 +135,14 @@ public:
 	/** Null for a type whose head is armoured. */
 	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
 
+	/** Server, before FinishSpawning: it comes into a fight through the materialization circle. */
+	virtual void AppearInCircle();
+
 	/** Server: a summoner just brought it into play; a type may show how it arrives. */
 	virtual void ArriveSummoned() {}
+
+	/** Server: it came with a wave of Spawner. */
+	virtual void ArriveInWave(class AEnemyWaveSpawner& Spawner) {}
 
 	/** Grey box look of the type (enemy tactics R20). */
 	class UEnemyLookComponent* GetLook() const { return Look; }

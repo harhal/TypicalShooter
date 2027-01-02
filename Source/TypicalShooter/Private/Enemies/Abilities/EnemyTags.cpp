@@ -28,5 +28,11 @@ namespace EnemyTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Rockets, "Enemy.Cooldown.Rockets", "The next rocket storm is not ready yet");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Ram, "Enemy.Cooldown.Ram", "The next ram is not ready yet");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_LeechBite, "Enemy.Cooldown.LeechBite", "The next bite is not ready yet");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_HostLeap, "Enemy.Ability.HostLeap", "The tie parasite jumps on a worker's neck");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_TieSting, "Enemy.Ability.TieSting", "The tie parasite stings from a worker's neck");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_TieNip, "Enemy.Ability.TieNip", "The loose tie parasite stings");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_HostLeap, "Enemy.Cooldown.HostLeap", "The next jump on a worker is not ready yet");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_TieSting, "Enemy.Cooldown.TieSting", "The next sting from a neck is not ready yet");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_TieNip, "Enemy.Cooldown.TieNip", "The next loose sting is not ready yet");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Duration, "Enemy.Data.Duration", "Duration of an enemy effect, set by its caller");
 }

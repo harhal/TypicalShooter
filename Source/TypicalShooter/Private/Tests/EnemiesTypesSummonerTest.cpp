@@ -9,7 +9,6 @@
 #include "Enemies/Abilities/EnemyRitualAbility.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyWaveSpawner.h"
-#include "Enemies/Types/EnemyCyberDog.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -102,7 +101,7 @@ bool FEnemiesTypesSummonerRitualTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Counted alive"), S.Ability().GetAliveMinions(), 2);
 	for (const AEnemyCharacter* Minion : S.Summoned)
 	{
-		TestTrue(TEXT("A cyber dog"), Minion && Minion->IsA<AEnemyCyberDog>());
+		TestTrue(TEXT("Who it calls"), Minion && Minion->IsA(S.Ability().MinionClass));
 		TestTrue(TEXT("Next to it"), Minion && FVector::Dist2D(Minion->GetActorLocation(), S.Summoner->GetActorLocation()) <= S.Ability().SummonRadius + 100.f);
 		TestTrue(TEXT("At its level"), Minion && Minion->GetEnemyLevel() == 7);
 		TestTrue(TEXT("In the group"), Minion && F.World->GetSubsystem<UEnemyDirectorSubsystem>()->GetEnemies().Contains(Minion));
