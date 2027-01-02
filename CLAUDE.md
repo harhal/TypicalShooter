@@ -101,6 +101,7 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
   a mathematical formula itself (half, sqrt(3) of a hex), names the engine wants in code (subobjects, native tags, console
   commands, `UPROPERTY` meta), log / assert messages and validation problems (`PROBLEM_TEXT`, `Content/ProblemText.h`), tests. No code breaks
   this since 2026-12-23: `CodeStructure.Project.NoConstants` fails on the first constant (its table of known ones stays empty).
+- Everything added to a level is a tile or stands in a slot of a tile; nothing is put into a cell on its own.
 - Level tiles are mutually exclusive: every placement claims its cells in the shared `FLevelCellOccupancy`, no pairwise
   exclusion checks; mechanisms / puzzle triggers are slot objects and claim none.
 - Small modular files: one responsibility per file pair (~300-400 lines, functions ~40), a minimal header, internals hidden in

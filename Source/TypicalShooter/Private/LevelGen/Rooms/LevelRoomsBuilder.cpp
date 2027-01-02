@@ -165,7 +165,8 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	PlaceDoorMechanisms();
 	PlaceCores();
 	PlaceStructures();
-	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
+	TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
+	const TArray<FLevelStationSpot> Stations = LevelRoomStations::Place(Layout, RoomStyles, Occupancy, Geometry, AllPieces);
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.LevelNumber = LevelNumber;
 	Spawner.Owner = this;
@@ -177,9 +178,9 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Pieces.Append(Spawner.GetSpawned());
 	SpawnCores();
 	SpawnStructures();
-	// One tile per cell, from the needed to the filling (TileOccupancy R2): rewards, stations, spawns, cover last.
+	// One tile per cell, from the needed to the filling (TileOccupancy R2): rewards before spawns, cover last.
 	SpawnRewardTiles();
-	Pieces.Append(LevelRoomStations::Spawn(*this, LevelRoomStations::Place(Layout, LevelRoomStations::GetWanted(RoomStyles), Occupancy), Geometry));
+	Pieces.Append(LevelRoomStations::Spawn(*this, Stations));
 	SpawnPointTiles();
 	// The last tiles, on the cells left (TileOccupancy R3); the same on every machine.
 	LevelRooms::PlaceCover(Layout, Rooms.Cover, Occupancy);

@@ -31,8 +31,8 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 |-----|----------|-----|
 | `Styles` | `DA_<Вид>Style_` | ассеты стилей комнат |
 | `TileSets` | `DA_TileSet_` | наборы тайлов (стилей и общий `DA_TileSet_GreyRooms`) |
-| `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы, предложения магазинов) |
-| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift`, ключ-карта `BP_KeyCard` |
+| `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы, предложения магазинов, станции переработки `DA_Slot_<Стиль>_Station`) |
+| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, уголки под станцию `BP_<Стиль>_ChamferStation` (кроме серого — наследники `BP_GreyRoom_ChamferStation`), `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift`, ключ-карта `BP_KeyCard` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_` | биомы и их темы |
 | `RewardContainers` | `DA_RewardContainers_` | какие контейнеры стоят на каких местах уровня |

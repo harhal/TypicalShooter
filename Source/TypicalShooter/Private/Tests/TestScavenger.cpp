@@ -33,6 +33,7 @@ ATestEnemyScavenger::ATestEnemyScavenger()
 	GetCargo()->BayShape = RecyclingTags::Bay_Scavenger;
 	GetService()->SearchDistance = 5000.f;
 	GetService()->WaitDistance = 400.f;
+	GetService()->RetryTime = 2.f;
 	GetAlert()->GrudgeTime = 5.f;
 	GetAlert()->GrudgeRadius = 500.f;
 	GetAbilities()->Abilities = {UTestDockAbility::StaticClass(), UTestShredAbility::StaticClass()};

@@ -113,6 +113,13 @@
 - Слоты и точки префаба без спавна — `LevelSlots::Collect(Class)`, `LevelTilePoints::Collect(Class)`.
 - [TileActor.md](../Features/TileActor.md), [LevelRooms.md](../Features/LevelRooms.md), [TileOccupancy.md](../Features/TileOccupancy.md)
 
+### Станции на уровне — `LevelGen/Rooms/LevelRoomStations.h`, `LevelRoomWalk.h`
+- `LevelRoomStations::Place(...)` — чистый выбор мест, одинаковый на всех машинах: помечает куски скоса `bStation`. `Spawn` ставит
+  станции в слоты, только сервер. `LevelRoomWalk::GetSteps(Layout, FromCells)` — сколько клеток идти до каждой клетки через двери,
+  которые открываются сами.
+- `UServiceRobotComponent::Skip(Target)` — дороги нет: цель отпущена и не выбирается `RetryTime` секунд.
+- [ServiceRobots.md](../Features/ServiceRobots.md), [ChamferKinds.md](../Features/ChamferKinds.md)
+
 ### Двери и другие объекты с поведением — `LevelGen/Rooms/LevelDoor.h`, `LevelPawnZone.h`
 C++ хранит состояние и правила, поведение пишется в блюпринте ([Conventions](../Conventions.md)).
 - `ALevelDoor` (с рамой, [TileActor](../Features/TileActor.md) R15): стена вокруг прохода — меши под компонентом `Frame`, тему и материал

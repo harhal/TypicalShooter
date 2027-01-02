@@ -27,7 +27,6 @@ enum class ELevelSeedStream : uint8
 	LevelRoomRewardTiles,
 	LevelRoomShop,
 	LevelRoomSlotObjects,
-	LevelRoomStations,
 	LevelRoomStructures,
 	LevelRoomTwoLayer,
 	LevelShop,

@@ -12,6 +12,7 @@
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Misc/DataValidation.h"
 #include "PreviewScene.h"
+#include "Recycling/RecyclingStation.h"
 
 static_assert(static_cast<int32>(ELevelSlotKind::Target) == static_cast<int32>(EArenaTriggerKind::Target)
 	&& static_cast<int32>(ELevelSlotKind::Destructible) == static_cast<int32>(EArenaTriggerKind::Destructible)
@@ -36,6 +37,7 @@ UClass* LevelSlotObjects::GetPrefabClass(const ELevelSlotKind Kind)
 	case ELevelSlotKind::Destructible: return AArenaDestructibleTrigger::StaticClass();
 	case ELevelSlotKind::Button: return AArenaButtonTrigger::StaticClass();
 	case ELevelSlotKind::ShopOffer: return ALevelShopOffer::StaticClass();
+	case ELevelSlotKind::Station: return ARecyclingStation::StaticClass();
 	default: return ALevelMechanism::StaticClass();
 	}
 }
@@ -47,9 +49,14 @@ bool LevelSlotObjects::HasObject(const ULevelTileSet& Set, const ELevelSlotKind 
 
 const ULevelSlotObject* LevelSlotObjects::Pick(const ULevelTileSet& Set, const ELevelSlotKind Kind, const int32 Seed, const int32 States)
 {
-	const TArray<FLevelSlotObjectEntry> Candidates = Set.SlotObjects.FilterByPredicate([Kind, States](const FLevelSlotObjectEntry& Entry)
+	return PickFitting(Set, Seed, [Kind, States](const ULevelSlotObject& Object) { return Object.Kind == Kind && TileStateNeeds::IsMetBy(States, Object.Prefab); });
+}
+
+const ULevelSlotObject* LevelSlotObjects::PickFitting(const ULevelTileSet& Set, const int32 Seed, const TFunctionRef<bool(const ULevelSlotObject&)> Fits)
+{
+	const TArray<FLevelSlotObjectEntry> Candidates = Set.SlotObjects.FilterByPredicate([&Fits](const FLevelSlotObjectEntry& Entry)
 	{
-		return Entry.Object && Entry.Object->Kind == Kind && Entry.Weight > 0.f && TileStateNeeds::IsMetBy(States, Entry.Object->Prefab);
+		return Entry.Object && Entry.Weight > 0.f && Fits(*Entry.Object);
 	});
 	float Total = 0.f;
 	for (const FLevelSlotObjectEntry& Candidate : Candidates)
@@ -88,9 +95,10 @@ TArray<FLevelTileIssue> LevelSlotObjects::CheckInWorld(UWorld& World, const ULev
 	{
 		return {{ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The prefab has no visible geometry."))}};
 	}
-	// Round its slot; a mechanism or an offer stands on it, up to a layer high.
+	// Round its slot; a mechanism, an offer or a station stands on it, up to a layer high.
 	const double Half = Geometry.TileSize * ULevelGenSettings::Get().SlotSpaceShare / 2.0;
-	const FBox Space = Object.Kind == ELevelSlotKind::Mechanism || Object.Kind == ELevelSlotKind::ShopOffer ? FBox(FVector(-Half, -Half, -Half), FVector(Half, Half, Geometry.LayerHeight))
+	const bool bStands = Object.Kind == ELevelSlotKind::Mechanism || Object.Kind == ELevelSlotKind::ShopOffer || Object.Kind == ELevelSlotKind::Station;
+	const FBox Space = bStands ? FBox(FVector(-Half, -Half, -Half), FVector(Half, Half, Geometry.LayerHeight))
 		: FBox(FVector(-Half), FVector(Half));
 	if (!Space.IsInside(Measure.Bounds))
 	{

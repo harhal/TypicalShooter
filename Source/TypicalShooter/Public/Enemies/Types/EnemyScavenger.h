@@ -43,9 +43,6 @@ protected:
 private:
 	AScrapPile* FindNearestPile() const;
 
-	/** Server: piles without a way to them. */
-	TArray<TWeakObjectPtr<const AActor>> Skipped;
-
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Scavenger")
 	TObjectPtr<UCargoCellsComponent> Cells;
 

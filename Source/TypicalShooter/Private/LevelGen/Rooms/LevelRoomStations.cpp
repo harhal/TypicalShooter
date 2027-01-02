@@ -1,157 +1,138 @@
 #include "LevelGen/Rooms/LevelRoomStations.h"
 
 #include "Engine/World.h"
-#include "LevelGen/LevelGenSettings.h"
-#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCellOccupancy.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
-#include "LevelGen/Rooms/LevelRoomCover.h"
-#include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
-#include "LevelGen/Rooms/LevelRoomPointTiles.h"
+#include "LevelGen/Rooms/LevelRoomWalk.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
+#include "LevelGen/Tiles/LevelSlots.h"
+#include "LevelGen/Tiles/LevelTiles.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
+#include "Recycling/RecyclingStation.h"
+#include "Recycling/RecyclingStationType.h"
 #include "TypicalShooter.h"
 
 namespace LevelRoomStationsImpl
 {
-	/** The faces that look along Yaw: one, or the two beside a corner. */
-	int32 GetFacesAlong(const double Yaw)
+	struct FPlan
 	{
-		int32 Mask = 0;
-		for (int32 Face = 0; Face < HexFaces::Num; ++Face)
-		{
-			const bool bAlong = FMath::Abs(FMath::FindDeltaAngleDegrees(Yaw, Face * HexFaces::StepDegrees)) < HexFaces::StepDegrees * 0.5 + UE_KINDA_SMALL_NUMBER;
-			Mask |= bAlong ? 1 << Face : 0;
-		}
-		return Mask;
-	}
+		const FLevelRoomLayout& Layout;
+		const TArray<TObjectPtr<const ULevelRoomStyle>>& Styles;
+		const FLevelCellOccupancy& Occupancy;
+		const FLevelRoomGeometry& Geometry;
+		TArray<FLevelRoomPiece>& Pieces;
 
-	/** The faces of Cell to other cells of its block: doors lead out of it. */
-	int32 GetFacesInside(const FLevelRoomLayout& Layout, const FLevelCell& Cell)
-	{
-		int32 Mask = 0;
-		for (int32 Face = 0; Face < HexFaces::Num; ++Face)
+		/** Long enough, one layer high, nothing stands before it. */
+		bool IsSuitable(const FLevelRoomPiece& Piece) const
 		{
-			const FLevelCell Next = LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face));
-			Mask |= Layout.GetBlockAt(Next) == Layout.GetBlockAt(Cell) ? 1 << Face : 0;
+			return Piece.Kind == ELevelRoomPieceKind::Chamfer && Piece.Chamfer.Kind == ELevelChamferKind::Corner && Piece.Layers == 1
+				&& !Piece.bStation && Occupancy.IsFree(Piece.Cell);
 		}
-		return Mask;
-	}
 
-	/** With a wall behind and the arena ahead, as squarely away from the walls of Cell as there is; unset without one. */
-	TOptional<double> GetYawFromWalls(const FLevelRoomLayout& Layout, const FLevelCell& Cell)
-	{
-		const int32 Open = LevelRoomPieces::GetOpenFaces(Layout, Cell);
-		const int32 Inside = GetFacesInside(Layout, Cell);
-		FVector Away = FVector::ZeroVector;
-		for (int32 Face = 0; Face < HexFaces::Num; ++Face)
+		const ULevelTileSet* GetSet(const FLevelCell& Cell) const
 		{
-			Away -= Open & 1 << Face ? FVector::ZeroVector : FRotator(0.0, Face * HexFaces::StepDegrees, 0.0).Vector();
+			const int32 Block = Layout.GetBlockAt(Cell);
+			return Styles.IsValidIndex(Block) && Styles[Block] ? Styles[Block]->TileSet.Get() : nullptr;
 		}
-		TOptional<double> Best;
-		double BestShare = 0.0;
-		// Towards every face and every corner.
-		for (int32 Turn = 0; Turn < HexFaces::Num * 2; ++Turn)
+
+		/** The chamfer has slots a puzzle of its room may need. */
+		bool IsForPuzzles(const int32 Index) const
 		{
-			const double Yaw = Turn * HexFaces::StepDegrees * 0.5;
-			const double Share = FRotator(0.0, Yaw, 0.0).Vector() | Away;
-			const int32 Ahead = GetFacesAlong(Yaw);
-			const bool bFits = (Inside & Ahead) == Ahead && !(Open & GetFacesAlong(Yaw + HexFaces::Half * HexFaces::StepDegrees));
-			if (bFits && (!Best || Share > BestShare))
+			const FLevelCell& Cell = Pieces[Index].Cell;
+			const int32 Block = Layout.GetBlockAt(Cell);
+			return Layout.Puzzles.ContainsByPredicate([Block](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Block == Block; })
+				&& !LevelSlots::Collect(LevelRoomPiecePrefabs::GetPrefab(GetSet(Cell), Pieces[Index], LevelTiles::MakePieceSeed(Layout.Seed, Index)).LoadSynchronous()).IsEmpty();
+		}
+
+		/** The station of Type in the chamfer, as its style has them; no Station: the style has no tile or no station for it. */
+		FLevelStationSpot MakeSpot(const int32 Index, const URecyclingStationType& Type) const
+		{
+			FLevelRoomPiece Piece = Pieces[Index];
+			Piece.bStation = true;
+			FLevelStationSpot Spot;
+			const ULevelTileSet* Set = GetSet(Piece.Cell);
+			const int32 Seed = LevelTiles::MakePieceSeed(Layout.Seed, Index);
+			const UClass* Tile = LevelRoomPiecePrefabs::GetPrefab(Set, Piece, Seed).LoadSynchronous();
+			for (const FLevelTileSlot& Slot : LevelSlots::Collect(Tile))
 			{
-				Best = Yaw;
-				BestShare = Share;
+				if (Slot.Accepts(ELevelSlotKind::Station))
+				{
+					Spot.Station = LevelRoomStations::PickStation(*Set, Type, Seed);
+					Spot.Place = Slot.Transform * FLevelPieceSpawner::GetPieceTransform(Geometry, Piece);
+					Spot.Piece = Index;
+					break;
+				}
 			}
+			return Spot;
 		}
-		return Best;
-	}
 
-	/** The arena has a cell for an enemy to appear on besides Cell. */
-	bool LeavesSpawnCell(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCell& Cell, const FLevelCellOccupancy& Occupancy)
-	{
-		TSet<FLevelCell> Taken = Occupancy.GetCells();
-		Taken.Add(Cell);
-		return Layout.Blocks[Block].Cells.ContainsByPredicate([&](const FLevelCell& Other) { return LevelRoomPointTiles::IsSpawnCell(Layout, Other, Taken); });
-	}
-
-	int32 GetLowestLayer(const FLevelBlock& Block)
-	{
-		int32 Lowest = MAX_int32;
-		for (const FLevelCell& Cell : Block.Cells)
+		/** In the nearest chamfer to Arena on foot. */
+		FLevelStationSpot Find(const int32 Arena, const URecyclingStationType& Type) const
 		{
-			Lowest = FMath::Min(Lowest, Cell.Layer);
-		}
-		return Lowest;
-	}
-
-	TArray<FLevelStationSpot> FindSpots(const FLevelRoomLayout& Layout, const int32 Block, const TSet<FLevelCell>& KeptClear, const FLevelCellOccupancy& Occupancy)
-	{
-		const int32 Floor = GetLowestLayer(Layout.Blocks[Block]);
-		TArray<FLevelStationSpot> Spots;
-		for (const FLevelCell& Cell : Layout.Blocks[Block].Cells)
-		{
-			const TOptional<double> Yaw = Cell.Layer == Floor && Occupancy.IsFree(Cell) && !KeptClear.Contains(Cell)
-				&& LeavesSpawnCell(Layout, Block, Cell, Occupancy) ? GetYawFromWalls(Layout, Cell) : TOptional<double>();
-			if (Yaw)
+			const TMap<FLevelCell, int32> Steps = LevelRoomWalk::GetSteps(Layout, Layout.Blocks[Arena].Cells);
+			FLevelStationSpot Best;
+			TPair<bool, int32> BestOrder(true, MAX_int32);
+			for (int32 Index = 0; Index < Pieces.Num(); ++Index)
 			{
-				Spots.Add({nullptr, Cell, *Yaw});
+				const int32* Away = IsSuitable(Pieces[Index]) ? Steps.Find(Pieces[Index].Cell) : nullptr;
+				const TPair<bool, int32> Order(Away && IsForPuzzles(Index), Away ? *Away : MAX_int32);
+				if (!Away || !(Order < BestOrder))
+				{
+					continue;
+				}
+				const FLevelStationSpot Spot = MakeSpot(Index, Type);
+				if (Spot.Station)
+				{
+					Best = Spot;
+					Best.Arena = Arena;
+					BestOrder = Order;
+				}
 			}
+			return Best;
 		}
-		return Spots;
-	}
-
-	/** Away from the doors if there is such a place; a tiny arena has doors in all its cells: then by a wall beside one, the way past it stays free. */
-	TOptional<FLevelStationSpot> Pick(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCellOccupancy& Occupancy, FRandomStream& Random)
-	{
-		for (const bool bAwayFromDoors : {true, false})
-		{
-			const TArray<FLevelStationSpot> Spots = FindSpots(Layout, Block, LevelRooms::GetCellsKeptClear(Layout, bAwayFromDoors), Occupancy);
-			if (!Spots.IsEmpty())
-			{
-				return Spots[Random.RandRange(0, Spots.Num() - 1)];
-			}
-		}
-		return {};
-	}
+	};
 }
 
-TArray<TArray<TSubclassOf<AActor>>> LevelRoomStations::GetWanted(const TArray<const ULevelRoomStyle*>& BlockStyles)
+TArray<FLevelStationSpot> LevelRoomStations::Place(const FLevelRoomLayout& Layout, const TArray<TObjectPtr<const ULevelRoomStyle>>& Styles,
+	const FLevelCellOccupancy& Occupancy, const FLevelRoomGeometry& Geometry, TArray<FLevelRoomPiece>& Pieces)
 {
-	TArray<TArray<TSubclassOf<AActor>>> Wanted;
-	for (const ULevelRoomStyle* Style : BlockStyles)
+	const LevelRoomStationsImpl::FPlan Plan{Layout, Styles, Occupancy, Geometry, Pieces};
+	TArray<FLevelStationSpot> Spots;
+	for (int32 Block = 0; Block < Layout.Blocks.Num() && Block < Styles.Num(); ++Block)
 	{
-		const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(Style);
-		Wanted.Add(Arena && Arena->Encounter ? Arena->Encounter->Stations : TArray<TSubclassOf<AActor>>());
-	}
-	return Wanted;
-}
-
-TArray<FLevelStationSpot> LevelRoomStations::Place(const FLevelRoomLayout& Layout, const TArray<TArray<TSubclassOf<AActor>>>& Wanted, FLevelCellOccupancy& Occupancy)
-{
-	using namespace LevelRoomStationsImpl;
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomStations);
-	TArray<FLevelStationSpot> Placed;
-	for (int32 Block = 0; Block < Layout.Blocks.Num() && Block < Wanted.Num(); ++Block)
-	{
-		for (const TSubclassOf<AActor>& Station : Wanted[Block])
+		const ULevelArenaStyle* Arena = Layout.Blocks[Block].IsArena() ? Cast<ULevelArenaStyle>(Styles[Block]) : nullptr;
+		for (const URecyclingStationType* Type : Arena && Arena->Encounter ? ObjectPtrDecay(Arena->Encounter->Stations) : TArray<const URecyclingStationType*>())
 		{
-			TOptional<FLevelStationSpot> Spot = Layout.Blocks[Block].IsArena() ? Pick(Layout, Block, Occupancy, Random) : TOptional<FLevelStationSpot>();
-			if (Spot)
+			const FLevelStationSpot Spot = Type ? Plan.Find(Block, *Type) : FLevelStationSpot();
+			if (Spot.Station)
 			{
-				Spot->Station = Station;
-				Occupancy.Claim({Spot->Cell}, ELevelTileRole::Structure);
-				Placed.Add(*Spot);
+				Pieces[Spot.Piece].bStation = true;
+				Spots.Add(Spot);
 			}
 			else
 			{
-				UE_LOG(LogTypicalShooter, Log, TEXT("Block %d has no place for the station %s"), Block, *GetNameSafe(Station));
+				UE_LOG(LogTypicalShooter, Warning, TEXT("Level stations: no chamfer for %s near the arena %d"), *GetNameSafe(Type), Block);
 			}
 		}
 	}
-	return Placed;
+	return Spots;
 }
 
-TArray<AActor*> LevelRoomStations::Spawn(AActor& Owner, const TArray<FLevelStationSpot>& Spots, const FLevelRoomGeometry& Geometry)
+UClass* LevelRoomStations::PickStation(const ULevelTileSet& Set, const URecyclingStationType& Type, const int32 Seed)
+{
+	const ULevelSlotObject* Object = LevelSlotObjects::PickFitting(Set, Seed, [&Type](const ULevelSlotObject& Each)
+	{
+		const UClass* Prefab = Each.Kind == ELevelSlotKind::Station ? Each.Prefab.LoadSynchronous() : nullptr;
+		return Prefab && Prefab->IsChildOf<ARecyclingStation>() && GetDefault<ARecyclingStation>(Prefab)->Type == &Type;
+	});
+	return Object ? Object->Prefab.Get() : nullptr;
+}
+
+TArray<AActor*> LevelRoomStations::Spawn(AActor& Owner, const TArray<FLevelStationSpot>& Spots)
 {
 	TArray<AActor*> Stations;
 	if (!Owner.HasAuthority())
@@ -163,9 +144,7 @@ TArray<AActor*> LevelRoomStations::Spawn(AActor& Owner, const TArray<FLevelStati
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	for (const FLevelStationSpot& Spot : Spots)
 	{
-		const FRotator Rotation(0.0, Spot.Yaw, 0.0);
-		const FVector Location = Geometry.GetCellLocation(Spot.Cell) - ULevelGenSettings::Get().StationShiftToWall * Rotation.Vector();
-		if (AActor* Station = Spot.Station ? Owner.GetWorld()->SpawnActor<AActor>(Spot.Station, Location, Rotation, Params) : nullptr)
+		if (AActor* Station = Owner.GetWorld()->SpawnActor<ARecyclingStation>(Spot.Station, Spot.Place, Params))
 		{
 			Stations.Add(Station);
 		}

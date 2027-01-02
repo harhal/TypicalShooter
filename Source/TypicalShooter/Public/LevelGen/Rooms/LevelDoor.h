@@ -138,6 +138,8 @@ private:
 	void Refresh();
 	void NotifyBlueprint(bool bInstant);
 	void UpdateLamps();
+	/** There is a way through a door that opens to who comes, none through one that may not. */
+	void UpdateNavmesh();
 
 	UFUNCTION()
 	void OnRep_Door();

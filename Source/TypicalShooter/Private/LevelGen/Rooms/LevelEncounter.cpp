@@ -3,6 +3,7 @@
 #include "Difficulty/DifficultyLevelSettings.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Misc/DataValidation.h"
+#include "Recycling/RecyclingStationType.h"
 
 float ULevelEncounter::GetWaveBudget(const int32 Level) const
 {
@@ -25,6 +26,10 @@ EDataValidationResult ULevelEncounter::IsDataValid(FDataValidationContext& Conte
 	if (Companions.ContainsByPredicate([](const FLevelEncounterCompanion& Companion) { return !Companion.EnemyClass || Companion.EnemyClass.GetDefaultObject()->bFightsInGroup; }))
 	{
 		Context.AddError(INVTEXT("A companion needs a class that does not fight in the group (Fights In Group off)"));
+	}
+	if (Stations.Contains(nullptr))
+	{
+		Context.AddError(INVTEXT("Stations has an empty entry"));
 	}
 	const FRichCurve* Budget = WaveBudget.GetRichCurveConst();
 	if (!Budget || Budget->GetNumKeys() == 0)

@@ -20,5 +20,7 @@ enum class ELevelSlotKind : uint8
 	Mechanism,
 	/** An offer of a shop (an ALevelShopOffer). */
 	ShopOffer,
+	/** Where service robots bring their cargo (an ARecyclingStation): in a corner chamfer, open at floor level. */
+	Station,
 };
-ENUM_RANGE_BY_FIRST_AND_LAST(ELevelSlotKind, ELevelSlotKind::Target, ELevelSlotKind::ShopOffer);
+ENUM_RANGE_BY_FIRST_AND_LAST(ELevelSlotKind, ELevelSlotKind::Target, ELevelSlotKind::Station);

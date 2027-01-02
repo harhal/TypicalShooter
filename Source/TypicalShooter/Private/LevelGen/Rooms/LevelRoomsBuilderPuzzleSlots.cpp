@@ -136,10 +136,8 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		const int32 PieceBlock = Layout.GetBlockAt(Piece.Cell);
 		// Over stairs a chamfer is two layers high or has no floor before it: nothing stands in its slots.
 		const bool bOnStairs = Piece.Kind == ELevelRoomPieceKind::Chamfer && Layout.IsStairCell(Piece.Cell);
-		// Nobody gets to the walls behind a station or a structure.
-		const bool bBehind = Occupancy.GetRole(Piece.Cell) == ELevelTileRole::Structure;
 		// A door's slots are for its own mechanism.
-		if (PieceBlock != Block || bOnStairs || bBehind || Piece.Kind == ELevelRoomPieceKind::Door || !InTier(Piece.Cell))
+		if (PieceBlock != Block || bOnStairs || Piece.Kind == ELevelRoomPieceKind::Door || !InTier(Piece.Cell))
 		{
 			continue;
 		}

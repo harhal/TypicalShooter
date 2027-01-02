@@ -9,6 +9,7 @@
 #include "LevelEncounter.generated.h"
 
 class AEnemyCharacter;
+class URecyclingStationType;
 
 /** An enemy an encounter can field. */
 USTRUCT(BlueprintType)
@@ -70,9 +71,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
 	TArray<FLevelEncounterCompanion> Companions;
 
-	/** One of each stands on the arena of this fight: where its service robots bring their cargo (ServiceRobots R6). */
+	/** One of each kind stands by the arena of this fight, its service robots bring their cargo there (ServiceRobots R6). It
+	 *  stands in the nearest corner chamfer: the corridor style's set has the tile and the station (LevelRoomStations). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
-	TArray<TSubclassOf<AActor>> Stations;
+	TArray<TObjectPtr<const URecyclingStationType>> Stations;
 
 	/** A fight has MinWaves-MaxWaves waves. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))

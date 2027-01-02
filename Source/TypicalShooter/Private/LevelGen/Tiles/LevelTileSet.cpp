@@ -1,6 +1,7 @@
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 #include "LevelGen/Tiles/LevelTileActor.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 
 const ALevelTileActor* FLevelTileSetEntry::LoadTile() const
 {
@@ -25,10 +26,13 @@ float FLevelTileSetRole::GetChance(const int32 Index) const
 	{
 		return 0.f;
 	}
+	// Chamfers for stations are picked among themselves (LevelTiles::Pick).
+	const auto HoldsStation = [this](const FLevelTileSetEntry& Entry) { return Role == ELevelTileRole::ChamferCorner && LevelTiles::HoldsStation(Entry.TileClass); };
+	const bool bStation = HoldsStation(Entries[Index]);
 	float Total = 0.f;
 	for (const FLevelTileSetEntry& Entry : Entries)
 	{
-		Total += Entry.IsUsable() ? Entry.Weight : 0.f;
+		Total += Entry.IsUsable() && HoldsStation(Entry) == bStation ? Entry.Weight : 0.f;
 	}
 	return Entries[Index].Weight / Total;
 }

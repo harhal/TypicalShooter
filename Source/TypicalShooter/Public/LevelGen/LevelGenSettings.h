@@ -27,10 +27,6 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Geometry", meta = (ClampMin = 100, Units = "cm"))
 	float LayerHeight = 0.f;
 
-	/** How far from the middle of its cell towards the wall a recycling station stands. */
-	UPROPERTY(Config, EditAnywhere, Category = "Geometry", meta = (ClampMin = 0, Units = "cm"))
-	float StationShiftToWall = 0.f;
-
 	/** Seeds tried before generation gives up. */
 	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 1))
 	int32 MaxAttempts = 0;
