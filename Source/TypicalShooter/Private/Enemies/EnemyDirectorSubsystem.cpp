@@ -200,7 +200,7 @@ void UEnemyDirectorSubsystem::UpdateGroup(FGroup& Group)
 		Input.Location = Member->GetActorLocation();
 		// No token while staggered (tactics R3) or in its circle (materialization R9); in cover: whether it would see the target from a peek point (R10).
 		const AEnemyAIController* MemberController = Cast<AEnemyAIController>(Member->GetController());
-		Input.bCanAttack = !Member->IsStaggered() && Member->GetMaterialization()->GetPass() == EMaterializationPass::None
+		Input.bCanAttack = !Member->IsStaggered() && !Member->GetMaterialization()->IsHeld()
 			&& (MemberController ? MemberController->CanAttackFromPosition(Target) : Member->CanAttack(Target));
 		Input.Level = Member->GetEnemyLevel();
 		Input.bRetreating = Member->IsRetreating();

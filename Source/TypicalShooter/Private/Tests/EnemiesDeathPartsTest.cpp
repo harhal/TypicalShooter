@@ -31,7 +31,7 @@ namespace EnemiesDeathPartsTest
 	};
 	const FRobotType RobotTypes[] = {{EnemyTypesTestContent::Enforcer, 25, 15.0, TEXT("head"), 45.0}, {EnemyTypesTestContent::ImpDrone, 12, 15.0, TEXT("body"), 15.0},
 		{EnemyTypesTestContent::ShooterPath, 25, 15.0, TEXT("head"), 45.0}, {EnemyTypesTestContent::GreyBossPath, 25, 15.0, TEXT("head"), 60.0},
-		{EnemyTypesTestContent::Scavenger, 25, 15.0, TEXT("head"), 45.0}, {TEXT("Leech"), 16, 3.0, TEXT("head"), 4.0}};
+		{EnemyTypesTestContent::Scavenger, 25, 15.0, TEXT("head"), 45.0}, {TEXT("Leech"), 16, 3.0, TEXT("head"), 4.0}, {TEXT("TieParasite"), 10, 3.0, TEXT("module"), 1.0}};
 
 	static UClass* LoadRobot(const TCHAR* Name)
 	{

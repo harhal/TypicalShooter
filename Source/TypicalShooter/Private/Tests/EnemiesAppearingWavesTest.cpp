@@ -9,7 +9,9 @@
 #include "Enemies/EnemyMaterializationComponent.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "Enemies/Abilities/EnemyRitualAbility.h"
+#include "Enemies/Types/EnemyTieParasite.h"
 #include "Materialization/MaterializationSettings.h"
+#include "OfficeWorkers/OfficeWorker.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/TestEnemies.h"
 
@@ -35,9 +37,20 @@ namespace EnemiesAppearingWavesTest
 		return F.World->GetSubsystem<UEnemyDirectorSubsystem>()->GetEnemies();
 	}
 
+	/** Who goes through the circle: the enemy itself, or the worker it comes on. */
+	const UMaterializationComponent* CircleOf(const AEnemyCharacter& Enemy)
+	{
+		const AEnemyTieParasite* Parasite = Cast<AEnemyTieParasite>(&Enemy);
+		return Parasite && Parasite->GetHost() ? Parasite->GetHost()->FindComponentByClass<UMaterializationComponent>() : Enemy.GetMaterialization();
+	}
+
 	bool AllAppear(const TArray<AEnemyCharacter*>& Enemies)
 	{
-		return !Enemies.ContainsByPredicate([](const AEnemyCharacter* Enemy) { return Enemy->GetMaterialization()->GetPass() != EPass::Appear; });
+		return !Enemies.ContainsByPredicate([](const AEnemyCharacter* Enemy) 
+		{
+			const UMaterializationComponent* Circle = CircleOf(*Enemy);
+			return !Circle || Circle->GetPass() != EPass::Appear;
+		});
 	}
 }
 

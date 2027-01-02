@@ -222,7 +222,7 @@ void AEnemyAIController::OnPossess(APawn* InPawn)
 void AEnemyAIController::StartBehavior()
 {
 	const AEnemyCharacter* Enemy = GetEnemy();
-	if (Enemy && Enemy->Behavior && Enemy->GetMaterialization()->GetPass() == EMaterializationPass::None)
+	if (Enemy && Enemy->Behavior && !Enemy->GetMaterialization()->IsHeld())
 	{
 		StateTreeAI->SetStateTree(Enemy->Behavior);
 		StateTreeAI->StartLogic();

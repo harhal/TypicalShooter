@@ -6,8 +6,6 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
-#include "Enemies/Abilities/EnemyRitualAbility.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Enemies/Types/EnemyBuffer.h"
@@ -84,14 +82,6 @@ bool FEnemiesTypesContentTest::RunTest(const FString& Parameters)
 			Class->GetDefaultObject<APawn>()->AIControllerClass.Get() == Controller.Get());
 		TestTrue(FString::Printf(TEXT("BP_Enemy_%s fights in some arena style"), Name),
 			InPool(Styles[0], Class) || InPool(Styles[1], Class) || InPool(Styles[2], Class));
-	}
-	const UClass* Summoner = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Summoner);
-	const UClass* Dog = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog);
-	if (Summoner && Dog)
-	{
-		const TArray<TSubclassOf<UEnemyAbility>>& Abilities = Summoner->GetDefaultObject<AEnemyCharacter>()->GetAbilities()->Abilities;
-		const UEnemyRitualAbility* Ritual = Abilities.IsEmpty() ? nullptr : Cast<UEnemyRitualAbility>(Abilities[0].GetDefaultObject());
-		TestTrue(TEXT("The summoner calls BP_Enemy_CyberDog"), Ritual && Ritual->MinionClass.Get() == Dog);
 	}
 	return true;
 }

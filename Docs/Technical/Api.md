@@ -180,7 +180,9 @@ C++ хранит состояние и правила, поведение пиш
 - Враг: `AEnemyCharacter::GetMaterialization()`; пока `GetPass()` не `None`, он неуязвим и ничего не делает. `OnHitBlocked(место, направление)` — на каждой машине, выстрел в него ничего не сделал.
 - `UGasDamageReceiverComponent::GetProtection()` — кто отвечает «выстрелы сейчас ничего не делают», на каждой машине; `IShotDamageReceiver::IsProtected()` — спросить. Такое попадание приходит в `GetHitBlockedDelegate()`.
 - Для вида: `GetProgress()` — насколько круг прочерчен, поднялся и погас (0…1); `GetBodySize()` — середина пола, радиус и высота актора: цилиндр корня, если он сталкивается, иначе габариты того, что сталкивается или видно. Сообщить о попадании в любого актора — `MulticastHitBlocked` (сервер).
-- Кто создаёт врага посреди боя, зовёт `GetMaterialization()->Appear()` до `FinishSpawning`.
+- Кто создаёт врага посреди боя, зовёт `AEnemyCharacter::AppearInCircle()` до `FinishSpawning`: тип, который приходит на ком-то, пускает через круг того. `UEnemyMaterializationComponent::RideIn(круг)` — враг сидит на хозяине
+  этого круга и ждёт его появления, как своего; `IsHeld()` — ждёт ли враг сейчас.
+- `AOfficeWorker::GetMaterialization()` — круг сотрудника; убрать его с надписью — `UOfficeWorkerLayOffComponent::LayOff()` (сервер), перед уходом звучит `Leaving`.
 - Времена и класс круга (`Circle Class`) общие: Project Settings → Game → Materialization. Круг компонент ставит сам, у актора для вида нужна только `MF_Materialize` в материалах.
 - Прикреплённые акторы (`GetAttachedActors`, на любую глубину) проходят круг вместе с хозяином. Удаляется после `Vanish` только хозяин: прикреплённый открепляется и остаётся в мире невидимым.
   Убрать его или оставить решает его владелец — по `OnDone(Vanish)` или `OnDestroyed` хозяина.
