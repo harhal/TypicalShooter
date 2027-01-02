@@ -1,6 +1,6 @@
-// The tie of the parasite, its tail with the sting (TieParasite R6), on every machine: it hangs, rises at whom it aims, darts out as far as
-// the strike reaches and draws back. The server says which; the length at a moment is a function of time, so all see the same and the
-// damage follows what is seen. X runs along the tie: the blueprint hangs the meshes of a tie RestLength long on it.
+// The tie of the parasite, its tail with the sting (TieParasite R5b, R6), on every machine: it watches somebody, is drawn back to strike,
+// darts out as far as the strike reaches and draws back. The server says which; how far it got is a function of time, so all see the same
+// and the damage follows what is seen. X points at whom it is turned to; the animation blueprint bends the tie along it.
 
 #pragma once
 
@@ -19,6 +19,19 @@ enum class ETieStingStep : uint8
 	Out,
 };
 
+/** What the tie does now, for the pose. */
+UENUM(BlueprintType)
+enum class ETieMove : uint8
+{
+	/** Looks at somebody. */
+	Watch,
+	/** Nobody in sight. */
+	Search,
+	WindUp,
+	DartOut,
+	DrawBack,
+};
+
 USTRUCT()
 struct TYPICALSHOOTER_API FTieStrike
 {
@@ -30,6 +43,14 @@ struct TYPICALSHOOTER_API FTieStrike
 	/** Raised: at whom. */
 	UPROPERTY()
 	TObjectPtr<AActor> Target;
+
+	/** Raised: follows the target for so long, then holds its aim. */
+	UPROPERTY()
+	float AimTime = 0.f;
+
+	/** It is drawn back past the left side of the head. */
+	UPROPERTY()
+	bool bFromLeft = false;
 
 	/** Out: which way. */
 	UPROPERTY()
@@ -62,23 +83,30 @@ class TYPICALSHOOTER_API UTieStingComponent : public USceneComponent
 public:
 	UTieStingComponent();
 
-	/** The length of its meshes as the blueprint sets them. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tie", meta = (ClampMin = "0", Units = "cm"))
-	float RestLength = 0.f;
+	/** It turns after whom it watches this fast: a little late, as a snake does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tie", meta = (ClampMin = "0"))
+	float FollowSpeed = 0.f;
 
-	/** How it hangs on a worker's neck; its own rotation is how a loose parasite holds it. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tie")
-	FRotator HungRotation = FRotator::ZeroRotator;
+	/** A target this close to straight ahead is passed on either side of the head. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tie", meta = (ClampMin = "0", Units = "deg"))
+	float StraightAngle = 0.f;
 
-	/** Every machine: the parasite sits on a neck. */
-	void SetHung(bool bInHung) { bHung = bInHung; }
+	/** Server: whom it looks at; null = nobody is in sight. */
+	void Watch(AActor* Somebody) { Watched = Somebody; }
 
-	/** Server. */
-	void Raise(AActor& Target, float Duration);
+	/** Server: drawn back for Duration, follows Target for AimTime of it. Past the side of the head away from Target. */
+	void Raise(AActor& Target, float Duration, float AimTime);
 	void DartOut(const FVector& Direction, float Length, float ExtendTime, float RetractTime);
 	void Rest();
 
 	ETieStingStep GetStep() const { return Strike.Step; }
+
+	/** What it does now and how far it got with that, 0..1; only the strike has an end. */
+	ETieMove GetMove(float& OutProgress) const;
+	bool IsFromLeft() const { return Strike.bFromLeft; }
+
+	/** How far the strike goes that it is at, cm. */
+	float GetStrikeLength() const { return Strike.Length; }
 
 	/** How far out the tip is now, cm. */
 	UFUNCTION(BlueprintPure, Category = "Tie")
@@ -87,16 +115,18 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-protected:
-	virtual void BeginPlay() override;
-
 private:
 	double GetServerTime() const;
-	void Show();
+	bool IsFromLeftOf(const AActor& Target) const;
+
+	/** Whom it turns to now; null = straight ahead. */
+	const AActor* GetLookedAt() const;
 
 	UPROPERTY(Replicated)
 	FTieStrike Strike;
 
-	FRotator RestRotation = FRotator::ZeroRotator;
-	bool bHung = false;
+	UPROPERTY(Replicated)
+	TObjectPtr<AActor> Watched;
+
+	FQuat Aim = FQuat::Identity;
 };

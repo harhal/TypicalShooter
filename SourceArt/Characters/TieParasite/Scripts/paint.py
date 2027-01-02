@@ -7,9 +7,23 @@ for pb in A.pose.bones: pb.matrix_basis.identity()
 for c in bpy.data.collections: c.hide_render = True
 for x in bpy.data.objects: x.hide_render = x is not o
 bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+# the plates of the band are all alike: one is unwrapped, the rest share its place
+plate = np.array([x.value for x in me.attributes['Plate'].data]); o.active_shape_key_index = 0; o.show_only_shape_key = True
+def big(k=1.7):
+    """The cloth gets finer pixels: its signs are painted."""
+    uv = me.uv_layers[0].data; loc = me.attributes['Local'].data
+    for p in me.polygons:
+        if loc[p.vertices[0]].vector.z == 1:
+            for l in p.loop_indices: uv[l].uv = uv[l].uv * k
 if not me.uv_layers:
-    me.uv_layers.new(name='UVMap'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0025, area_weight=.3, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.0025, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+    me.uv_layers.new(name='UVMap'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+    for p in me.polygons: p.select = bool(plate[p.index] <= 1)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0025, area_weight=.3, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT'); big(); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.0025, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+    first = np.flatnonzero(plate == 1); uv = me.uv_layers[0].data
+    for j in range(2, plate.max() + 1):
+        for a, b in zip(first, np.flatnonzero(plate == j)):
+            for la, lb in zip(me.polygons[a].loop_indices, me.polygons[b].loop_indices): uv[lb].uv = uv[la].uv
 S.render.engine = 'CYCLES'; S.cycles.samples = 64; S.cycles.use_denoising = False; S.render.bake.margin = 8; S.world = S.world or bpy.data.worlds.new('W')
 try:
     pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices(); [setattr(d, 'use', True) for d in pr.devices]; S.cycles.device = 'GPU'
@@ -52,7 +66,11 @@ d1 = np.full(len(x), 1e9); d2 = d1.copy(); who = np.zeros(len(x), int)
 for k, (cx, cy) in enumerate(C):
     d = np.hypot(x - cx, y - cy); a = d < d1; b = ~a & (d < d2); d2[a] = d1[a]; d1[a] = d[a]; who[a] = k; d2[b] = d[b]
 edge = d2 - d1; tone = rng.uniform(.62, 1.25, len(C))[who]; line = 1 - step(.07, .15, edge); hot = .16 + .40 * np.clip(y / 36, 0, 1)
-c = np.array(FLAT['Tie']) * tone[:, None]; shade = step(.1, .5, edge); c = c * (.55 + .45 * shade[:, None]); gl = line * hot
+# the two stripes and the H, part of the cloth: they fold with it
+sign = np.zeros(len(x), bool)
+for y0, y1, w in ((18, 12.06, 1.5), (20.7, 14.76, .7)): sign |= np.abs(y - (y0 + (y1 - y0) * (4.5 - x) / 9)) < w / 2
+h = np.abs(y - 36 * .745) < 2; sign |= h & (np.abs(x) > .75) & (np.abs(x) < 1.7); sign |= (np.abs(x) < .8) & (np.abs(y - 36 * .745) < .45)
+c = np.array(FLAT['Tie']) * tone[:, None]; shade = step(.1, .5, edge); c = c * (.55 + .45 * shade[:, None]); gl = np.where(sign, 1, line * hot)
 col[T] = c * (1 - gl[:, None]) + np.array(FLAT['Glow']) * gl[:, None]; glow[T] = gl
 # hard shadow steps and ink lines
 mul = np.ones((SZ, SZ, 3))

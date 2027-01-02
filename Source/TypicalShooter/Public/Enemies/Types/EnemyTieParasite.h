@@ -98,6 +98,9 @@ public:
 	virtual void ArriveSummoned() override;
 	virtual void ArriveInWave(AEnemyWaveSpawner& Spawner) override;
 
+	/** Nothing stands between the sting and Somebody. */
+	bool CanSee(const AActor& Somebody) const;
+
 	/** Where on Worker it sits. */
 	FVector GetSeatOn(const AOfficeWorker& Worker) const;
 
@@ -122,6 +125,9 @@ protected:
 
 private:
 	void SetHostStage(ETieHostStage Stage);
+
+	/** Server: the tie on an aggressive worker follows the player it sees. */
+	void LookAround();
 
 	/** The worker was hit by a player: enough of it throws the parasite down stunned. */
 	void TakeForHost(const FShotDamage& Damage);

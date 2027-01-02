@@ -53,6 +53,7 @@ void AOfficeWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(AOfficeWorker, Look);
 	DOREPLIFETIME(AOfficeWorker, Activity);
 	DOREPLIFETIME(AOfficeWorker, bNeckGlowing);
+	DOREPLIFETIME(AOfficeWorker, bLed);
 }
 
 void AOfficeWorker::BeginPlay()
@@ -87,6 +88,14 @@ void AOfficeWorker::SetNeckGlowing(bool bGlowing)
 	{
 		bNeckGlowing = bGlowing;
 		OnRep_NeckGlowing();
+	}
+}
+
+void AOfficeWorker::SetLed(const bool bNowLed)
+{
+	if (HasAuthority())
+	{
+		bLed = bNowLed;
 	}
 }
 

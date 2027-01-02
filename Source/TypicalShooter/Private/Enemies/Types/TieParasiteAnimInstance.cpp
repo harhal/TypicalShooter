@@ -3,8 +3,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/Types/EnemyTieParasite.h"
-#include "Enemies/Types/TieStingComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Materials/MaterialInterface.h"
 #include "OfficeWorkers/OfficeWorker.h"
 #include "Push/PushableComponent.h"
 #include "ServerClock.h"
@@ -23,6 +23,7 @@ void UTieParasiteAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 		Grip = Grips.FindRef(Host->GetLook().Body);
 	}
 	FollowSting(*Parasite, DeltaSeconds);
+	Glow();
 }
 
 ETieParasiteBodyState UTieParasiteAnimInstance::FindState(const AEnemyTieParasite& Parasite) const
@@ -72,14 +73,37 @@ void UTieParasiteAnimInstance::SetState(const ETieParasiteBodyState State, const
 void UTieParasiteAnimInstance::FollowSting(const AEnemyTieParasite& Parasite, const float DeltaSeconds)
 {
 	const UTieStingComponent& Sting = *Parasite.GetSting();
-	const bool bStrikes = Sting.GetStep() != ETieStingStep::Rest;
-	StrikeWeight = StrikeBlendTime > 0.f ? FMath::FInterpConstantTo(StrikeWeight, bStrikes ? 1.f : 0.f, DeltaSeconds, 1.f / StrikeBlendTime) : bStrikes;
-	StrikeStretch = StrikeLength > Sting.RestLength ? FMath::Clamp((Sting.GetReach() - Sting.RestLength) / (StrikeLength - Sting.RestLength), 0.f, 1.f) : 0.f;
-	if (bStrikes)
+	const bool bAlive = !Parasite.IsDead() && BodyState != ETieParasiteBodyState::Stunned
+		&& (Sting.GetStep() != ETieStingStep::Rest || Parasite.GetHostStage() == ETieHostStage::Aggressive);
+	TieWeight = TieBlendTime > 0.f ? FMath::FInterpConstantTo(TieWeight, bAlive ? 1.f : 0.f, DeltaSeconds, 1.f / TieBlendTime) : bAlive;
+	if (bAlive)
 	{
-		// The poses of the strike point ahead of the actor; the mesh is turned to it.
+		TieMove = Sting.GetMove(MoveTime);
+		bFromLeft = Sting.IsFromLeft();
+		StrikeLength = Sting.GetStrikeLength();
+		bFromNeck = Parasite.GetHost() != nullptr;
+		// The clips of the tie point ahead of the actor; the mesh is turned to it.
 		const FQuat MeshInActor = GetSkelMeshComponent()->GetRelativeRotation().Quaternion();
 		const FQuat StingInActor = Parasite.GetActorQuat().Inverse() * Sting.GetComponentQuat();
-		StrikeTurn = (MeshInActor.Inverse() * StingInActor * MeshInActor).Rotator();
+		TieTurn = (MeshInActor.Inverse() * StingInActor * MeshInActor).Rotator();
+	}
+}
+
+void UTieParasiteAnimInstance::Glow()
+{
+	USkeletalMeshComponent& Mesh = *GetSkelMeshComponent();
+	if (RestGlow < 0.f)
+	{
+		const UMaterialInterface* Material = Mesh.GetMaterial(0);
+		if (!Material || !Material->GetScalarParameterValue(GlowParameter, RestGlow))
+		{
+			return;
+		}
+	}
+	const float Raised = GetCurveValue(GlowCurve);
+	if (Raised != ShownGlow)
+	{
+		ShownGlow = Raised;
+		Mesh.SetScalarParameterValueOnMaterials(GlowParameter, RestGlow * (1.f + Raised));
 	}
 }

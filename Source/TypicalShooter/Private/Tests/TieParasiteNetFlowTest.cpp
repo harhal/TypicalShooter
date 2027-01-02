@@ -159,7 +159,7 @@ bool FTieParasiteNetFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("The client sees the tie strike"), 20.0, []
 	{
 		const UTieParasiteAnimInstance* Body = FState::ClientBody();
-		return Body && Body->GetStrikeWeight() > 0.9f && Body->GetStrikeStretch() > 0.5f;
+		return Body && Body->GetTieWeight() > 0.9f && Body->GetTieMove() == ETieMove::DartOut;
 	});
 	WaitUntil(this, State, TEXT("The client sees the sign in place of the worker"), 40.0, [] { return FState::OnClient<ALaidOffSign>() && !FState::OnClient<AOfficeWorker>(); });
 	WaitUntil(this, State, TEXT("The client sees the parasite stunned"), 3.0, [] { return FState::ClientSees(ETieParasiteBodyState::Stunned); });

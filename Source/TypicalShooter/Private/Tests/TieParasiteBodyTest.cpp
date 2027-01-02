@@ -6,9 +6,12 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Animation/AnimSequenceBase.h"
+#include "Animation/MorphTarget.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/Types/TieParasiteAnimInstance.h"
 #include "Enemies/Types/TieStingComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Materials/Material.h"
 #include "OfficeWorkers/OfficeWorkerKit.h"
 #include "Push/PushableComponent.h"
 #include "Tests/EnemyBodyBlueprint.h"
@@ -32,6 +35,18 @@ bool FTieParasiteBodyPartsTest::RunTest(const FString& Parameters)
 	const AEnemyTieParasite* Parasite = Cast<AEnemyTieParasite>(EnemyBodyBlueprint::Spawn(F, TEXT("TieParasite")));
 	EnemyBodyBlueprint::TestParts(*this, *Parasite, 0);
 	EnemyBodyBlueprint::TestColliders(*this, *Parasite, {TEXT("module"), TEXT("tie_06"), TEXT("leg_fl_2"), TEXT("leg_br_2")}, {});
+	const USkeletalMesh& Mesh = *Parasite->GetMesh()->GetSkeletalMeshAsset();
+	TestTrue(TEXT("The cloth has its shapes"), Mesh.GetMorphTargets().Num() > 0);
+	for (const UMorphTarget* Shape : Mesh.GetMorphTargets())
+	{
+		for (int32 Lod = 0; Lod < Mesh.GetLODNum(); ++Lod)
+		{
+			TestTrue(*FString::Printf(TEXT("%s is seen from afar too, LOD %d"), *Shape->GetName(), Lod), Shape->HasDataForLOD(Lod));
+		}
+	}
+	const UMaterialInterface* Cloth = Parasite->GetMesh()->GetMaterial(0);
+	TestTrue(TEXT("Its material is made for a mesh that changes its shape; else the game shows a grey one"),
+		Cloth && Cloth->GetMaterial()->GetUsageByFlag(MATUSAGE_MorphTargets));
 	const UTieParasiteAnimInstance* Anim = AnimOf(*Parasite);
 	const AOfficeWorker* Worker = GetDefault<AOfficeWorker>(OfficeWorkersTest::LoadWorkerClass());
 	if (!TestNotNull(TEXT("Its animation blueprint"), Anim) || !TestNotNull(TEXT("The kit of the workers"), Worker->GetKit()))
@@ -66,22 +81,14 @@ bool FTieParasiteBodyStatesTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Is still sitting down"), Anim->IsSettled());
 	S.F.Tick(1.f);
 	TestTrue(TEXT("Holds the neck of this body"), Anim->IsSettled() && Anim->GetGrip() && Anim->GetGrip() == Anim->Grips.FindRef(Worker->GetLook().Body));
-	TestEqual(TEXT("The tie hangs"), Anim->GetStrikeWeight(), 0.f);
-
-	S.Player->SetActorLocation(Worker->GetActorLocation() + FVector(0.0, 400.0, 0.0));
-	TestTrue(TEXT("The tie rises"), S.Until([Anim] { return Anim->GetStrikeWeight() >= 1.f; }, 15.f));
-	TestTrue(TEXT("The tie darts out"), S.Until([Anim] { return Anim->GetStrikeStretch() > 0.9f; }, 3.f));
-	const USkeletalMeshComponent* Mesh = S.Parasite->GetMesh();
-	const FVector Root = Mesh->GetBoneLocation(TEXT("tie_01"));
-	const FVector Along = Mesh->GetBoneLocation(TEXT("tie_06")) - Root;
-	TestTrue(TEXT("The tie of the model is metres long"), Along.Size() > 350.0);
-	TestTrue(TEXT("And points where the sting does"), (Along.GetSafeNormal() | S.Parasite->GetSting()->GetForwardVector()) > 0.99);
-	TestTrue(TEXT("And draws back"), S.Until([Anim] { return Anim->GetStrikeWeight() <= 0.f; }, 3.f));
+	TestEqual(TEXT("The tie hangs as an ordinary one"), Anim->GetTieWeight(), 0.f);
+	TestTrue(TEXT("The aggressive worker's tie comes alive"), S.Until([Anim] { return Anim->GetTieWeight() >= 1.f; }, 15.f));
 
 	S.Parasite->GetPushable()->StunAtOnce();
 	S.F.Tick(0.1f);
 	TestTrue(TEXT("Stunned: thrown on its back"), Anim->GetBodyState() == ETieParasiteBodyState::Stunned && !Anim->IsSettled());
 	S.F.Tick(1.f);
+	TestEqual(TEXT("The tie lies as it lies"), Anim->GetTieWeight(), 0.f);
 	EnemiesTest::Hit(S.Parasite, 100000.f);
 	S.F.Tick(0.1f);
 	TestTrue(TEXT("Killed on its back it stays there"), S.Parasite->IsDead() && Anim->GetBodyState() == ETieParasiteBodyState::Stunned);

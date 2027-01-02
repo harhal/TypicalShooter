@@ -1,5 +1,6 @@
 // What the body of an office worker tells its animation blueprint on every machine (OfficeWorkers R15, R17): how fast somebody moves them.
-// Nobody says so, it is seen from where they stand, so it does not matter who moves them. The blueprint picks the clip.
+// Nobody says so, it is seen from where they stand, so it does not matter who moves them; whether they are led by the collar the worker
+// knows. The blueprint picks the clip.
 
 #pragma once
 
@@ -15,6 +16,7 @@ public:
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
 	bool IsWalking() const { return bWalking; }
+	bool IsLed() const { return bLed; }
 
 protected:
 	/** Over the floor, cm/s. */
@@ -23,6 +25,10 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, Category = "Office Worker")
 	bool bWalking = false;
+
+	/** Somebody leads them by the collar. */
+	UPROPERTY(BlueprintReadOnly, Category = "Office Worker")
+	bool bLed = false;
 
 	/** Of the walk clip: Speed by the speed it was made for. */
 	UPROPERTY(BlueprintReadOnly, Category = "Office Worker")
@@ -35,6 +41,10 @@ protected:
 	/** The speed at which the feet of the walk clip do not slide. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Office Worker", meta = (ClampMin = "0", Units = "CentimetersPerSecond"))
 	float ClipSpeed = 0.f;
+
+	/** The same of the clip of one who is led. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Office Worker", meta = (ClampMin = "0", Units = "CentimetersPerSecond"))
+	float LedClipSpeed = 0.f;
 
 	/** A change of place shows in Speed this fast: places come over the network in jumps. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Office Worker", meta = (ClampMin = "0"))

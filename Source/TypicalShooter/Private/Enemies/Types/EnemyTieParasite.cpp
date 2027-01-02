@@ -186,6 +186,7 @@ void AEnemyTieParasite::LetGo(AOfficeWorker& Worker)
 {
 	Worker.OnEndPlay.RemoveDynamic(this, &AEnemyTieParasite::HandleHostGone);
 	Worker.SetNeckGlowing(false);
+	Worker.SetLed(false);
 	if (UOfficeWorkerLayOffComponent* Leaves = Worker.FindComponentByClass<UOfficeWorkerLayOffComponent>())
 	{
 		Leaves->Leaving.RemoveAll(this);
@@ -233,12 +234,32 @@ void AEnemyTieParasite::Tick(const float DeltaSeconds)
 	{
 		SetHostStage(ETieHostStage::Aggressive);
 	}
+	LookAround();
+}
+
+void AEnemyTieParasite::LookAround()
+{
+	AActor* Somebody = HostStage == ETieHostStage::Aggressive && !IsDead() ? ChooseTarget() : nullptr;
+	Sting->Watch(Somebody && CanSee(*Somebody) ? Somebody : nullptr);
+}
+
+bool AEnemyTieParasite::CanSee(const AActor& Somebody) const
+{
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(TieParasiteSight), false, this);
+	Params.AddIgnoredActor(Host);
+	FHitResult Hit;
+	return !GetWorld()->LineTraceSingleByChannel(Hit, Sting->GetComponentLocation(), Somebody.GetActorLocation(), ECC_Visibility, Params)
+		|| Hit.GetActor() == &Somebody;
 }
 
 void AEnemyTieParasite::SetHostStage(const ETieHostStage Stage)
 {
 	HostStage = Stage;
 	StageElapsed = 0.f;
+	if (Host)
+	{
+		Host->SetLed(Stage == ETieHostStage::Aggressive);
+	}
 	OnRep_HostStage();
 }
 
@@ -291,7 +312,6 @@ void AEnemyTieParasite::OnRep_Host()
 	GetMaterialization()->RideIn(Host ? Host->GetMaterialization() : nullptr);
 	// On every machine: on a neck it is a tie, whoever shoots at it hits the worker.
 	SetActorEnableCollision(Host == nullptr);
-	Sting->SetHung(Host != nullptr);
 }
 
 void AEnemyTieParasite::EndPlay(const EEndPlayReason::Type Reason)
@@ -311,9 +331,9 @@ EDataValidationResult AEnemyTieParasite::IsDataValid(FDataValidationContext& Con
 	{
 		Context.AddError(INVTEXT("The parasite finds no worker: Seek Range."));
 	}
-	if (Sting->RestLength <= 0.f)
+	if (Sting->FollowSpeed <= 0.f)
 	{
-		Context.AddError(INVTEXT("It is not said how long the tie is: Sting -> Rest Length."));
+		Context.AddError(INVTEXT("The tie turns to nobody: Sting -> Follow Speed."));
 	}
 	if (HostClass && (!LaidOffSign || SummonedTime <= 0.f))
 	{

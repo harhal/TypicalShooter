@@ -43,9 +43,7 @@ bool UEnemyTieStingAbility::CanReach(const AEnemyCharacter& Enemy, const AActor*
 	{
 		return false;
 	}
-	FHitResult Hit;
-	return !Enemy.GetWorld()->LineTraceSingleByChannel(Hit, Parasite->GetSting()->GetComponentLocation(), InTarget->GetActorLocation(), ECC_Visibility,
-		EnemyTieStingPrivate::IgnoreOwnBodies(*Parasite)) || Hit.GetActor() == InTarget;
+	return Parasite->CanSee(*InTarget);
 }
 
 void UEnemyTieStingAbility::OnStarted(AEnemyCharacter& Enemy)
@@ -54,11 +52,12 @@ void UEnemyTieStingAbility::OnStarted(AEnemyCharacter& Enemy)
 	Reach = 0.f;
 	bOut = false;
 	bSpent = false;
+	Way = 0.f;
 	const AEnemyTieParasite* Parasite = Cast<AEnemyTieParasite>(&Enemy);
 	if (Parasite && GetTarget())
 	{
 		Parasite->GetTelegraph()->Start(EEnemyTelegraphKind::WindUp, RaiseTime);
-		Parasite->GetSting()->Raise(*GetTarget(), RaiseTime);
+		Parasite->GetSting()->Raise(*GetTarget(), RaiseTime, RaiseTime - HoldAimTime);
 	}
 }
 
@@ -82,20 +81,23 @@ void UEnemyTieStingAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSec
 	}
 	if (Elapsed < RaiseTime - HoldAimTime)
 	{
-		Direction = (GetTarget()->GetActorLocation() - Parasite->GetSting()->GetComponentLocation()).GetSafeNormal();
+		const FVector ToTarget = GetTarget()->GetActorLocation() - Parasite->GetSting()->GetComponentLocation();
+		Direction = ToTarget.GetSafeNormal();
+		Way = FMath::Min(static_cast<float>(ToTarget.Size()), Length);
 	}
 	else if (Elapsed >= RaiseTime)
 	{
 		bOut = true;
-		Parasite->GetSting()->DartOut(Direction, Length, ExtendTime, RetractTime);
+		Parasite->GetSting()->DartOut(Direction, Way, ExtendTime, RetractTime);
 	}
 }
 
 void UEnemyTieStingAbility::MoveTip(AEnemyTieParasite& Parasite, const float NewReach)
 {
-	// Past its full length it only draws back; a long frame does not cut the strike short.
+	// The way is checked along the straight line: the arc that is seen stays above it by less than a body is tall and ends at its end.
+	// Past that end it only draws back; a long frame does not cut the strike short.
 	const bool bExtended = Elapsed >= RaiseTime + ExtendTime;
-	const float Tip = bExtended ? Length : NewReach;
+	const float Tip = bExtended ? Way : NewReach;
 	if (bSpent || Tip <= Reach)
 	{
 		return;

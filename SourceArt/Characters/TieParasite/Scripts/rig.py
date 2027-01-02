@@ -1,7 +1,7 @@
 # Builds the rigged tie parasite: one mesh, bones, poses on the nine necks, clips. blender -b --python rig.py -- <workers> <out>
 import bpy, bmesh, sys, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import parts as P
+import parts as P, sting as G
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 SRC, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
@@ -20,7 +20,7 @@ MATS = [mat('Shell', (.10, .085, .09)), mat('Joint', (.04, .035, .038)), mat('Gl
 
 # ---- poses: bone -> world matrix (Y along the bone, Z the outer face)
 LEGS = {'fl': (1, -1), 'fr': (-1, -1), 'bl': (1, 1), 'br': (-1, 1)}
-ORDER = [('root', None), ('module', 'root'), ('knot', 'module')] + [(f'tie_0{i+1}', f'tie_0{i}' if i else 'knot') for i in range(TN)]
+ORDER = [('root', None), ('module', 'root'), ('knot', 'module'), ('tail', 'knot')] + [(f'tie_0{i+1}', f'tie_0{i}' if i else 'tail') for i in range(TN)] + [(f'rib_{i+1:02d}', 'tail') for i in range(G.RN)]
 for s in 'lr': ORDER += [(f'arm_{s}_{i+1}', f'arm_{s}_{i}' if i else 'module') for i in range(P.ARM_N)]
 for l in LEGS: ORDER += [(f'leg_{l}_{i+1}', f'leg_{l}_{i}' if i else 'module') for i in range(4)]
 
@@ -70,6 +70,11 @@ def tie_curve(k, angles):
 SCORP = (62, 96, 120, 152, 184, 212, 212, 212)        # raised over the back, the tip ahead
 def knot_of(M): return M @ Matrix.Translation((0, P.MOD_BOTTOM - .2, 1.5))
 
+def whole(p):
+    """The tail stands on the knot and points ahead; the band is away unless the pose has it out."""
+    if 'tail' not in p: p['tail'] = Matrix.Translation(p['knot'] @ V((0, 2.4, 0)))
+    for i in range(G.RN): p.setdefault(f'rib_{i+1:02d}', p['tail'] @ Matrix.Diagonal((.001, .001, .001, 1)))
+    return p
 HIP_H = 15.2
 def loose(h=0.0, tilt=14.0, roll=0.0, feet=None, tie=SCORP, sway=0.0, shift=(0, 0), **arms):
     """On its legs, faces -Y, the floor is z = 0."""
@@ -156,8 +161,9 @@ def worn(name):
     for l in LEGS: pose.update(leg_rel(M, l, rad(70), (-35, 150, -150, 160), .06))
     return pose
 
-# ---- the mesh, built in the bind pose: tie straight
-BIND = loose(tie=(35,) * TN)
+# ---- the mesh, built in the bind pose: tie straight, the band laid out behind it
+BIND = whole(loose(tie=(35,) * TN)); q = BIND['tail'].translation.copy()
+for i, L in enumerate(G.RIB): BIND[f'rib_{i+1:02d}'] = P.frame(q, V((0, -1, 0)), V((0, 0, 1))); q = q + V((0, -L, 0))
 verts, faces, mats, wts, loc = [], [], [], [], []
 def add(mesh, bone, part):
     """The normals outwards part by part, then into the bone."""
@@ -174,23 +180,24 @@ for s in 'lr':
     for i in range(P.ARM_N): add(P.arm(i), f'arm_{s}_{i+1}', 0)
 for l in LEGS:
     for i in range(4): add(P.leg(i), f'leg_{l}_{i+1}', 0)
-t0 = len(verts); add(P.tie(), 'tie_01', 1)
-for i in range(t0, len(verts)):
-    y = loc[i][1]; u = y / TS - .5
-    if y > 23.2: wts[i] = {'tie_06': 1.0}                     # the blade with the letter stays hard
-    else:
-        k = max(0, min(4, int(math.floor(u)))); f = max(0, min(1, u - k)); wts[i] = {f'tie_0{k+1}': 1 - f, f'tie_0{k+2}': f}
+flat_tie = P.tie().v; t0 = len(verts); add(P.tie(), 'tie_01', 1); t1 = len(verts); ribs = []
+for i, L in enumerate(G.RIB):
+    a = len(faces); add(P.band(i, L), f'rib_{i+1:02d}', 2); n = max(2, round(L / 3.0)); ribs += [(a + (len(faces) - a) // n * j, (len(faces) - a) // n) for j in range(n)]
+for i in range(t0, t1):
+    y = loc[i][1]; u = y / TS - .5; k = max(0, min(TN - 2, int(math.floor(u)))); f = max(0, min(1, u - k)); wts[i] = {f'tie_0{k+1}': 1 - f, f'tie_0{k+2}': f}
 me = bpy.data.meshes.new(NAME); me.from_pydata([tuple(v) for v in verts], [], faces)
 for m in MATS: me.materials.append(m)
 for p, i in zip(me.polygons, mats): p.material_index = i
 at = me.attributes.new('Local', 'FLOAT_VECTOR', 'POINT')
 for i, q in enumerate(loc): at.data[i].vector = q
-me.validate()
+pl = me.attributes.new('Plate', 'INT', 'FACE')
+for j, (a, n) in enumerate(ribs):
+    for i in range(a, a + n): pl.data[i].value = j + 1
 for p in me.polygons: p.use_smooth = True
 me.set_sharp_from_angle(angle=rad(38)); obj = bpy.data.objects.new(NAME + '_Body', me); S.collection.objects.link(obj)
 arm = bpy.data.armatures.new('Armature'); A = bpy.data.objects.new('Armature', arm); S.collection.objects.link(A)
 bpy.context.view_layer.objects.active = A; bpy.ops.object.mode_set(mode='EDIT')
-LEN = lambda n: TS if n.startswith('tie') else P.ARM_LEN if n.startswith('arm') else P.LEG[int(n[-1]) - 1] if n.startswith('leg') else 5.0
+LEN = lambda n: G.RIB[int(n[-2:]) - 1] if n.startswith('rib') else TS if n.startswith('tie') else P.ARM_LEN if n.startswith('arm') else P.LEG[int(n[-1]) - 1] if n.startswith('leg') else 5.0
 for n, par in ORDER:
     b = arm.edit_bones.new(n); b.head = (0, 0, 0); b.tail = (0, LEN(n), 0); b.matrix = BIND[n].normalized(); b.length = LEN(n)
     if par: b.parent = arm.edit_bones[par]
@@ -200,9 +207,14 @@ for i, w in enumerate(wts):
     for n, x in w.items():
         if x > 1e-4: obj.vertex_groups[n].add([i], x, 'REPLACE')
 obj.modifiers.new('Armature', 'ARMATURE').object = A; obj.parent = A
+obj.shape_key_add(name='Basis'); assert len(flat_tie) == t1 - t0
+for n_, a_ in G.SHAPES.items():
+    sk = obj.shape_key_add(name=n_, from_mix=False)
+    for i in range(t0, t1): sk.data[i].co = BIND['tie_01'] @ G.folded(flat_tie[i - t0], *a_)
 REST = {b.name: b.matrix_local.copy() for b in arm.bones}
 
 def key(act, frame, pose, last={}):
+    pose = whole(dict(pose))
     for n, par in ORDER:
         pb = A.pose.bones[n]; loc_ = (pose[par].inverted() @ pose[n]) if par else pose[n]; rest = (REST[par].inverted() @ REST[n]) if par else REST[n]
         b = rest.inverted() @ loc_; l, q, s = b.decompose(); pq = last.get((act.name, n))
@@ -218,7 +230,7 @@ def clip(name, frames):
     print('CLIP', name, len(frames) - 1)
 def mix(a, b, u):
     """Between two poses, bone by bone in the parent's frame."""
-    out = {}
+    out = {}; a, b = whole(dict(a)), whole(dict(b))
     for n, par in ORDER:
         la, lb = [(p[par].inverted() @ p[n]) if par else p[n] for p in (a, b)]; (t0, q0, s0), (t1, q1, s1) = la.decompose(), lb.decompose()
         m = Matrix.LocRotScale(t0.lerp(t1, u), q0.slerp(q1, u), s0.lerp(s1, u)); out[n] = out[par] @ m if par else m
@@ -241,8 +253,8 @@ for l in LEGS:
     for i, r in ((2, 2.6), (3, 2.4), (4, 2.0)): cols[f'leg_{l}_{i}'] = [seg(f'leg_{l}_{i}', .5, P.LEG[i - 1] - .5, r)]
 for s in 'lr':
     for i in (2, 4): cols[f'arm_{s}_{i}'] = [seg(f'arm_{s}_{i}', 0, 4.4, 2)]
-cl = {f'Grip_{n}': {} for n in PORT}; cl.update(Idle={'loop': True}, Run={'loop': True}, LeapWindUp={'from_idle': True, 'frames': 18, 'jump': 60}, Fly={'jump': 99}, Seat={'jump': 99}, StrikeShort={}, StrikeLong={}, Stun={'jump': 99}, StunLoop={'loop': True}, Death={'from_idle': True, 'floor': -6, 'jump': 99})
+cl = {f'Grip_{n}': {} for n in PORT}; cl.update(Idle={'loop': True}, Run={'loop': True}, LeapWindUp={'from_idle': True, 'frames': 18, 'jump': 60}, Fly={'jump': 99}, Seat={'jump': 99}, Watch={'loop': True, 'jump': 99}, Search={'loop': True, 'jump': 99}, **{n: {'jump': 999} for n in ('WindUp_L', 'WindUp_R', 'DartOut_L', 'DartOut_R', 'DartOutNear_L', 'DartOutNear_R', 'DrawBack', 'DrawBackNear', 'LooseWindUp', 'LooseDartOut', 'LooseDartOutNear', 'LooseDrawBackNear', 'LooseDrawBack')}, Stun={'jump': 99}, StunLoop={'loop': True}, Death={'from_idle': True, 'floor': -6, 'jump': 99})
 json.dump({'name': NAME, 'armature': 'Armature', 'parts': {'SKM_' + NAME: [NAME + '_Body']}, 'half_height': HH, 'budget': 40000, 'colliders': cols, 'weak_spots': [], 'clips': cl,
- 'textures': {'folder': OUT.replace(chr(92), '/') , 'normal': 'opengl'}, 'material': {'parent': '/Game/Enemies/Materials/Common/Common/Common/M_EnemyPBR', 'emissive': 1.0}, 'content': '/Game/Enemies/{}/Common/Common/Common', 'skeleton': None,
+ 'textures': {'folder': OUT.replace(chr(92), '/') , 'normal': 'opengl'}, 'material': {'parent': '/Game/Enemies/Materials/Common/Common/Common/M_EnemyPBR_Morph', 'emissive': 1.0}, 'content': '/Game/Enemies/{}/Common/Common/Common', 'skeleton': None,
  'blueprint': {'asset': 'BP_Enemy_TieParasite'}}, open(os.path.join(OUT, 'enemy.json'), 'w'), indent=1)
 print('TRIS', sum(len(p.vertices) - 2 for p in me.polygons), 'BONES', len(ORDER))

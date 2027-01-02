@@ -38,12 +38,6 @@ def on_neck(legs, sc, arms_u, tie_u, back=0.0):
         a_, b_ = la.decompose(), lb.decompose(); p[n] = p[par] @ Matrix.LocRotScale(a_[0].lerp(b_[0], tie_u), a_[1].slerp(b_[1], tie_u), a_[2].lerp(b_[2], tie_u))
     return p
 clip('Seat', between([(0, seat0, None), (3, on_neck((40, 20, -60, -80), 1, .45, 0), None), (6, on_neck((60, 60, -70, -100), .95, 1, .3), None), (9, on_neck((20, 120, -110, -160), .6, 1, .75), None), (12, g, None)]))
-# the strike: the tie alone, straight ahead, short and at its full length of 5 m; the animation blueprint turns it to the target
-def straight(long):
-    p = dict(ref); k = p['knot'] @ V((0, 2.4, 0)); d = V((0, -1, 0))
-    for i in range(TN): p[f'tie_0{i+1}'] = P.frame(k + d * (i * TS + long * min(1, i / 2)), d, V((0, 0, 1)))
-    return p
-clip('StrikeShort', [straight(0)] * 2); clip('StrikeLong', [straight(500 - P.TIE_LEN)] * 2)
 # knocked off: on its back, the legs twitch
 def back(t, curl, z=7.0):
     return air(180 + 3 * sin(t * 2), at=(0, 2, z), legs=(6 + 4 * sin(t * 3), 14 - curl * .5 + 7 * sin(t * 5, .1), -50 - curl * 1.2 + 9 * sin(t * 4, .3), -85 - curl * 1.4 + 12 * sin(t * 7)), open_=1.6 + .15 * sin(t * 4), tie=(-4, -2, 0, 2 + 3 * sin(t * 3), 2, 1, 0, 0), az=42)
@@ -53,3 +47,23 @@ clip('StunLoop', loop)
 # death: the legs give way, the tie drops, the light goes out with the burst
 flat = loose(h=-HIP_H + 3.2, tilt=2, roll=7, open_=1.5, lift=-9, feet={l: home(l) * 1.16 for l in LEGS}, tie=(8, 2, -2, -3, 0, 0, 0, 0))
 clip('Death', between([(0, ref, None), (4, loose(h=5, tilt=-22, roll=-8, open_=1.9, lift=20, tie=(80, 92, 100, 104, 108, 110, 112, 112)), None), (12, flat, lambda u: u * u), (15, loose(h=-HIP_H + 4.4, tilt=4, roll=5, open_=1.5, lift=-5, feet={l: home(l) * 1.16 for l in LEGS}, tie=(12, 5, 0, -4, 0, 0, 0, 0)), None), (19, flat, None), (24, flat, None)]))
+
+# the tail alone, ahead of it: the blueprint turns it at whom it watches. Clips of the strike last a second: their time is how far it got
+CURVES = {}
+def tail(name, lines, path=G.STILL, glow=None):
+    poses = []; base = {k: v for k, v in ref.items() if not k.startswith(('tie', 'rib', 'tail'))}
+    if not name.startswith('Loose'): base['knot'] = base['knot'] @ Matrix.Rotation(rad(G.TURN), 4, 'X')
+    K = whole(dict(base))['tail']
+    n = len(lines); w = [G.shape(path, i / (n - 1)) for i in range(n)]
+    for line, x in zip(lines, w): p = dict(base); p['tail'] = K; p.update({k: K @ m for k, m in G.frames(line, x).items()}); poses.append(p)
+    clip(name, poses)
+    c = {k: [round(x.get(k, 0), 4) for x in w] for k in G.SHAPES}; c['Glow'] = [round(g, 4) for g in (glow or [0] * n)]; CURVES[f'A_{NAME}_{name}'] = c
+U = [i / 30 for i in range(31)]; G0 = [G.glow_wind(u) for u in U]; G1 = [4.5 - .5 * u for u in U]; G2 = [4 * (1 - u) for u in U]
+tail('Watch', [G.watch(i / 90) for i in range(91)]); tail('Search', [G.search(i / 120) for i in range(121)])
+for s, n in ((-1, 'R'), (1, 'L')):                       # the worker's left is +X
+    tail('WindUp_' + n, [G.windup(u, s) for u in U], G.WIND, G0)
+    for r, far in ((G.FAR, ''), (G.NEAR, 'Near')): tail(f'DartOut{far}_' + n, [G.strike(u, s, r) for u in U], G.DART, G1)
+for r, far in ((G.FAR, ''), (G.NEAR, 'Near')): tail('DrawBack' + far, [G.draw_back(u, 1, 0, r) for u in U], G.BACK, G2)
+tail('LooseWindUp', [G.loose_windup(u) for u in U], G.LOOSE_WIND, G0); 
+for r, far in ((200.0, ''), (90.0, 'Near')): tail('LooseDartOut' + far, [G.loose_strike(u, r) for u in U], G.DART, G1); tail('LooseDrawBack' + far, [G.loose_back(u, r) for u in U], G.BACK, G2)
+import json as _j; _j.dump(CURVES, open(os.path.join(OUT, 'curves.json'), 'w'))

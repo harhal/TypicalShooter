@@ -27,7 +27,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie Sting", meta = (ClampMin = "0", Units = "s"))
 	float HoldAimTime = 0.f;
 
-	/** How far it darts out. */
+	/** How far it darts out at most: the strike ends where it was aimed. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tie Sting", meta = (ClampMin = "0", Units = "cm"))
 	float Length = 0.f;
 
@@ -67,4 +67,6 @@ private:
 	/** It met something: the rest of the way it hurts nobody. */
 	bool bSpent = false;
 	FVector Direction = FVector::ForwardVector;
+	/** How far the strike goes, cm: to where the target was when it stopped aiming. */
+	float Way = 0.f;
 };

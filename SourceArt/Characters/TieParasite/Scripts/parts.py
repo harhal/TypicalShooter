@@ -95,38 +95,28 @@ def tie_half_width(v):
 
 def tie():
     """Flat: x across, y along from the top, z the face. Bent afterwards."""
-    m = Mesh(); step = 1.0; n = int(TIE_LEN / step); rows = []
+    m = Mesh(); Y = [float(i) for i in range(22)] + [22 + .5 * i for i in range(29)]; n = len(Y) - 1; rows = []; X = (-1, -.93, -.8, -.6, -.4, -.2, 0, .2, .4, .6, .8, .93, 1); K = 2 * len(X) - 2
     for i in range(n + 1):
-        y = i * step; w = tie_half_width(y); h = .55 * min(1, w / 2)
-        rows.append([Vector((-w, y, 0)), Vector((-w + .35 * min(1, w), y, h * .6)), Vector((0, y, h)), Vector((w - .35 * min(1, w), y, h * .6)), Vector((w, y, 0)), Vector((0, y, -h * .8))])
+        y = Y[i]; w = tie_half_width(y); h = .55 * min(1, w / 2); top = lambda u: h * (1 - .4 * abs(u)) * (1 if abs(u) < .9 else .75 if abs(u) < 1 else 0)
+        rows.append([Vector((u * w, y, top(u))) for u in X] + [Vector((u * w, y, -h * .5 * (1 - abs(u)) - .04)) for u in X[-2:0:-1]])
     b = len(m.v)
     for r in rows: m.v += r
     for i in range(n):
-        for k in range(6):
-            a, c = b + i * 6 + k, b + i * 6 + (k + 1) % 6
-            m.f.append((a, c, c + 6, a + 6)); m.m.append(2 if k in (0, 3) else 3)     # the edge glows
-    m.f.append(tuple(b + k for k in range(6))); m.m.append(3); e = b + n * 6
-    m.f.append(tuple(e + k for k in reversed(range(6)))); m.m.append(3)
-    def face_z(x, y):
-        w = tie_half_width(y); return .55 * min(1, w / 2) * (1 - .4 * min(1, abs(x) / max(w, .1)))
-    def strip(p, q, t):
-        """A band from p to q (x, y), cut by the edges."""
-        k = 10; s = len(m.v)
-        for j in range(k + 1):
-            u = j / k; x = p[0] + (q[0] - p[0]) * u; y = p[1] + (q[1] - p[1]) * u
-            for o in (-t / 2, t / 2):
-                yy = y + o; w = tie_half_width(yy) - .25; xx = max(-w, min(w, x)); m.v.append(Vector((xx, yy, face_z(xx, yy) + .22)))
-        for j in range(k): m.f.append((s + 2 * j, s + 2 * j + 2, s + 2 * j + 3, s + 2 * j + 1)); m.m.append(2)
-    strip((4.5, TIE_LEN * .50), (-4.5, TIE_LEN * .335), 1.5)
-    strip((4.5, TIE_LEN * .575), (-4.5, TIE_LEN * .41), .7)
-    c = TIE_LEN * .745
-    def bar(x0, x1, y0, y1):
-        s = len(m.v); k = 6
-        for j in range(k + 1):
-            x = x0 + (x1 - x0) * j / k
-            for y in (y0, y1): m.v.append(Vector((x, y, face_z(x, y) + .28)))
-        for j in range(k): m.f.append((s + 2 * j, s + 2 * j + 2, s + 2 * j + 3, s + 2 * j + 1)); m.m.append(2)
-    bar(-1.7, -.75, c - 2, c + 2); bar(.75, 1.7, c - 2, c + 2); bar(-.75, .75, c - .45, c + .45)
+        for k in range(K):
+            a, c = b + i * K + k, b + i * K + (k + 1) % K
+            m.f.append((a, c, c + K, a + K)); m.m.append(2 if k in (0, len(X) - 2, len(X) - 1, K - 1) else 3)     # the edge glows
+    m.f.append(tuple(b + k for k in range(K))); m.m.append(3); e = b + n * K
+    m.f.append(tuple(e + k for k in reversed(range(K)))); m.m.append(3)
+    return m
+
+def band(k, length):
+    """A section of the band: dark plates with a thin line of light, Y along it."""
+    m = Mesh(); n = max(2, round(length / 3.0)); s = length / n
+    for i in range(n):
+        y = i * s
+        m.loft([ring(y + .12, 2.1, .5), ring(y + .5, 3.1, .85), ring(y + s - .55, 3.1, .85), ring(y + s - .1, 2.3, .55)])
+        m.box((0, y + s / 2, 0), (1.05, s * .84, 1.04), 2)
+        m.box((0, y, 0), (1.4, .5, .3), 1)
     return m
 
 def knot():

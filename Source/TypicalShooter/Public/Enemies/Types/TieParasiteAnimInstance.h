@@ -1,9 +1,10 @@
 // What the body of the tie parasite tells its animation blueprint on every machine (TieParasite, "Модель и клипы"): what it is doing, whose
-// neck it sits on and how its tie strikes. Which clip shows that is the blueprint's business.
+// neck it sits on, what its tie does and at whom it is turned. Which clip shows that is the blueprint's business.
 
 #pragma once
 
 #include "Animation/AnimInstance.h"
+#include "Enemies/Types/TieStingComponent.h"
 #include "TieParasiteAnimInstance.generated.h"
 
 class AEnemyTieParasite;
@@ -31,9 +32,9 @@ public:
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
 	ETieParasiteBodyState GetBodyState() const { return BodyState; }
-	float GetStrikeWeight() const { return StrikeWeight; }
-	float GetStrikeStretch() const { return StrikeStretch; }
-	const FRotator& GetStrikeTurn() const { return StrikeTurn; }
+	float GetTieWeight() const { return TieWeight; }
+	ETieMove GetTieMove() const { return TieMove; }
+	bool IsFromLeft() const { return bFromLeft; }
 	bool IsSettled() const { return bSettled; }
 	UAnimSequenceBase* GetGrip() const { return Grip; }
 
@@ -53,17 +54,40 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Tie")
 	TObjectPtr<UAnimSequenceBase> Grip;
 
-	/** 0 = the tie is the body's, 1 = it strikes. */
+	/** 0 = the tie hangs or stands as the clip of the body has it, 1 = it is alive: watches or strikes. */
 	UPROPERTY(BlueprintReadOnly, Category = "Tie")
-	float StrikeWeight = 0.f;
+	float TieWeight = 0.f;
 
-	/** 0 = the tie at its own length, 1 = at Strike Length. */
 	UPROPERTY(BlueprintReadOnly, Category = "Tie")
-	float StrikeStretch = 0.f;
+	ETieMove TieMove = ETieMove::Search;
 
-	/** From straight ahead to where the tie points, in the space of the mesh. */
+	/** How far it got with a move of the strike: the time in the clip, which lasts a second. */
 	UPROPERTY(BlueprintReadOnly, Category = "Tie")
-	FRotator StrikeTurn = FRotator::ZeroRotator;
+	float MoveTime = 0.f;
+
+	/** Drawn back past the left side of the head. */
+	UPROPERTY(BlueprintReadOnly, Category = "Tie")
+	bool bFromLeft = false;
+
+	/** Strikes from a neck, not from its own back. */
+	UPROPERTY(BlueprintReadOnly, Category = "Tie")
+	bool bFromNeck = false;
+
+	/** How far the strike goes, cm: a shorter one is a lower arc. */
+	UPROPERTY(BlueprintReadOnly, Category = "Tie")
+	float StrikeLength = 0.f;
+
+	/** Where the tie is turned to, in the space of the mesh. */
+	UPROPERTY(BlueprintReadOnly, Category = "Tie")
+	FRotator TieTurn = FRotator::ZeroRotator;
+
+	/** The curve of the clips by which the light of the body grows: 1 = twice as bright. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tie")
+	FName GlowCurve;
+
+	/** The parameter of the body's material that the curve raises. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tie")
+	FName GlowParameter;
 
 	/** How long the clip of sitting down goes on. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tie", meta = (ClampMin = "0", Units = "s"))
@@ -77,18 +101,20 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tie", meta = (ClampMin = "0", Units = "CentimetersPerSecond"))
 	float RunSpeed = 0.f;
 
-	/** The length of the tie in the long pose of the strike. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tie", meta = (ClampMin = "0", Units = "cm"))
-	float StrikeLength = 0.f;
-
-	/** The tie gets from the body's pose to the strike and back in so long. */
+	/** The tie comes to life and hangs down again in so long. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tie", meta = (ClampMin = "0", Units = "s"))
-	float StrikeBlendTime = 0.f;
+	float TieBlendTime = 0.f;
 
 private:
 	ETieParasiteBodyState FindState(const AEnemyTieParasite& Parasite) const;
 	void SetState(ETieParasiteBodyState State, float DeltaSeconds);
 	void FollowSting(const AEnemyTieParasite& Parasite, float DeltaSeconds);
+
+	void Glow();
+
+	/** Of the material, before the curve. */
+	float RestGlow = -1.f;
+	float ShownGlow = 0.f;
 
 	float StateTime = 0.f;
 	/** What it was in when first seen, it has been in for long. */

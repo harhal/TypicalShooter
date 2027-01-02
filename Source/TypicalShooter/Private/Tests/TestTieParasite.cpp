@@ -3,6 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
+#include "Enemies/Types/TieStingComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Push/PushableComponent.h"
 #include "Shooting/HealthComponent.h"
@@ -55,4 +56,5 @@ ATestEnemyTieParasite::ATestEnemyTieParasite(const FObjectInitializer& ObjectIni
 	Pushing.PushLimit = 500.f;
 	Pushing.StunThreshold = 100.f;
 	Pushing.StunDuration = 3.f;
+	GetSting()->FollowSpeed = 10.f;
 }

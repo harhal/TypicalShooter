@@ -27,12 +27,7 @@ void UTieStingComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UTieStingComponent, Strike);
-}
-
-void UTieStingComponent::BeginPlay()
-{
-	Super::BeginPlay();
-	RestRotation = GetRelativeRotation();
+	DOREPLIFETIME(UTieStingComponent, Watched);
 }
 
 double UTieStingComponent::GetServerTime() const
@@ -46,18 +41,51 @@ float UTieStingComponent::GetReach() const
 	return Strike.GetReach(GetServerTime());
 }
 
-void UTieStingComponent::Raise(AActor& Target, const float Duration)
+ETieMove UTieStingComponent::GetMove(float& OutProgress) const
+{
+	const float Elapsed = static_cast<float>(GetServerTime() - Strike.StartTime);
+	const auto Part = [](const float Time, const float Whole) { return Whole > 0.f ? FMath::Clamp(Time / Whole, 0.f, 1.f) : 1.f; };
+	OutProgress = Part(Elapsed, Strike.Duration);
+	switch (Strike.Step)
+	{
+	case ETieStingStep::Raised:
+		return ETieMove::WindUp;
+	case ETieStingStep::Out:
+		if (Elapsed < Strike.Duration)
+		{
+			return ETieMove::DartOut;
+		}
+		OutProgress = Part(Elapsed - Strike.Duration, Strike.RetractTime);
+		return ETieMove::DrawBack;
+	default:
+		OutProgress = 0.f;
+		return Watched ? ETieMove::Watch : ETieMove::Search;
+	}
+}
+
+bool UTieStingComponent::IsFromLeftOf(const AActor& Target) const
+{
+	const FVector Ahead = GetAttachParent() ? GetAttachParent()->GetForwardVector() : GetForwardVector();
+	const double Yaw = FMath::FindDeltaAngleDegrees(Ahead.Rotation().Yaw, (Target.GetActorLocation() - GetComponentLocation()).Rotation().Yaw);
+	return FMath::Abs(Yaw) <= StraightAngle ? FMath::RandBool() : Yaw > 0.0;
+}
+
+void UTieStingComponent::Raise(AActor& Target, const float Duration, const float AimTime)
 {
 	Strike = FTieStrike();
 	Strike.Step = ETieStingStep::Raised;
 	Strike.Target = &Target;
 	Strike.StartTime = GetServerTime();
 	Strike.Duration = Duration;
+	Strike.AimTime = AimTime;
+	Strike.bFromLeft = IsFromLeftOf(Target);
 }
 
 void UTieStingComponent::DartOut(const FVector& Direction, const float Length, const float ExtendTime, const float RetractTime)
 {
+	const bool bFromLeft = Strike.bFromLeft;
 	Strike = FTieStrike();
+	Strike.bFromLeft = bFromLeft;
 	Strike.Step = ETieStingStep::Out;
 	Strike.Direction = Direction;
 	Strike.StartTime = GetServerTime();
@@ -74,31 +102,24 @@ void UTieStingComponent::Rest()
 void UTieStingComponent::TickComponent(const float DeltaTime, const ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	Show();
+	if (Strike.Step == ETieStingStep::Out)
+	{
+		Aim = FVector(Strike.Direction).ToOrientationQuat();
+		SetWorldRotation(Aim);
+		return;
+	}
+	const bool bHoldsAim = Strike.Step == ETieStingStep::Raised && GetServerTime() - Strike.StartTime >= Strike.AimTime;
+	if (!bHoldsAim && GetAttachParent())
+	{
+		// The world's up is its up, however its bearer bends.
+		const AActor* LookedAt = GetLookedAt();
+		const FVector Ahead = LookedAt ? LookedAt->GetActorLocation() - GetComponentLocation() : GetAttachParent()->GetForwardVector() * FVector(1.0, 1.0, 0.0);
+		Aim = FMath::QInterpTo(Aim, Ahead.ToOrientationQuat(), DeltaTime, FollowSpeed);
+	}
+	SetWorldRotation(Aim);
 }
 
-void UTieStingComponent::Show()
+const AActor* UTieStingComponent::GetLookedAt() const
 {
-	float Long = RestLength;
-	const FRotator& Resting = bHung ? HungRotation : RestRotation;
-	switch (Strike.Step)
-	{
-	case ETieStingStep::Rest:
-		SetRelativeRotation(Resting);
-		break;
-	case ETieStingStep::Raised:
-		if (const AActor* Target = Strike.Target; Target && GetAttachParent())
-		{
-			const FQuat Hanging = GetAttachParent()->GetComponentQuat() * Resting.Quaternion();
-			const FQuat Aimed = (Target->GetActorLocation() - GetComponentLocation()).ToOrientationQuat();
-			const float Risen = Strike.Duration > 0.f ? static_cast<float>(GetServerTime() - Strike.StartTime) / Strike.Duration : 1.f;
-			SetWorldRotation(FQuat::Slerp(Hanging, Aimed, FMath::Clamp(Risen, 0.f, 1.f)));
-		}
-		break;
-	case ETieStingStep::Out:
-		SetWorldRotation(FVector(Strike.Direction).ToOrientationQuat());
-		Long = FMath::Max(Long, GetReach());
-		break;
-	}
-	SetRelativeScale3D(FVector(RestLength > 0.f ? Long / RestLength : 1.f, 1.f, 1.f));
+	return Strike.Step == ETieStingStep::Raised ? Strike.Target : Watched;
 }

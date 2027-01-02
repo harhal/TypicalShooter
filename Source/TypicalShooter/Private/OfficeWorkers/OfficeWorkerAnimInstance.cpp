@@ -1,11 +1,11 @@
 #include "OfficeWorkers/OfficeWorkerAnimInstance.h"
 
-#include "GameFramework/Actor.h"
+#include "OfficeWorkers/OfficeWorker.h"
 
 void UOfficeWorkerAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);
-	const AActor* Worker = GetOwningActor();
+	const AOfficeWorker* Worker = Cast<AOfficeWorker>(GetOwningActor());
 	if (!Worker || DeltaSeconds <= 0.f)
 	{
 		return;
@@ -16,5 +16,7 @@ void UOfficeWorkerAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 	bPlaced = true;
 	Speed = FMath::FInterpTo(Speed, Seen, DeltaSeconds, SpeedSmoothing);
 	bWalking = Speed > WalkSpeed;
-	WalkRate = ClipSpeed > 0.f ? Speed / ClipSpeed : 1.f;
+	bLed = Worker->IsLed();
+	const float MadeFor = bLed ? LedClipSpeed : ClipSpeed;
+	WalkRate = MadeFor > 0.f ? Speed / MadeFor : 1.f;
 }
